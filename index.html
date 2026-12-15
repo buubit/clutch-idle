@@ -792,6 +792,9 @@ const casa=()=>CASAS[S.casa]||CASAS.apto;
 const online=()=>!!(S&&S.casa&&casa().online);          // etapa A: time jogando cada um da sua casa
 const cmds=()=>casa().so||Object.keys(COMODOS);          // cômodos que existem na casa atual
 const temC=k=>cmds().includes(k);
+// no quarto dos pais, o cômodo do dono é o próprio quarto (nomes, preços e nível máximo próprios)
+const defC=k=>online()&&k==='dono'&&casa().dono?{...COMODOS.dono,...casa().dono,nome:'Seu quarto'}:COMODOS[k];
+const maxC=k=>online()&&k==='dono'&&casa().dono?casa().dono.max:casa().max;
 const vagas=()=>casa().vagas;
 const contasMes=()=>online()?Math.round(ONLINE.conta*(1-.03*qStaff('gerente'))):Math.round((CONTA_FIXA+(S.comodos?NET_CONTA[S.comodos.internet.n-1]:0)+(CONTA_PESSOA+(S.comodos?COZ_PESSOA[S.comodos.cozinha.n-1]:0))*S.elenco.length)*(1-.03*qStaff('gerente')));
 const gastoMes=()=>folha()+folhaStaff()+investMes()+folhaArena()+aluguel()+contasMes()+(S.emp?S.emp.parcela:0);
@@ -1852,7 +1855,7 @@ function casaCena(){
     const lst=g.slice(0,mx).map((x,i)=>`<span class="pz ${x.c}" title="${esc(x.nick)}" style="animation-delay:-${(i*2.3+k.length).toFixed(1)}s"><img src="${x.img}" alt="" style="animation-delay:-${(i*.41).toFixed(2)}s"></span>`).join('')+(g.length>mx?`<span class="mais">+${g.length-mx}</span>`:'');
     return `<div class="sala ${c.c<20?'quebrada':c.c<50?'gasta':''} ${artC(k,c.n).cls}" style="--bc:${corCons(c.c)}" onclick="comodo('${k}')"><div class="bg" style="background-image:url(${artC(k,c.n).src})"></div>
       ${decosHTML(k)}<div class="gente">${lst}</div>${k==='estudio'&&g.some(x=>x.c.includes('live'))?'<span class="aovivo">AO VIVO</span>':''}
-      <div class="rl">${ROT_C[k]}<span class="dots">${[1,2,3].map(i=>`<i class="${i<=c.n?'on':''}"></i>`).join('')}</span></div></div>`};
+      <div class="rl">${online()&&k==='dono'?'Seu quarto':ROT_C[k]}<span class="dots">${[1,2,3].map(i=>`<i class="${i<=c.n?'on':''}"></i>`).join('')}</span></div></div>`};
   const ci=S.comodos.internet;
   return `<div class="casa2 ${noite?'noite':''}"><div class="telhado"><svg viewBox="0 0 300 30" preserveAspectRatio="none"><path d="M3 30L150 3L297 30Z" fill="#1a1530" stroke="#4a5266" stroke-width="2"/></svg>
     <span class="${noite?'lua':'sol'}"></span>
@@ -1875,13 +1878,13 @@ function consertarTudo(){
   for(const k of cmds())consertar(k,true);toast(`Tudo consertado: ${fmt(tot)}`);salvar();renderTudo();
 }
 function melhorar(k){
-  const c=S.comodos[k],D=COMODOS[k];if(c.n>=casa().max){toast('Não cabe nessa casa. Mude pra uma maior.');return}
+  const c=S.comodos[k],D=defC(k);if(c.n>=maxC(k)){toast('Não cabe nessa casa. Mude pra uma maior.');return}
   const v=Math.round(D.up[c.n]*(1-estE('obra')));if(S.grana<v){toast('Sem dinheiro pra obra');return}
   S.grana-=v;S.mes.desp.obra+=v;c.n++;c.c=100;
   diario(`Obra: ${D.nome} agora é <b>${D.niv[c.n-1]}</b>`);toast(`${D.nome}: ${D.niv[c.n-1]}!`);salvar();comodo(k);renderTudo();
 }
 function comodo(k){
-  const c=S.comodos[k],D=COMODOS[k];const max=casa().max;const fix=custoConserto(k);
+  const c=S.comodos[k],D=defC(k);const max=maxC(k);const fix=custoConserto(k);
   const prox=c.n<3?D.val[c.n]:null;
   modal(`<h3>${D.nome}</h3>
     <div class="lin2"><span class="niv">${[1,2,3].map(i=>`<i class="${i<=c.n?'on':''}"></i>`).join('')}</span><b>${D.niv[c.n-1]}</b><span class="esp"></span><span class="mut mini">nível ${c.n}/${max}</span></div>
