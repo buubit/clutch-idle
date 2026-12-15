@@ -1,0 +1,9 @@
+# só o jogo vai pro GitHub; planos e versões antigas ficam no PC
+*
+!.gitignore
+!index.html
+!README.md
+!arte/
+!arte/*.png
+!arte/jog/
+!arte/jog/*.png
