@@ -1,6 +1,6 @@
-# Clutch Idle
+# cluchK
 
-Monte sua ORG de esports: contrate jogadores, treine, faça live e dispute copas.
+Do quarto ao Mundial: monte sua ORG de esports a partir do quarto dos pais, contrate jogadores, treine, faça live e dispute copas.
 
 **Jogar:** https://buubit.github.io/clutch-idle/
 
