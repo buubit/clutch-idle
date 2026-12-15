@@ -3,14 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Clutch Idle</title>
+<title>cluchK</title>
+<link rel="icon" href="identidade/final/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="identidade/final/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="identidade/final/icone-180.png">
+<meta name="theme-color" content="#0e0a18">
 <style>
+@font-face{font-family:'Chakra Petch';font-weight:700;font-style:normal;font-display:swap;src:url(identidade/fontes/chakra-petch-700.woff2) format('woff2')}
+@font-face{font-family:'Chakra Petch';font-weight:500;font-style:normal;font-display:swap;src:url(identidade/fontes/chakra-petch-500.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:400 900;font-style:normal;font-display:swap;src:url(identidade/fontes/inter-var.woff2) format('woff2')}
 :root{
-  --bg:#0c0e13;--panel:#151922;--panel2:#1c2130;--line:#283044;--txt:#e7e9ef;--mut:#8a93a8;
+  --bg:#0e0a18;--panel:#171127;--panel2:#201837;--line:#322850;--txt:#ece8f6;--mut:#9a90b5;
+  --fonte-titulo:'Chakra Petch',system-ui,sans-serif;--fonte-texto:'Inter',system-ui,"Segoe UI",sans-serif;
   --roxo:#a855f7;--roxo2:#7c3aed;--verde:#22c55e;--verde2:#4ade80;--lar:#fb923c;--ouro:#fbbf24;--verm:#ef4444;--azul:#60a5fa;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.tit,.lb-hero h2,.banner h2{font-family:var(--fonte-titulo);font-weight:700;letter-spacing:.02em}
+#grana,.placar,.n,.num{font-variant-numeric:tabular-nums}
+.lema{font-family:var(--fonte-titulo);font-weight:500;color:var(--mut);letter-spacing:.06em;font-size:13px}
+html,body{background:var(--bg);color:var(--txt);font-family:var(--fonte-texto);-webkit-tap-highlight-color:transparent}
 body{min-height:100dvh}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 button:disabled{opacity:.4;cursor:not-allowed}
@@ -273,7 +284,7 @@ svg.arma .brilho{mix-blend-mode:screen}
 .casa2 .sol{position:absolute;left:14px;top:6px;width:12px;height:12px;border-radius:50%;background:#fbbf24;box-shadow:0 0 10px #fbbf24aa}
 .andar{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:0 3px 3px}
 .casa2.so1 .andar{grid-template-columns:1fr;padding:3px}
-.sala{position:relative;aspect-ratio:5/3;border:2px solid var(--bc);border-radius:5px;overflow:hidden;cursor:pointer;background:#1c2130}
+.sala{position:relative;aspect-ratio:5/3;border:2px solid var(--bc);border-radius:5px;overflow:hidden;cursor:pointer;background:#201837}
 .sala .bg{position:absolute;inset:0;background-size:cover;background-position:center;image-rendering:pixelated}
 .casa2.noite .sala .bg{filter:brightness(.72) saturate(.9)}
 .casa2 .sala.gasta .bg{filter:saturate(.55) brightness(.85)}
@@ -281,7 +292,7 @@ svg.arma .brilho{mix-blend-mode:screen}
 .sala.melhor .bg::after{content:'';position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,#fde68a33 50%,transparent 70%);background-size:250% 100%;animation:brilho 4s linear infinite}
 @keyframes brilho{0%{background-position:150% 0}100%{background-position:-100% 0}}
 .cm-arte{display:flex;gap:8px;margin:6px 0 10px}.inv-l{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #ffffff10}.inv-l:first-of-type{border-top:0}.inv-l .ico{width:34px;height:34px;border-radius:9px;background:#a855f71a;display:grid;place-items:center;flex-shrink:0}.inv-l .ico svg{width:20px;height:20px}.inv-l.on .ico{background:#4ade801a}.inv-l b{font-size:13px}.trof.mundo{background:#fbbf2433;border-color:#fbbf24}
-.liga-info{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12px;color:var(--mut);margin-bottom:8px}.liga-info b{color:#e7e9ef}.liga-tab tr.eu td{background:#a855f71f;color:#e9d5ff;font-weight:800}.liga-tab td{padding:3px 4px}.hall{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid #ffffff12}.lenda{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:700;background:#fbbf2414;border:1px solid #fbbf2433;border-radius:8px;padding:2px 6px 2px 2px}.lenda img{width:22px;height:22px;image-rendering:pixelated;border-radius:5px}.lenda small{color:var(--mut);font-weight:500;font-size:10px}
+.liga-info{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12px;color:var(--mut);margin-bottom:8px}.liga-info b{color:#ece8f6}.liga-tab tr.eu td{background:#a855f71f;color:#e9d5ff;font-weight:800}.liga-tab td{padding:3px 4px}.hall{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid #ffffff12}.lenda{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:700;background:#fbbf2414;border:1px solid #fbbf2433;border-radius:8px;padding:2px 6px 2px 2px}.lenda img{width:22px;height:22px;image-rendering:pixelated;border-radius:5px}.lenda small{color:var(--mut);font-weight:500;font-size:10px}
 .cm-arte figure{margin:0;flex:1 1 0;min-width:0;position:relative}.cm-arte img{width:100%;aspect-ratio:5/3;object-fit:cover;image-rendering:pixelated;border-radius:6px;display:block;border:1.5px solid #2a3142}
 .cm-arte figcaption{font-size:10px;color:var(--mut);margin-top:3px}.cm-arte figure.prx img{opacity:.8;border-style:dashed;border-color:#a855f7}
 .cena-img{position:relative;border-radius:10px;overflow:hidden;margin:-4px 0 10px}.cena-img img{width:100%;display:block;image-rendering:pixelated}
@@ -324,7 +335,7 @@ svg.arma .brilho{mix-blend-mode:screen}
 .lb-g{display:grid;gap:12px}
 .lb-hero{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--roxo);min-height:300px}
 .lb-hero .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated;opacity:.45}
-.lb-hero .sobre{position:relative;padding:16px;background:linear-gradient(180deg,#0c0e13cc,#1e1033ee 55%,#0c0e13);min-height:300px;display:flex;flex-direction:column;gap:6px}
+.lb-hero .sobre{position:relative;padding:16px;background:linear-gradient(180deg,#0e0a18cc,#1e1033ee 55%,#0e0a18);min-height:300px;display:flex;flex-direction:column;gap:6px}
 .lb-hero .tag,.banner .tag{position:static;font-size:10px;padding:0;letter-spacing:.12em;text-transform:uppercase}
 .lb-hero h2,.banner h2{font-size:26px;font-weight:900;letter-spacing:.02em}
 .run-linha{display:flex;gap:10px;align-items:flex-end;justify-content:flex-start;margin-top:auto;flex-wrap:wrap}
@@ -349,7 +360,7 @@ svg.arma .brilho{mix-blend-mode:screen}
 .mentores-mini img{width:30px;height:30px;image-rendering:pixelated;background:var(--panel2);border-radius:6px}
 .banner{border-radius:14px;padding:16px;border:1px solid #fbbf24;background:radial-gradient(circle at 80% 0,#7c3aed55,#0000 60%),linear-gradient(135deg,#1e1033,#0f1f17)}
 .destaques{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
-.it-card{background:#0c0e13aa;border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;height:100%}
+.it-card{background:#0e0a18aa;border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;height:100%}
 .it-card.r3{border-color:#fbbf24;box-shadow:inset 0 0 18px #fbbf2422}.it-card.r2{border-color:#a855f7}
 .it-card img{height:72px;max-width:100%;object-fit:contain;image-rendering:pixelated}.it-card img.rtm{height:56px}
 .it-card small{color:var(--mut);font-size:10px}.it-card .rar{font-size:11px;font-weight:900}.it-card .nvl{color:#67e8f9}
@@ -402,7 +413,7 @@ svg.arma .brilho{mix-blend-mode:screen}
   #app{max-width:1440px;padding:0 28px 32px 236px}
   nav{top:0;bottom:0;right:auto;width:212px;border-top:0;border-right:1px solid var(--line);padding:20px 12px;background:#0f1218}
   nav .in{max-width:none;display:flex;flex-direction:column;gap:4px}
-  nav .in::before{content:'CLUTCH IDLE';font-weight:900;letter-spacing:.14em;font-size:13px;color:var(--roxo);padding:4px 14px 22px}
+  nav .in::before{content:'';display:block;height:24px;margin:4px 14px 22px;background:url(identidade/final/logo-horizontal.svg) no-repeat left center/contain}
   nav button{flex-direction:row;justify-content:flex-start;gap:12px;padding:11px 14px;font-size:12px;border-radius:10px}
   nav button:hover{background:#ffffff08;color:var(--txt)}
   nav button.on{background:#22c55e17}
@@ -430,7 +441,7 @@ body.lobby nav{display:none}
 @media(max-width:899px){.run-linha{gap:6px}.run-linha .craque{flex:1 1 0;min-width:0}.run-linha .craque .f{width:100%;height:84px}.run-linha .craque .f img{height:76px;max-width:100%;object-fit:contain}.run-linha .craque b{font-size:10px;text-align:center}.slots2{flex-direction:column;gap:5px}.slots2 .setbtn{height:auto!important;min-height:0;padding:5px 2px}}
 .slots2{display:flex;gap:6px}.slots2 .slot{flex:none;width:60px;min-width:60px}.setbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10px}.setm{display:flex;gap:2px}.setm i{width:7px;height:7px;border-radius:2px;display:block}
 .setl{display:flex;flex-direction:column;gap:6px;margin-top:10px}.set-r{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:6px 8px}
-.set-i{width:52px;height:44px;border:2px solid;border-radius:8px;display:flex;align-items:center;justify-content:center;background:#0c0e13;flex:none}.set-i img{max-width:44px;max-height:36px;image-rendering:pixelated}
+.set-i{width:52px;height:44px;border:2px solid;border-radius:8px;display:flex;align-items:center;justify-content:center;background:#0e0a18;flex:none}.set-i img{max-width:44px;max-height:36px;image-rendering:pixelated}
 .set-b{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:240px}.set-b .btn{font-size:10.5px;line-height:1.2;padding:5px 7px}.astro{font-size:11px;letter-spacing:-1px}
 .casa3d{position:relative;border-radius:10px;overflow:hidden;border:1px solid #2a2338;background:#14111c;min-height:120px}
 .cena3d{display:block;cursor:grab;touch-action:none}
@@ -470,7 +481,7 @@ body.lobby nav{display:none}
   </section>
 
   <section class="tela" id="t-elenco">
-    <div class="card"><div class="tit">Elenco · BREACH (tático)<span class="esp"></span><span class="dir" id="el-qt"></span></div><div class="mut mini">5 titulares jogam as partidas. Todo mundo faz os treinos e as lives da agenda. Toque no jogador pra ver a ficha e o contrato.</div></div>
+    <div class="card"><div class="tit">Elenco · RETOMADA (tático)<span class="esp"></span><span class="dir" id="el-qt"></span></div><div class="mut mini">5 titulares jogam as partidas. Todo mundo faz os treinos e as lives da agenda. Toque no jogador pra ver a ficha e o contrato.</div></div>
     <div id="elenco"></div>
   </section>
 
@@ -502,12 +513,12 @@ body.lobby nav{display:none}
 </div>
 
 <nav><div class="in">
-  <button data-t="sede" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10l9-6 9 6v10H3z"/><path d="M9 20v-6h6v6"/></svg>Sede</button>
-  <button data-t="agenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/></svg>Agenda</button>
-  <button data-t="partida"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>Partida</button>
-  <button data-t="elenco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.2c2.6.2 4.4 2 5 5.3"/></svg>Elenco<span class="bol" id="bol-el">0</span></button>
-  <button data-t="mercado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h16l-1.5 12h-13z"/><path d="M8.5 8V6a3.5 3.5 0 0 1 7 0v2"/></svg>Mercado<span class="bol" id="bol-me">0</span></button>
-  <button data-t="caixas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l9-4 9 4v9l-9 4-9-4z"/><path d="M3 8l9 4 9-4M12 12v9"/></svg>Caixas<span class="bol" id="bol-cx">0</span></button>
+  <button data-t="sede" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 10l9-6 9 6v10H3z"/><path d="M9 20v-6h6v6"/></svg>Sede</button>
+  <button data-t="agenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 5h18v16H3z"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/></svg>Agenda</button>
+  <button data-t="partida"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"><path d="M8.7 4h6.6L20 8.7v6.6L15.3 20H8.7L4 15.3V8.7z"/><path d="M11 9.5h2l1.5 1.5v2L13 14.5h-2L9.5 13v-2z"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>Partida</button>
+  <button data-t="elenco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"><path d="M7 4.5h4l1.5 1.5v4L11 11.5H7L5.5 10V6z"/><path d="M2.5 20v-1.5l3-3h7l3 3V20"/><path d="M16 6.4h2l1.6 1.6v2l-1.6 1.6h-2"/><path d="M16.5 14.2h2l3 3V20"/></svg>Elenco<span class="bol" id="bol-el">0</span></button>
+  <button data-t="mercado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 8h16l-1.5 12h-13z"/><path d="M8.5 8V5.5l2-2h3l2 2V8"/></svg>Mercado<span class="bol" id="bol-me">0</span></button>
+  <button data-t="caixas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 8l9-4 9 4v9l-9 4-9-4z"/><path d="M3 8l9 4 9-4M12 12v9"/></svg>Caixas<span class="bol" id="bol-cx">0</span></button>
 </div></nav>
 
 <div id="modal"><div class="cx" id="modal-cx"></div></div>
@@ -516,7 +527,7 @@ body.lobby nav{display:none}
 <script>
 'use strict';
 /* =====================================================================
-   CLUTCH IDLE — F1 "O mês 1"
+   cluchK (antes Clutch Idle) — F1 "O mês 1"
    Arte: todo desenho é pedido por NOME (ICONE['live'], casaSVG('apto')...).
    Quando os sprites chegarem, troca só o que essas funções devolvem.
    ===================================================================== */
@@ -582,18 +593,18 @@ const CASAS={
   quarto:{nome:'Quarto dos pais',entrada:0,aluguel:0,vagas:6,max:2,moral:-.3,int:0,ini:{},online:true,so:['dono'],
     dono:{niv:['Quarto bagunçado','PC bom','Quarto gamer'],up:[0,800,2000],max:3},
     desc:'O começo: sem aluguel, mas cada jogador treina da própria casa, online. Sai quando tiver dinheiro pra entrada de uma gamehouse.'},
-  grande:{nome:'Casa grande',entrada:14000,aluguel:6000,vagas:10,max:3,moral:.6,int:8,rep:3,ini:{treino:2,estudio:2,quartos:3,cozinha:2,lazer:2,internet:2,dono:2},desc:'Tudo nível 2 e quarto individual. Cabe time reserva e, depois, a staff.'},
+  grande:{nome:'Gamehouse',entrada:14000,aluguel:6000,vagas:10,max:3,moral:.6,int:8,rep:3,ini:{treino:2,estudio:2,quartos:3,cozinha:2,lazer:2,internet:2,dono:2},desc:'Tudo nível 2 e quarto individual. Cabe time reserva e, depois, a staff.'},
 };
 const CONTA_FIXA=400,CONTA_PESSOA=120;
 // etapa A: time jogando online, cada um da sua casa (quarto dos pais). Números ajustados pela simulação.
 const ONLINE={treino:.6,live:.75,sono:1,net:.03,quimDia:-.12,conta:200,forca:.94};
 const LIMITE=1500;           // dá pra pagar inscrição até R$ 1.500 no vermelho
 const STAFF=[
-  ['Treinador','Sala do dono nível 1 + R$ 2.500/mês','monta a rotina sozinho, +evolução'],
+  ['Treinador','Sala do CEO nível 1 + R$ 2.500/mês','monta a rotina sozinho, +evolução'],
   ['Psicólogo','Reputação 2 estrelas','a moral não despenca'],
   ['Social media','5 mil seguidores na ORG','+seguidores, apaga polêmica'],
   ['Analista','Vencer 1 Copa','mostra a força do rival antes'],
-  ['Olheiro','Sala do dono nível 2','faz scouting sozinho'],
+  ['Olheiro','Sala do CEO nível 2','faz scouting sozinho'],
   ['Gerente','Reputação 3 estrelas','automatiza contas e renovações'],
   ['Preparador físico','Gamehouse grande','menos cansaço e lesão'],
 ];
@@ -657,26 +668,28 @@ const CORES=['#7c3aed','#22c55e','#f97316','#dc2626','#2563eb','#06b6d4','#facc1
 
 /* =================== ARTE (placeholders por nome) =================== */
 const ICONE_P={
-  mira:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>',
-  tatico:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v3h6V3M8 11l2 2 4-4M8 17h8"/>',
-  comunic:'<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/><path d="M19 19c0 2-2 3-5 3"/>',
+  mira:'<path d="M9.1 5h5.8L19 9.1v5.8L14.9 19H9.1L5 14.9V9.1z"/><path d="M11.2 10h1.6l1.2 1.2v1.6L12.8 14h-1.6L10 12.8v-1.6z"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
+  tatico:'<path d="M7 3h10l2 2v16H5V5z"/><path d="M9 3v3h6V3M8 12l2 2 4-4M8 17h8"/>',
+  comunic:'<path d="M4 13v-3l4-4h8l4 4v3"/><path d="M3 13h4v6H3zM17 13h4v6h-4z"/><path d="M19 19v1l-2 2h-3"/>',
   scrim:'<path d="M4 4l9 9M20 4l-9 9M6 15l-2 2 3 3 2-2M18 15l2 2-3 3-2-2"/>',
-  rank:'<path d="M12 3l8 4v6c0 4-3.5 7-8 8-4.5-1-8-4-8-8V7z"/><path d="M8 13l4-4 4 4"/>',
-  live:'<rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3z"/><circle cx="6" cy="10" r="1.6" fill="currentColor"/>',
-  descanso:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',
-  copa:'<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5a3.5 3.5 0 0 1-3.5 3.5M12 14v4M8 21h8M9 18h6"/>',
-  mais:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
-  cadeado:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
-  seg:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+  rank:'<path d="M12 3l8 4v6l-3 5-5 3-5-3-3-5V7z"/><path d="M8 13l4-4 4 4"/>',
+  live:'<path d="M2 6h14v12H2z"/><path d="M16 10l6-3v10l-6-3z"/><path d="M5 9h2v2H5z" fill="currentColor"/>',
+  descanso:'<path d="M10 3L6 5 3 9v4l2 4 4 3h4l4-2 3-4-4 1-4-1-3-3-1-4z"/>',
+  copa:'<path d="M7 4h10v6l-3 3h-4l-3-3z"/><path d="M7 6H4v3l3 2M17 6h3v3l-3 2M12 13v4M8 21h8M9 17h6"/>',
+  mais:'<path d="M8.3 3h7.4L21 8.3v7.4L15.7 21H8.3L3 15.7V8.3z"/><path d="M12 8v8M8 12h8"/>',
+  cadeado:'<path d="M5 11h14v10H5z"/><path d="M8 11V6l2-2h4l2 2v5"/>',
+  seg:'<path d="M10 4h4l2 2v4l-2 2h-4L8 10V6z"/><path d="M4 21v-2l3-3h10l3 3v2"/>',
   energia:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
-  falta:'<circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/>',
+  falta:'<path d="M8.3 3h7.4L21 8.3v7.4L15.7 21H8.3L3 15.7V8.3z"/><path d="M6.5 6.5l11 11"/>',
+  grana:'<path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z"/><path d="M15 8h-5l-2 2v1l2 2h4l2 2v1l-2 2H9M12 6v2M12 18v1"/>',
+  caixa:'<path d="M3 8l9-4 9 4v9l-9 4-9-4z"/><path d="M3 8l9 4 9-4M12 12v9"/>',
 };
-function icone(nome,cor){return `<svg viewBox="0 0 24 24" fill="none" stroke="${cor||'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONE_P[nome]||ICONE_P.mira}</svg>`}
+function icone(nome,cor){return `<svg viewBox="0 0 24 24" fill="none" stroke="${cor||'currentColor'}" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter">${ICONE_P[nome]||ICONE_P.mira}</svg>`}
 function casaSVG(id){
-  if(id==='quarto')return `<svg viewBox="0 0 72 60"><rect x="6" y="8" width="60" height="48" fill="#1c2130" stroke="#4a5266" stroke-width="2"/><rect x="10" y="38" width="26" height="12" rx="2" fill="#3b2a5a"/><rect x="10" y="34" width="9" height="6" rx="2" fill="#e5e7eb"/><rect x="42" y="34" width="20" height="3" fill="#4a5266"/><rect x="45" y="22" width="14" height="10" rx="1" fill="#0d1325" stroke="#8b3fe0" stroke-width="1.5"/><rect x="51" y="32" width="2" height="3" fill="#4a5266"/><rect x="44" y="37" width="2" height="13" fill="#4a5266"/><rect x="58" y="37" width="2" height="13" fill="#4a5266"/><rect x="14" y="14" width="14" height="12" fill="#0d1325" stroke="#4a5266"/></svg>`;
-  if(id==='grande')return `<svg viewBox="0 0 72 60"><path d="M4 24L36 4L68 24" fill="none" stroke="#4a5266" stroke-width="3"/><rect x="8" y="23" width="56" height="35" fill="#1c2130" stroke="#4a5266" stroke-width="2"/>${[0,1,2,3].map(c=>`<rect x="${13+c*12}" y="29" width="8" height="7" fill="${c===1?'#a855f7':'#22c55e'}"/><rect x="${13+c*12}" y="42" width="8" height="7" fill="#2a3142"/>`).join('')}<rect x="58" y="8" width="6" height="12" fill="#4a5266"/></svg>`;
-  if(id==='apto')return `<svg viewBox="0 0 72 60"><rect x="14" y="6" width="44" height="52" fill="#1c2130" stroke="#4a5266" stroke-width="2"/>${[0,1,2,3].map(r=>[0,1,2].map(c=>`<rect x="${20+c*12}" y="${12+r*11}" width="8" height="7" fill="${(r===2&&c===1)?'#a855f7':'#2a3142'}"/>`).join('')).join('')}<rect x="31" y="49" width="10" height="9" fill="#0f1218"/></svg>`;
-  return `<svg viewBox="0 0 72 60"><path d="M8 28L36 8L64 28" fill="none" stroke="#4a5266" stroke-width="3"/><rect x="14" y="27" width="44" height="31" fill="#1c2130" stroke="#4a5266" stroke-width="2"/><rect x="20" y="33" width="10" height="8" fill="#22c55e"/><rect x="42" y="33" width="10" height="8" fill="#a855f7"/><rect x="31" y="44" width="10" height="14" fill="#0f1218"/><rect x="50" y="12" width="6" height="10" fill="#2a3142"/></svg>`;
+  if(id==='quarto')return `<svg viewBox="0 0 72 60"><rect x="6" y="8" width="60" height="48" fill="#201837" stroke="#4a5266" stroke-width="2"/><rect x="10" y="38" width="26" height="12" rx="2" fill="#3b2a5a"/><rect x="10" y="34" width="9" height="6" rx="2" fill="#e5e7eb"/><rect x="42" y="34" width="20" height="3" fill="#4a5266"/><rect x="45" y="22" width="14" height="10" rx="1" fill="#0d1325" stroke="#8b3fe0" stroke-width="1.5"/><rect x="51" y="32" width="2" height="3" fill="#4a5266"/><rect x="44" y="37" width="2" height="13" fill="#4a5266"/><rect x="58" y="37" width="2" height="13" fill="#4a5266"/><rect x="14" y="14" width="14" height="12" fill="#0d1325" stroke="#4a5266"/></svg>`;
+  if(id==='grande')return `<svg viewBox="0 0 72 60"><path d="M4 24L36 4L68 24" fill="none" stroke="#4a5266" stroke-width="3"/><rect x="8" y="23" width="56" height="35" fill="#201837" stroke="#4a5266" stroke-width="2"/>${[0,1,2,3].map(c=>`<rect x="${13+c*12}" y="29" width="8" height="7" fill="${c===1?'#a855f7':'#22c55e'}"/><rect x="${13+c*12}" y="42" width="8" height="7" fill="#2a3142"/>`).join('')}<rect x="58" y="8" width="6" height="12" fill="#4a5266"/></svg>`;
+  if(id==='apto')return `<svg viewBox="0 0 72 60"><rect x="14" y="6" width="44" height="52" fill="#201837" stroke="#4a5266" stroke-width="2"/>${[0,1,2,3].map(r=>[0,1,2].map(c=>`<rect x="${20+c*12}" y="${12+r*11}" width="8" height="7" fill="${(r===2&&c===1)?'#a855f7':'#2a3142'}"/>`).join('')).join('')}<rect x="31" y="49" width="10" height="9" fill="#0f1218"/></svg>`;
+  return `<svg viewBox="0 0 72 60"><path d="M8 28L36 8L64 28" fill="none" stroke="#4a5266" stroke-width="3"/><rect x="14" y="27" width="44" height="31" fill="#201837" stroke="#4a5266" stroke-width="2"/><rect x="20" y="33" width="10" height="8" fill="#22c55e"/><rect x="42" y="33" width="10" height="8" fill="#a855f7"/><rect x="31" y="44" width="10" height="14" fill="#0f1218"/><rect x="50" y="12" width="6" height="10" fill="#2a3142"/></svg>`;
 }
 const CENA_SVG=`<svg viewBox="0 0 320 180"><defs><radialGradient id="cg" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#7c3aed" stop-opacity=".55"/><stop offset="1" stop-color="#7c3aed" stop-opacity="0"/></radialGradient></defs>
 <rect width="320" height="180" fill="#08090f"/><rect x="214" y="18" width="78" height="58" fill="#0d1325" stroke="#1f2638" stroke-width="3"/><path d="M253 18v58M214 47h78" stroke="#1f2638" stroke-width="2"/><circle cx="272" cy="34" r="8" fill="#e5e7eb" opacity=".85"/><circle cx="268" cy="32" r="7" fill="#0d1325"/>
@@ -966,7 +979,7 @@ function inscrever(id,auto){
   const C=COPAS[id],cs=S.copas[id];
   if(cs.ins)return;
   if(S.etapa==='jogo'&&(C.diaMes!==undefined?S.cal.dia>=C.diaMes:S.cal.dia%7>=C.dia)){if(!auto)toast('Inscrições fechadas');return}
-  if(C.convite&&!conviteOk(id)){if(!auto)toast(id==='mundial'?'O Mundial é só por convite: chegue na final do Major':'O Major é só por convite: termine entre os 2 primeiros da Liga');return}
+  if(C.convite&&!conviteOk(id)){if(!auto)toast(id==='mundial'?'O Mundial é só por convite: chegue na final da Supercopa':'A Supercopa é só por convite: termine entre os 2 primeiros da Liga');return}
   if(id==='quali'&&naLiga()){if(!auto)toast('Você já está na Liga');else diario('Qualificatória pulada: a ORG já está na Liga');return}
   if(id==='aberta'&&S.cal.dia>=21&&domingoMes()){if(!auto)toast('O último domingo é da Qualificatória');else diario('Copa Aberta pulada: domingo é da Qualificatória');return}
   if(reputacao()<C.rep){if(!auto)toast(`Precisa de reputação ${C.rep} estrelas`);return}
@@ -1002,7 +1015,7 @@ function modalMes(){
     ${f.mes===1?`<div class="resp" style="border-left-color:${f.metaOk?'#4ade80':'#ef4444'}">${f.metaOk?'<b>Meta cumprida:</b> sobreviveu ao mês 1 e fechou no azul. Ganhou 1 caixa rara.':'<b>Meta perdida:</b> o caixa ficou negativo. Salários atrasaram.'}</div>`:''}
     <div class="rot" style="margin-top:10px">Entrou</div><div class="lista">${L('Prêmios (parte da ORG)',fmt(m.rec.premios),'#4ade80')}${L('Lives (parte da ORG)',fmt(m.rec.lives),'#4ade80')}${m.rec.skins?L('Venda de skins',fmt(m.rec.skins),'#4ade80'):''}${m.rec.vendas?L('Venda de jogador',fmt(m.rec.vendas),'#4ade80'):''}${m.rec.patroc?L('Patrocínios',fmt(m.rec.patroc),'#4ade80'):''}${m.rec.liga?L('Bolsa da Liga',fmt(m.rec.liga),'#4ade80'):''}${m.rec.emprestimo?L('Empréstimo',fmt(m.rec.emprestimo),'#4ade80'):''}</div>
     <div class="rot" style="margin-top:10px">Saiu</div><div class="lista">${m.desp.montagem?L('Montagem da gamehouse','-'+fmt(m.desp.montagem),'#fca5a5'):''}${L('Salários','-'+fmt(m.desp.salarios),'#fca5a5')}${m.desp.staff?L('Staff','-'+fmt(m.desp.staff),'#fca5a5'):''}${m.desp.arena?L('Salários da ARENA','-'+fmt(m.desp.arena),'#fca5a5'):''}${m.desp.invest?L('Investimentos','-'+fmt(m.desp.invest),'#fca5a5'):''}${m.desp.transf?L('Multas de transferência','-'+fmt(m.desp.transf),'#fca5a5'):''}${L('Aluguel','-'+fmt(m.desp.aluguel),'#fca5a5')}${L('Contas (luz, internet, comida)','-'+fmt(m.desp.contas),'#fca5a5')}${m.desp.inscr?L('Inscrições','-'+fmt(m.desp.inscr),'#fca5a5'):''}${m.desp.luvas?L('Luvas','-'+fmt(m.desp.luvas),'#fca5a5'):''}${m.desp.skins?L('Compra de skins','-'+fmt(m.desp.skins),'#fca5a5'):''}${m.desp.conserto?L('Consertos','-'+fmt(m.desp.conserto),'#fca5a5'):''}${m.desp.obra?L('Obras e mudança','-'+fmt(m.desp.obra),'#fca5a5'):''}${m.desp.camp?L('Camps','-'+fmt(m.desp.camp),'#fca5a5'):''}${m.desp.emprestimo?L('Parcela do empréstimo','-'+fmt(m.desp.emprestimo),'#fca5a5'):''}${m.desp.multas?L('Multas','-'+fmt(m.desp.multas),'#fca5a5'):''}</div>
-    <div class="lista" style="margin-top:10px">${L('Começou o mês com',fmt(m.ini),'#e7e9ef')}${L('<b>Resultado do mês</b>',(rec-desp>=0?'+':'')+fmt(rec-desp),rec-desp>=0?'#4ade80':'#ef4444')}${L('<b>Caixa agora</b>',fmt(S.grana),S.grana<0?'#ef4444':'#4ade80')}${L('Conta do próximo mês',fmt(gastoMes()),'#e7e9ef')}</div>
+    <div class="lista" style="margin-top:10px">${L('Começou o mês com',fmt(m.ini),'#ece8f6')}${L('<b>Resultado do mês</b>',(rec-desp>=0?'+':'')+fmt(rec-desp),rec-desp>=0?'#4ade80':'#ef4444')}${L('<b>Caixa agora</b>',fmt(S.grana),S.grana<0?'#ef4444':'#4ade80')}${L('Conta do próximo mês',fmt(gastoMes()),'#ece8f6')}</div>
     ${f.pt&&(f.pt.ok.length||f.pt.falhou.length)?`<div class="mut mini" style="margin-top:6px">${f.pt.ok.length?'Meta batida: '+f.pt.ok.map(esc).join(', ')+'. ':''}${f.pt.falhou.length?'Meta perdida: '+f.pt.falhou.map(esc).join(', ')+'.':''}${f.pt.saiu.length?' Saíram: '+f.pt.saiu.map(esc).join(', ')+'.':''}</div>`:''}
     ${f.atrasou?'<div class="resp" style="border-left-color:#ef4444">Caixa negativo: a moral de todo mundo caiu. Venda skins, dispense alguém ou corte gastos.</div>':''}
     ${acabou.length?`<div class="rot" style="margin-top:12px">Contrato acabou</div><div class="lista">${acabou.map(p=>`<div class="lin"><b>${esc(p.nick)}</b><span class="mut">${ovr(p)} · ${p.funcao}</span><span class="esp"></span>${p.aposenta?'<span class="mut">vai se aposentar</span>':p.recusou?'<span class="mut">não quis renovar</span>':`<button class="btn peq verde" onclick="negociar('renova',${p.id},modalMes)">Negociar</button>`}</div>`).join('')}</div><div class="mut mini" style="margin-top:4px">Quem não renovar sai quando o mês começar.</div>`:''}
@@ -1040,10 +1053,10 @@ function desenhaMapaBase(){
   g.fillStyle='rgba(59,130,246,.14)';g.fillRect(140,18,80,34);
   g.fillStyle='rgba(249,115,22,.14)';g.fillRect(140,310,80,34);
   g.fillStyle='rgba(168,85,247,.12)';g.fillRect(40,72,68,58);g.fillRect(252,72,68,58);
-  g.font='900 22px system-ui';g.fillStyle='rgba(255,255,255,.22)';g.fillText('A',46,96);g.fillText('B',298,96);
+  g.font='900 22px Inter';g.fillStyle='rgba(255,255,255,.22)';g.fillText('A',46,96);g.fillText('B',298,96);
   g.fillStyle='#2a303d';
   for(const [x,y,w,h] of [[62,108,11,11],[92,80,9,13],[268,86,13,9],[300,110,10,10],[174,176,14,9],[48,232,8,8],[304,236,8,8],[186,124,8,8],[150,300,8,8],[118,160,7,7],[240,164,7,7]]){g.fillRect(x,y,w,h);g.strokeStyle='#4a5266';g.lineWidth=1;g.strokeRect(x+.5,y+.5,w-1,h-1)}
-  g.font='800 9px system-ui';g.fillStyle='rgba(255,255,255,.28)';g.fillText('BREACH · PORTO',8,14);
+  g.font='800 9px Inter';g.fillStyle='rgba(255,255,255,.28)';g.fillText('RETOMADA · PORTO',8,14);
   mapaImg=c;
 }
 
@@ -1253,17 +1266,17 @@ function desenha(){
     if(!a.vivo){ctx.strokeStyle='rgba(160,170,190,.45)';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(a.x-3.5,a.y-3.5);ctx.lineTo(a.x+3.5,a.y+3.5);ctx.moveTo(a.x+3.5,a.y-3.5);ctx.lineTo(a.x-3.5,a.y+3.5);ctx.stroke();continue}
     ctx.fillStyle=cor;ctx.beginPath();ctx.arc(a.x,a.y,5.5,0,7);ctx.fill();
     ctx.strokeStyle=a.time==='eu'?'#ecfdf5':'#431407';ctx.lineWidth=1.4;ctx.stroke();
-    if(a.time==='eu'){ctx.font='700 8.5px system-ui';ctx.textAlign='center';ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillText(a.p.nick,a.x+.7,a.y-8.3);ctx.fillStyle='#d1fae5';ctx.fillText(a.p.nick,a.x,a.y-9)}
+    if(a.time==='eu'){ctx.font='700 8.5px Inter';ctx.textAlign='center';ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillText(a.p.nick,a.x+.7,a.y-8.3);ctx.fillStyle='#d1fae5';ctx.fillText(a.p.nick,a.x,a.y-9)}
   }
   if(P.banner&&(P.fase==='fimRodada'||P.fase==='fimPartida')){
     const g=P.banner.grande;ctx.fillStyle='rgba(8,10,14,.78)';ctx.fillRect(0,g?130:150,360,g?100:60);
     ctx.textAlign='center';ctx.fillStyle=P.banner.cor;ctx.font=`900 ${g?32:18}px system-ui`;ctx.fillText(P.banner.txt,180,178);
-    ctx.fillStyle='#cbd5e1';ctx.font='600 12px system-ui';ctx.fillText(P.banner.sub,180,g?204:198);
+    ctx.fillStyle='#cbd5e1';ctx.font='600 12px Inter';ctx.fillText(P.banner.sub,180,g?204:198);
   }
   if(!S.blocoJogo){
     ctx.fillStyle='rgba(8,10,14,.72)';ctx.fillRect(0,0,360,360);ctx.textAlign='center';
-    ctx.fillStyle='#e7e9ef';ctx.font='800 15px system-ui';ctx.fillText(textoAgora(),180,176);
-    const pj=proximoJogo();ctx.fillStyle='#8a93a8';ctx.font='600 11px system-ui';ctx.fillText(pj?'Próximo jogo: '+pj:'Sem jogo marcado na agenda',180,198);
+    ctx.fillStyle='#ece8f6';ctx.font='800 15px Inter';ctx.fillText(textoAgora(),180,176);
+    const pj=proximoJogo();ctx.fillStyle='#9a90b5';ctx.font='600 11px Inter';ctx.fillText(pj?'Próximo jogo: '+pj:'Sem jogo marcado na agenda',180,198);
   }
   ctx.textAlign='left';
 }
@@ -1277,7 +1290,7 @@ function proximoJogo(){
 /* ================= RENDER ================= */
 let telaAtual='sede';
 function renderTopo(){
-  if(!S.org){$('#logo').innerHTML='<span>CLUTCH IDLE</span>';const lb=S.etapa==='lobby'&&M;$('#grana').textContent=lb?M.cp.toLocaleString('pt-BR')+' CP':fmt(S.grana);$('#grana').classList.toggle('cp',!!lb);$('#sub').innerHTML=lb?`<span style="color:#67e8f9">${M.frag} fragmentos</span>`:'';return}
+  if(!S.org){$('#logo').innerHTML='<img src="identidade/final/logo-horizontal.svg" alt="cluchK" style="height:22px;display:block">';const lb=S.etapa==='lobby'&&M;$('#grana').textContent=lb?M.cp.toLocaleString('pt-BR')+' KP':fmt(S.grana);$('#grana').classList.toggle('cp',!!lb);$('#sub').innerHTML=lb?`<span style="color:#67e8f9">${M.frag} fragmentos</span>`:'';return}
   $('#grana').classList.remove('cp');
   $('#logo').innerHTML=escudoSVG(S.org,26)+`<span>${esc(S.org.nome.toUpperCase())}</span>`;
   const g=$('#grana');g.textContent=fmt(S.grana);g.classList.toggle('neg',S.grana<0);
@@ -1364,7 +1377,7 @@ function cardCopa(id){
   else corpo=`<button class="btn ${ok&&prazo?'verde':''} peq" style="width:100%" ${(!prazo||!ok||S.grana-C.taxa<-LIMITE)?'disabled':''} onclick="inscrever('${id}')">${!ok?`Precisa de reputação ${C.rep} estrelas`:!prazo?(C.diaMes!==undefined?'Inscrições fechadas este mês':'Inscrições fechadas esta semana'):`Inscrever · ${fmt(C.taxa)}`}</button>`;
   return `<div class="copa ${cs.ins?'ins':''}"><div class="cab">${icone('copa','#fbbf24').replace('<svg','<svg width="18" height="18"')}<b>${C.nome}</b><span class="mut mini">${C.diaMes!==undefined?'último domingo do mês':'todo '+DIAS_LONGO[C.dia].toLowerCase()}</span><span class="esp"></span><span class="mut mini">${S.st.titulos[id]} título(s)</span></div>
     <div class="info"><span>Campeão <b>${fmt(C.premio[0])}</b> + ${C.cx>1?C.cx+' caixas raras':'caixa rara'}${id==='quali'?' + vaga na Liga':''}</span><span>Vice <b>${fmt(C.premio[1])}</b></span><span>Semi <b>${fmt(C.premio[2])}</b></span></div>${corpo}
-    ${C.convite?`<div class="mut mini" style="margin-top:6px">${id==='mundial'?'Convite pelos 2 finalistas do Major. Sexta da última semana.':'Convite pelos 2 primeiros da Liga.'} Inscrição de graça.</div>`:`<label class="chk"><input type="checkbox" ${S.autoInscr[id]?'checked':''} onchange="S.autoInscr['${id}']=this.checked;salvar()"> Inscrever sozinho ${C.diaMes!==undefined?'todo começo de mês':'toda segunda'}</label>`}</div>`;
+    ${C.convite?`<div class="mut mini" style="margin-top:6px">${id==='mundial'?'Convite pelos 2 finalistas da Supercopa. Sexta da última semana.':'Convite pelos 2 primeiros da Liga.'} Inscrição de graça.</div>`:`<label class="chk"><input type="checkbox" ${S.autoInscr[id]?'checked':''} onchange="S.autoInscr['${id}']=this.checked;salvar()"> Inscrever sozinho ${C.diaMes!==undefined?'todo começo de mês':'toda segunda'}</label>`}</div>`;
 }
 function renderSede(){
   if(!S.org)return;
@@ -1499,7 +1512,7 @@ function cardCand(p,tipo){
     <div class="ovrbox">${retrato(p)}<div class="ovr" style="color:${corOVR(o)}">${o}</div><small>${'★'.repeat(estrelasOVR(o))}</small></div>
     <div><div class="lin2" style="flex-wrap:wrap"><b>${esc(p.nick)}</b><span class="funcao">${p.funcao}</span>${p.traco?`<span class="traco ${p.traco}">${p.traco}</span>`:''}</div>
       <div class="mut mini" style="margin-top:3px">${p.idade} anos · ${p.pais} · ${fmtN(p.seg)} seguidores</div>
-      <div class="pot" style="margin-top:2px">Potencial <b>${p.potVis[0]}–${p.potVis[1]}</b> · <span style="white-space:nowrap">pede uns <b style="color:#e7e9ef">${fmt(p.desejo.salVis)}</b>/mês${tipo==='livres'?' + luvas':''}</span></div>${tipo==='estrelas'?`<div class="mini" style="margin-top:2px">Joga na ${esc(p.orgAtual)} · multa <b style="color:#fbbf24">${fmt(p.multa)}</b></div>`:''}${p.base?'<div class="mini" style="margin-top:2px;color:#4ade80"><b>Time de base</b></div>':''}</div>
+      <div class="pot" style="margin-top:2px">Potencial <b>${p.potVis[0]}–${p.potVis[1]}</b> · <span style="white-space:nowrap">pede uns <b style="color:#ece8f6">${fmt(p.desejo.salVis)}</b>/mês${tipo==='livres'?' + luvas':''}</span></div>${tipo==='estrelas'?`<div class="mini" style="margin-top:2px">Joga na ${esc(p.orgAtual)} · multa <b style="color:#fbbf24">${fmt(p.multa)}</b></div>`:''}${p.base?'<div class="mini" style="margin-top:2px;color:#4ade80"><b>Time de base</b></div>':''}</div>
     <button class="btn verde peq" ${cheio?'disabled':''} onclick="negociar('${tipo}',${p.id})">Negociar</button></div>`;
 }
 function renderMercado(){
@@ -1778,7 +1791,7 @@ function cardAchado(p){
     <div class="ovrbox">${retrato(p)}<div class="ovr" style="color:${corOVR(o)};font-size:${p.vis===1?15:24}px;white-space:nowrap">${ovrTxt(p)}</div><small>${p.vis===1?'faixa':'★'.repeat(estrelasOVR(o))}</small></div>
     <div><div class="lin2" style="flex-wrap:wrap"><b>${esc(p.nick)}</b><span class="funcao">${p.funcao}</span>${tracoHTML(p)}${p.testado?'<span class="traco" style="background:#14532d;color:#86efac">TESTADO</span>':''}</div>
       <div class="mut mini" style="margin-top:3px">${p.idade} anos · ${p.pais} · ${fmtN(p.seg)} seguidores · some em ${dias} ${dias===1?'dia':'dias'}</div>
-      <div class="pot" style="margin-top:2px">Potencial <b>${potTxt(p)}</b> · <span style="white-space:nowrap">pede uns <b style="color:#e7e9ef">${fmt(p.desejo.salVis)}</b>/mês</span></div>${attrs}
+      <div class="pot" style="margin-top:2px">Potencial <b>${potTxt(p)}</b> · <span style="white-space:nowrap">pede uns <b style="color:#ece8f6">${fmt(p.desejo.salVis)}</b>/mês</span></div>${attrs}
       ${emTeste?`<div class="mini" style="color:#fde68a;margin-top:3px">Em teste com o time · faltam ${Math.max(0,S.teste.fim-absBloco())} blocos</div>`:''}</div>
     <div style="display:flex;flex-direction:column;gap:6px"><button class="btn verde peq" ${cheio?'disabled':''} onclick="negociar('achados',${p.id})">Negociar</button>${!p.testado&&!emTeste?`<button class="btn peq" ${S.teste||cheio||S.etapa!=='jogo'?'disabled':''} onclick="chamaTeste(${p.id})">Teste</button>`:''}</div></div>`;
 }
@@ -1816,9 +1829,9 @@ const COMODOS={
   cozinha:{nome:'Cozinha',niv:['Miojo','Geladeira cheia','Cozinheira'],efeito:'energia e moral todo dia',val:[0,1,2],up:[0,1200,3500],fix:3,adit:true,txt:v=>v>0?`+${Math.round(v*3)} energia e +${fmtB(v*.5)} moral por dia`:v<0?'comida ruim: −3 energia por dia':'só o básico'},
   lazer:{nome:'Lazer',niv:['Sofá','Videogame e mesa','Piscina'],efeito:'moral e química',val:[0,1,2],up:[0,1500,5000],fix:3,adit:true,txt:v=>v>0?`+${fmtB(v*.6)} moral e +${fmtB(v*.2)} química por dia, menos briga`:v<0?'lazer quebrado: −0,6 moral por dia':'só o básico'},
   internet:{nome:'Internet',niv:['100 mega','500 mega','Fibra dupla'],efeito:'partida e live sem cair',val:[.05,.02,0],up:[0,900,3000],fix:4,txt:v=>`chance de cair: ${Math.round(v*100)}% por partida ou live`},
-  dono:{nome:'Sala do dono',niv:['Mesa no canto','Escritório','Escritório com vista'],efeito:'negociação e descanso do dono',val:[0,4,8],up:[0,2000,6000],fix:3,adit:true,txt:v=>`+${Math.max(0,Math.round(v))} de interesse nas propostas · dono dorme +${Math.max(0,Math.round(v*1.25))}`},
+  dono:{nome:'Sala do CEO',niv:['Mesa no canto','Escritório','Escritório com vista'],efeito:'negociação e descanso do dono',val:[0,4,8],up:[0,2000,6000],fix:3,adit:true,txt:v=>`+${Math.max(0,Math.round(v))} de interesse nas propostas · dono dorme +${Math.max(0,Math.round(v*1.25))}`},
 };
-const ROT_C={quartos:'Quartos',estudio:'Estúdio',dono:'Sala do dono',treino:'Treino',cozinha:'Cozinha',lazer:'Lazer',internet:'Internet'};
+const ROT_C={quartos:'Quartos',estudio:'Estúdio',dono:'Sala do CEO',treino:'Treino',cozinha:'Cozinha',lazer:'Lazer',internet:'Internet'};
 const COMODO_ORD=['quartos','estudio','dono','treino','cozinha','lazer','internet'];
 const NET_CONTA=[0,100,250],COZ_PESSOA=[0,30,70];
 const GASTO={treino:.55,estudio:.35,quartos:.3,cozinha:.35,lazer:.2,internet:.15,dono:.1};
@@ -1905,7 +1918,7 @@ function comodo(k){
     <div class="lin2" style="margin-top:8px"><span class="mut mini" style="width:86px">Conservação</span>${barra(c.c,corCons(c.c))}<b style="color:${corCons(c.c)}">${Math.round(c.c)}%</b></div>
     <div class="resp" style="margin-top:10px">Agora: ${D.txt(efC(k))}.${c.c<50&&c.n>1?' <b style="color:#fbbf24">Abaixo de 50%: o bônus do nível cai pela metade.</b>':''}${c.c<20?' <b style="color:#ef4444">Quase quebrado.</b>':''}</div>
     <div class="mut mini" style="margin-top:6px">Dá ${D.efeito}. Gasta com o uso; conserto deixa em 100%.</div>
-    ${prox!==null?`<div class="mut mini" style="margin-top:6px">Próximo nível: <b style="color:#e7e9ef">${D.niv[c.n]}</b> (${D.txt(prox)}) · obra de ${fmt(D.up[c.n])}${c.n>=max?' · <b style="color:#fde68a">não cabe nessa casa</b>':''}</div>`:''}
+    ${prox!==null?`<div class="mut mini" style="margin-top:6px">Próximo nível: <b style="color:#ece8f6">${D.niv[c.n]}</b> (${D.txt(prox)}) · obra de ${fmt(D.up[c.n])}${c.n>=max?' · <b style="color:#fde68a">não cabe nessa casa</b>':''}</div>`:''}
     ${decoModal(k)}
     <div class="botoes">${fix>0?`<button class="btn verde" onclick="consertar('${k}')">Consertar · ${fmt(fix)}</button>`:''}${prox!==null&&c.n<max?`<button class="btn roxo" ${S.grana<D.up[c.n]?'disabled':''} onclick="melhorar('${k}')">Melhorar · ${fmt(D.up[c.n])}</button>`:''}<button class="btn" onclick="fechaModal()">Fechar</button></div>`);
 }
@@ -1923,8 +1936,8 @@ function casaCorteSVG(){
   };
   let g='';
   for(const k of COMODO_ORD){const [x,y,w,h]=pos[k];const c=S.comodos[k];
-    g+=`<g class="cm" onclick="comodo('${k}')"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="#1c2130" stroke="${corCons(c.c)}" stroke-width="2"/>${desenho[k](x,y)}
-      <text x="${x+5}" y="${y+11}" font-size="8.5" font-weight="700" fill="#e7e9ef">${ROT_C[k]}</text>
+    g+=`<g class="cm" onclick="comodo('${k}')"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="#201837" stroke="${corCons(c.c)}" stroke-width="2"/>${desenho[k](x,y)}
+      <text x="${x+5}" y="${y+11}" font-size="8.5" font-weight="700" fill="#ece8f6">${ROT_C[k]}</text>
       ${[1,2,3].map(i=>`<circle cx="${x+w-22+i*6}" cy="${y+8}" r="2.2" fill="${i<=c.n?'#a855f7':'#2a3142'}"/>`).join('')}</g>`}
   return `<svg viewBox="0 0 300 152" class="corte"><path d="M4 36L150 4L300 36" fill="none" stroke="#4a5266" stroke-width="2"/><rect x="4" y="36" width="292" height="112" fill="#11141b" stroke="#4a5266" stroke-width="2"/><line x1="4" y1="89" x2="296" y2="89" stroke="#4a5266" stroke-width="2"/>${g}</svg>`;
 }
@@ -2079,7 +2092,7 @@ const STAFF_T={
   psicologo:{nome:'Psicólogo',base:1200,lib:()=>reputacao()>=2,cond:'Reputação 2 estrelas',faz:q=>`moral nunca cai abaixo de ${8+q*6} e ${q*15}% menos brigas`},
   social:{nome:'Social media',base:1000,lib:()=>S.seg>=5000,cond:'5 mil seguidores na ORG',faz:q=>`+${q*8}% de seguidores nas lives e a imagem se recupera mais rápido`},
   analista:{nome:'Analista',base:1400,lib:()=>Object.values(S.st.titulos).some(x=>x>0),cond:'Vencer 1 Copa',faz:q=>`mostra a força dos rivais da Copa e +${q}% de força em Copa`},
-  olheiro:{nome:'Olheiro',base:1100,lib:()=>S.comodos&&S.comodos.dono.n>=2,cond:'Sala do dono nível 2',faz:q=>`acha ${q>=4?'2 jogadores':'1 jogador'} toda segunda, com olho nível ${Math.min(5,q)}`},
+  olheiro:{nome:'Olheiro',base:1100,lib:()=>S.comodos&&S.comodos.dono.n>=2,cond:'Sala do CEO nível 2',faz:q=>`acha ${q>=4?'2 jogadores':'1 jogador'} toda segunda, com olho nível ${Math.min(5,q)}`},
   gerente:{nome:'Gerente',base:1500,lib:()=>reputacao()>=3,cond:'Reputação 3 estrelas',faz:q=>`conserta sozinho o que cair abaixo de 40% e −${q*3}% nas contas`},
   preparador:{nome:'Preparador físico',base:1200,lib:()=>S.casa==='grande',cond:'Gamehouse grande',faz:q=>`treino cansa ${q*5}% menos e ${q*15}% menos lesões`},
 };
@@ -2120,7 +2133,7 @@ function cardStaff(){
     ${Object.entries(STAFF_T).map(([k,T])=>{const s=S.staff[k];
       if(s)return `<div class="staffl on"><img class="rt" src="arte/jog/r${s.look}.png" alt=""><div class="esp"><b>${T.nome}</b> ${estrelasQ(s.q)}<div class="mini">${esc(s.nome)} · ${fmt(s.sal)}/mês</div><div class="mut mini">${T.faz(s.q)}</div></div><button class="btn peq" onclick="dispensaStaff('${k}')">Dispensar</button></div>`;
       if(T.lib())return `<div class="staffl"><div class="ic">${icone('mais','#4ade80')}</div><div class="esp"><b>${T.nome}</b><div class="mut mini">${T.faz(3)} (com 3 estrelas)</div></div><button class="btn verde peq" onclick="abreStaff('${k}')">Ver candidatos</button></div>`;
-      return `<div class="staffl tr"><div class="ic">${icone('cadeado','#8a93a8')}</div><div class="esp"><b>${T.nome}</b><div class="mut mini">${T.faz(3)}</div></div><span class="mut mini" style="text-align:right;max-width:110px">${T.cond}</span></div>`;
+      return `<div class="staffl tr"><div class="ic">${icone('cadeado','#9a90b5')}</div><div class="esp"><b>${T.nome}</b><div class="mut mini">${T.faz(3)}</div></div><span class="mut mini" style="text-align:right;max-width:110px">${T.cond}</span></div>`;
     }).join('')}</div>`;
 }
 function olheiroAcha(){
@@ -2224,11 +2237,11 @@ function migraF5(){
   if(S.mes){if(S.mes.horasLive===undefined)S.mes.horasLive=0;if(S.mes.copas===undefined)S.mes.copas=0;if(S.mes.segIni===undefined)S.mes.segIni=S.seg;if(S.mes.vitIni===undefined)S.mes.vitIni=S.st.vit;if(S.mes.desp.staff===undefined)S.mes.desp.staff=0}
 }
 
-/* ---- F7: Liga Regional, Major, idade ---- */
+/* ---- F7: Liga Regional, Supercopa (Major), idade ---- */
 const LIGA={nome:'Liga Regional',dias:[1,3,8,10,15,17,22],final:24,bolsa:4000,premio:[30000,12000,5000,5000,2500,2500,1000,1000],cx:[3,1,1,1,0,0,0,0],seg:[9000,4000,1500,1500,600,600,300,300]};
 ATIV.liga={nome:'Liga Regional',curto:'Liga',en:-15,cor:'#fbbf24',txt:'Partida da Liga: vale a tabela',jogo:true};
 ICONE_P.liga=ICONE_P.copa;
-COPAS.major={nome:'Copa Major',dia:6,diaMes:27,taxa:0,base:70,premio:[60000,24000,10000],seg:15000,hype:90,rep:0,cx:3,convite:true};
+COPAS.major={nome:'Supercopa',dia:6,diaMes:27,taxa:0,base:70,premio:[60000,24000,10000],seg:15000,hype:90,rep:0,cx:3,convite:true};
 function ligaVazia(){return {vagaMes:null,major:null,temp:null,times:[],temporadas:0}}
 function rodadasRR(n){const r=[];const a=[...Array(n).keys()];for(let k=0;k<n-1;k++){const p=[];for(let i=0;i<n/2;i++)p.push([a[i],a[n-1-i]]);r.push(p);a.splice(1,0,a.pop())}return r}
 function ligaAtual(){const T=S.liga&&S.liga.temp;return T&&T.mes===S.cal.mes?T:null}
@@ -2273,9 +2286,9 @@ function fechaLiga(camp){
   const ex=[];const org=pagaPremio(LIGA.premio[pos]);S.caixas.rara+=LIGA.cx[pos];S.seg+=LIGA.seg[pos];
   for(const p of titulares())p.seg+=LIGA.seg[pos]*.15*(p.traco==='Estrela'?2:1);
   ex.push(`${pos+1}º lugar · +${fmt(org)}`);if(LIGA.cx[pos])ex.push(`+${LIGA.cx[pos]} caixa${LIGA.cx[pos]>1?'s':''} rara${LIGA.cx[pos]>1?'s':''}`);
-  if(pos===0){S.st.titulos.liga++;S.hype=Math.min(100,S.hype+50);mudaImagem(8);diario(`<b>CAMPEÃO DA LIGA REGIONAL!</b> ${fmt(org)} pra ORG e convite pro Major.`)}
+  if(pos===0){S.st.titulos.liga++;S.hype=Math.min(100,S.hype+50);mudaImagem(8);diario(`<b>CAMPEÃO DA LIGA REGIONAL!</b> ${fmt(org)} pra ORG e convite pra Supercopa.`)}
   else diario(`Liga Regional terminou: <b>${pos+1}º lugar</b> (${fmt(org)} pra ORG).`);
-  if(pos<2){L.major=S.cal.mes+1;ex.push('convite pro Major');if(pos===1)diario('Vice da Liga: <b>convite pro Major</b> no mês que vem.')}
+  if(pos<2){L.major=S.cal.mes+1;ex.push('convite pra Supercopa');if(pos===1)diario('Vice da Liga: <b>convite pra Supercopa</b> no mês que vem.')}
   if(pos<6){L.vagaMes=S.cal.mes+1}else{L.vagaMes=null;mudaImagem(-4);diario('<b>Rebaixado da Liga.</b> Pra voltar, vença a Qualificatória.');ex.push('rebaixado')}
   // os 2 últimos de fora caem; quem fica melhora um pouco
   const caem=new Set(ordem.slice(6).filter(k=>k!==0));
@@ -2285,17 +2298,17 @@ function fechaLiga(camp){
 function woLiga(rod){mudaImagem(-5);diario('W.O. na Liga: faltou titular (imagem caiu)');rodadaLiga(rod,0,7)}
 function cardLiga(){
   const L=S.liga;const T=ligaAtual();const an=qStaff('analista');
-  const premios=`<div class="liga-info"><span>Campeão <b>${fmt(LIGA.premio[0])}</b> + 3 caixas raras + Major</span><span>Vice <b>${fmt(LIGA.premio[1])}</b> + Major</span><span>Bolsa <b>${fmt(LIGA.bolsa)}</b>/mês</span></div>`;
+  const premios=`<div class="liga-info"><span>Campeão <b>${fmt(LIGA.premio[0])}</b> + 3 caixas raras + Supercopa</span><span>Vice <b>${fmt(LIGA.premio[1])}</b> + Supercopa</span><span>Bolsa <b>${fmt(LIGA.bolsa)}</b>/mês</span></div>`;
   let corpo;
   if(!T){
     if(L.vagaMes&&L.vagaMes>S.cal.mes)corpo=`<div class="resp" style="border-left-color:#fbbf24"><b>Vaga garantida.</b> A Liga começa no mês ${L.vagaMes}: 8 ORGs, 7 rodadas na terça e quinta à noite, final entre os 2 primeiros.</div>`;
     else corpo=`<div class="mut mini">Pra entrar, vença a <b>Qualificatória</b> (último domingo do mês, precisa de 3 estrelas). São 8 ORGs, 7 rodadas na terça e quinta à noite e final entre os 2 primeiros. Os 2 últimos caem.</div>`;
   }else{
     const ord=T.fim?T.ordem:classifLiga(T);
-    const linhas=ord.map((k,i)=>{const t=timeLiga(k),R=T.tab[k];const cor=i<2?'#fbbf24':i>=6?'#ef4444':'#8a93a8';
+    const linhas=ord.map((k,i)=>{const t=timeLiga(k),R=T.tab[k];const cor=i<2?'#fbbf24':i>=6?'#ef4444':'#9a90b5';
       return `<tr${k===0?' class="eu"':''}><td style="color:${cor};font-weight:800">${i+1}</td><td><span class="lin2">${escudoSVG(t.org,16)}${esc(t.nome)}${an&&k!==0?` <span class="mini mut">${Math.round(forcaLiga(k))}</span>`:''}</span></td><td class="n">${R.v}</td><td class="n">${R.d}</td><td class="n">${R.rp-R.rc>0?'+':''}${R.rp-R.rc}</td></tr>`}).join('');
     let prox='';
-    if(T.fim)prox=`<div class="resp" style="border-left-color:${T.pos<2?'#fbbf24':T.pos>=6?'#ef4444':'#4ade80'}">Terminou em <b>${T.pos+1}º</b>. ${T.pos<6?'Vaga mantida pro mês que vem.':'Caiu: volte pela Qualificatória.'}${T.pos<2?' Convite pro Major no mês que vem.':''}</div>`;
+    if(T.fim)prox=`<div class="resp" style="border-left-color:${T.pos<2?'#fbbf24':T.pos>=6?'#ef4444':'#4ade80'}">Terminou em <b>${T.pos+1}º</b>. ${T.pos<6?'Vaga mantida pro mês que vem.':'Caiu: volte pela Qualificatória.'}${T.pos<2?' Convite pra Supercopa no mês que vem.':''}</div>`;
     else if(T.rod<7){const adv=advLiga(T,T.rod);prox=`<div class="mut mini" style="margin-top:6px">Rodada ${T.rod+1}: ${DIAS_LONGO[LIGA.dias[T.rod]%7].toLowerCase()} à noite contra <b>${esc(timeLiga(adv).nome)}</b>${an?` (força ${Math.round(forcaLiga(adv))}, a nossa ${Math.round(forcaLiga(0))})`:''}</div>`}
     else if(T.fin&&T.fin.includes(0))prox=`<div class="mut mini" style="margin-top:6px"><b style="color:#fbbf24">FINAL</b> quinta à noite contra <b>${esc(timeLiga(advLiga(T,7)).nome)}</b></div>`;
     corpo=`<table class="ms-tab liga-tab" style="width:100%"><thead><tr><th>#</th><th style="text-align:left">ORG</th><th class="n">V</th><th class="n">D</th><th class="n">Saldo</th></tr></thead><tbody>${linhas}</tbody></table>${prox}`;
@@ -2306,7 +2319,7 @@ function ligaTagOrg(){
   const T=ligaAtual();const L=S.liga;let h='';
   if(T&&!T.fim)h=`Na Liga Regional · ${classifLiga(T).indexOf(0)+1}º lugar`;
   else if(L.vagaMes&&L.vagaMes>S.cal.mes)h='Vaga na Liga Regional garantida';
-  if(L.major===S.cal.mes)h+=(h?' · ':'')+'convidada pro Major';
+  if(L.major===S.cal.mes)h+=(h?' · ':'')+'convidada pra Supercopa';
   return h?`<div class="rep"><b style="color:#fbbf24;font-size:11px">${h}</b></div>`:'';
 }
 function hallHTML(){if(!S.hall||!S.hall.length)return '';return `<div class="hall"><span class="mut mini">Lendas da ORG</span>${S.hall.map(h=>`<span class="lenda"><img src="arte/jog/r${h.look}.png" alt="">${esc(h.nick)}<small>${h.funcao} · ${h.idade}</small></span>`).join('')}</div>`}
@@ -2376,7 +2389,7 @@ function cardInvest(){
   return `<div class="card"><div class="tit">Investimentos<span class="esp"></span><span class="dir">onde a ORG rica gasta</span></div>${['ct','base','mkt','arena'].map(linha).join('')}</div>`;
 }
 function trofeusHTML(){
-  const t=S.st.titulos;const L=[['online','Copa Online'],['aberta','Copa Aberta'],['quali','Qualificatória'],['liga','Liga Regional'],['major','Copa Major'],['mundial','Copa Mundial']].filter(([k])=>t[k]);
+  const t=S.st.titulos;const L=[['online','Copa Online'],['aberta','Copa Aberta'],['quali','Qualificatória'],['liga','Liga Regional'],['major','Supercopa'],['mundial','Copa Mundial']].filter(([k])=>t[k]);
   if(S.arena&&S.arena.tit)L.push(['arena','Copa ARENA']);
   if(!L.length)return '';
   return `<div class="hall"><span class="mut mini">Troféus</span>${L.map(([k,n])=>`<span class="lenda trof ${k==='mundial'?'mundo':''}">${icone(k==='arena'?'arena':'copa',k==='mundial'?'#fbbf24':'#fde68a').replace('<svg','<svg width="16" height="16"')}${n}<small>x${k==='arena'?S.arena.tit:t[k]}</small></span>`).join('')}</div>`;
@@ -2560,7 +2573,7 @@ const CONQ=[
   {id:'aberta',nome:'Campeão da Copa Aberta',cp:60,f:()=>S.st.titulos.aberta>=1},
   {id:'quali',nome:'Vaga na Liga (Qualificatória)',cp:120,f:()=>S.st.titulos.quali>=1},
   {id:'liga',nome:'Campeão da Liga Regional',cp:250,f:()=>S.st.titulos.liga>=1},
-  {id:'major',nome:'Campeão da Copa Major',cp:500,f:()=>S.st.titulos.major>=1},
+  {id:'major',nome:'Campeão da Supercopa',cp:500,f:()=>S.st.titulos.major>=1},
   {id:'mund1',nome:'Campeão do Mundo',cp:400,f:()=>S.run.mundSeg>=1},
   {id:'mund2',nome:'2 Mundiais seguidos',cp:600,f:()=>S.run.mundSeg>=2},
   {id:'mund3',nome:'3 Mundiais seguidos',cp:800,f:()=>S.run.mundSeg>=3},
@@ -2581,12 +2594,12 @@ function checaConq(){
   if(!S.run||S.etapa!=='jogo')return;
   for(const c of CONQ){if(S.run.conq[c.id]||!c.f())continue;
     const prim=!M.conq[c.id];const v=c.cp*(prim?2:1);S.run.conq[c.id]=true;M.conq[c.id]=true;M.cp+=v;S.run.cp+=v;
-    diario(`<b style="color:#d8b4fe">Conquista: ${c.nome}</b> · +${v} CP${prim?' (primeira vez, em dobro)':''}`);toast(`Conquista: <b>${c.nome}</b> +${v} CP`)}
+    diario(`<b style="color:#d8b4fe">Conquista: ${c.nome}</b> · +${v} KP${prim?' (primeira vez, em dobro)':''}`);toast(`Conquista: <b>${c.nome}</b> +${v} KP`)}
   salvaMeta();
 }
 /* ---- fim da run ---- */
-function melhorFeito(){const t=S.st.titulos;return S.run&&S.run.mundSeg?(S.run.mundSeg>1?S.run.mundSeg+' Mundiais':'1 Mundial'):t.major?'Copa Major':t.liga?'Liga Regional':t.quali?'Qualificatória':t.aberta?'Copa Aberta':t.online?'Copa Online':'sem título'}
-const pontoRun=r=>r.mund*1000+(r.melhor==='Copa Major'?500:r.melhor==='Liga Regional'?250:r.melhor==='Qualificatória'?120:0)+r.tit*10+r.meses;
+function melhorFeito(){const t=S.st.titulos;return S.run&&S.run.mundSeg?(S.run.mundSeg>1?S.run.mundSeg+' Mundiais':'1 Mundial'):t.major?'Supercopa':t.liga?'Liga Regional':t.quali?'Qualificatória':t.aberta?'Copa Aberta':t.online?'Copa Online':'sem título'}
+const pontoRun=r=>r.mund*1000+(r.melhor==='Supercopa'||r.melhor==='Copa Major'?500:r.melhor==='Liga Regional'?250:r.melhor==='Qualificatória'?120:0)+r.tit*10+r.meses;
 function checaOferta(){
   const R=S.run;if(!R||R.oferta||R.fimPend)return;const tit=totTit();
   if(S.grana<0&&Math.random()<.5)R.oferta={org:pick(TIMES),valor:Math.max(15000,Math.round((S.seg*.4+tit*4000)/1000)*1000),aperto:true};
@@ -2595,7 +2608,7 @@ function checaOferta(){
 function mostraOferta(){
   const O=S.run.oferta;const cp=Math.round(O.valor/1000);
   modal(`<h3>Querem comprar a ${esc(S.org.nome)}</h3><p class="narr">A <b>${esc(O.org)}</b> ${O.aperto?'viu o caixa no vermelho e ':''}oferece <b style="color:#4ade80">${fmt(O.valor)}</b> pela ORG inteira.</p>
-    <p class="mut mini">Aceitar encerra a run agora: você leva o bônus do fim de run + ${cp} CP da venda. Recusar continua tudo como está.</p>
+    <p class="mut mini">Aceitar encerra a run agora: você leva o bônus do fim de run + ${cp} KP da venda. Recusar continua tudo como está.</p>
     <div class="botoes"><button class="btn verde" onclick="S.run.fimPend='vendida';fimRun('vendida')">Vender a ORG</button><button class="btn" onclick="S.run.oferta=null;salvar();fechaModal(true);renderTudo()">Recusar</button></div>`);
 }
 function fimRun(motivo){
@@ -2612,13 +2625,13 @@ function fimRun(motivo){
   const org=S.org;
   novoEstado();S.etapa='lobby';S.run=null;salvar();
   modal(`<div style="text-align:center"><div class="tag" style="position:static;font-size:11px;color:${TXT[2]}">Run ${reg.n} · fim</div><h3 style="color:${TXT[2]};font-size:22px;margin:4px 0">${TXT[0]}</h3>${org?escudoSVG(org,80):''}<p class="narr">${TXT[1]}</p></div>
-    <div class="lista">${[['Meses de ORG',reg.meses],['Títulos',reg.tit],['Melhor feito',reg.melhor],['Conquistas',reg.conq],['Bônus do fim da run',bonus+' CP'],['<b>CP ganhos na run</b>','<b style="color:#d8b4fe">'+reg.cp+' CP</b>']].map(([a,b])=>`<div class="lin">${a}<span class="esp"></span><b>${b}</b></div>`).join('')}</div>
+    <div class="lista">${[['Meses de ORG',reg.meses],['Títulos',reg.tit],['Melhor feito',reg.melhor],['Conquistas',reg.conq],['Bônus do fim da run',bonus+' KP'],['<b>KP ganhos na run</b>','<b style="color:#d8b4fe">'+reg.cp+' KP</b>']].map(([a,b])=>`<div class="lin">${a}<span class="esp"></span><b>${b}</b></div>`).join('')}</div>
     ${lenda?`<div class="resp" style="border-left-color:#fbbf24"><b>${esc(lenda.nick)}</b> foi pro Mural de lendas. Numa próxima run, ele pode passar +${lenda.val} de ${ATR_N[lenda.atr]} pra sua primeira estrela.</div>`:''}
     <div class="botoes"><button class="btn verde largo" onclick="abreLobby()">VOLTAR PRO LOBBY</button></div>`);
 }
 function cardRun(){
   if(!S.run)return '';const R=S.run;const nc=Object.keys(R.conq).length;
-  return `<div class="card run-card"><div class="tit">Run ${R.n}<span class="esp"></span><span class="dir" style="color:#d8b4fe;font-weight:800">+${R.cp} CP nesta run</span></div>
+  return `<div class="card run-card"><div class="tit">Run ${R.n}<span class="esp"></span><span class="dir" style="color:#d8b4fe;font-weight:800">+${R.cp} KP nesta run</span></div>
     <div class="mini" style="display:flex;gap:14px;flex-wrap:wrap"><span>CEO <b style="color:${(CEO[R.ceo]||CEO.neg).cor}">${(CEO[R.ceo]||CEO.neg).nome}</b></span>${S.elenco.filter(p=>p.astro).map(p=>`<span title="${esc(AST[p.astro].txt)}">Estrela <b style="color:${RAR_COR[AST[p.astro].rar]}">${esc(p.nick)}</b> · ${esc(AST[p.astro].golpe)}</span>`).join('')}<span>Conquistas <b>${nc}/${CONQ.length}</b></span><span>Mundiais seguidos <b style="color:#fbbf24">${R.mundSeg}/5</b></span>${R.verm?`<span style="color:#ef4444"><b>${R.verm}</b> mês(es) no vermelho · com 3 a ORG fecha</span>`:''}</div>
     <div class="mut mini" style="margin-top:6px">A run acaba se a ORG falir (caixa abaixo de ${fmt(-20000)} no fechamento ou 3 meses seguidos no vermelho), se você vender a ORG, se perder um Mundial ou com 5 Mundiais seguidos.</div><div class="secao" style="margin:12px 0 6px">Missões do dia</div>${missHTML()}</div>`;
 }
@@ -2632,7 +2645,7 @@ function ganhaItem(id){const T=ITENS[id];const c=M.col[id];let novo=false,frag=0
   return {id,novo,frag,nv:M.col[id].nv}}
 let ultTiro=[];
 function tiro(n){
-  const custo=n===10?900:100;if(M.cp<custo){toast('Clutch Points insuficientes');return}
+  const custo=n===10?900:100;if(M.cp<custo){toast('K-Points insuficientes');return}
   M.cp-=custo;const out=[];
   for(let i=0;i<n;i++){M.pity++;M.pity4++;const r=Math.random();let rar=r<.006||M.pity4>=150?4:r<.03||M.pity>=50?3:r<.21?2:1;
     if(n===10&&i===9&&!out.some(x=>ITENS[x.id].rar>=2))rar=Math.max(rar,2);if(rar>=3)M.pity=0;if(rar===4)M.pity4=0;
@@ -2664,17 +2677,17 @@ function renderLobby(){
   if(abaLobby==='inicio'){
     const L=M.lenda!=null?M.lendas[M.lenda]:null;const ult=M.runs[0];
     h=`<div class="lb-g"><div>
-      <div class="lb-hero"><img class="bg" src="arte/abertura.png" alt=""><div class="sobre">
+      <div class="lb-hero"><img class="bg" src="arte/abertura.png" alt=""><div class="sobre"><img src="identidade/final/logo-horizontal.svg" alt="cluchK" style="height:34px;align-self:flex-start"><div class="lema" style="margin:-2px 0 8px">do quarto ao Mundial</div>
         <span class="tag" style="color:#d8b4fe">Run ${M.run+1}${M.recorde?` · recorde: ${esc(M.recorde.melhor)} (run ${M.recorde.n})`:''}</span>
-        <h2>Nova run</h2><div class="mini mut">Começa do zero: a faca de R$ 10 mil, o apartamento e o sonho. Escolha o perfil do CEO, até 2 estrelas, 6 mentores e a faísca de uma lenda.</div>
+        <h2>Nova run</h2><div class="mini mut">Começa do zero: a faca de R$ 10 mil, o quarto dos pais e o sonho. Escolha o perfil do CEO, até 2 estrelas, 6 mentores e a faísca de uma lenda.</div>
         <div class="run-linha">
           ${estSlotsHTML()}
           <div class="deck">${M.deck.map((id,i)=>{const T=id&&M.col[id]?ITENS[id]:null;return `<button class="slot ${T?'':'vazio'}" onclick="escolheMentor(${i})">${T?`${imgItem(T)}<span class="r" style="background:${RAR_COR[T.rar]};color:#111">${RAR_N[T.rar]}</span>`:'+'}</button>`}).join('')}</div>
-          <button class="craque" onclick="${M.lendas.length?'escolheLenda()':`toast('As lendas aparecem quando uma run termina')`}"><div class="f" style="border-color:#a855f7;background:#a855f718">${L?`<img class="rtm" src="arte/jog/r${L.look}.png" alt="">`:'<span style="font-size:13px;color:#8a93a8">lenda</span>'}</div><b>${L?`+${L.val} ${ATR_N[L.atr]}`:'Faísca'}</b></button>
+          <button class="craque" onclick="${M.lendas.length?'escolheLenda()':`toast('As lendas aparecem quando uma run termina')`}"><div class="f" style="border-color:#a855f7;background:#a855f718">${L?`<img class="rtm" src="arte/jog/r${L.look}.png" alt="">`:'<span style="font-size:13px;color:#9a90b5">lenda</span>'}</div><b>${L?`+${L.val} ${ATR_N[L.atr]}`:'Faísca'}</b></button>
         </div></div></div>
       <button class="lb-big" onclick="novaRun()">COMEÇAR RUN ${M.run+1}</button>
-      ${M.boas?`<div class="resp" style="border-left-color:#a855f7;margin-top:10px"><b>Presente de boas-vindas:</b> 1.000 CP pra você fazer 10 tiros no Gacha antes da primeira run.</div>`:''}
-      ${ult?`<div class="card" style="margin-top:12px"><div class="tit">Última run</div><div class="mini">Run ${ult.n} · <b>${esc(ult.org)}</b> · ${ult.meses} meses · ${ult.tit} títulos · melhor: <b>${esc(ult.melhor)}</b> · <b style="color:#d8b4fe">+${ult.cp} CP</b></div></div>`:''}
+      ${M.boas?`<div class="resp" style="border-left-color:#a855f7;margin-top:10px"><b>Presente de boas-vindas:</b> 1.000 KP pra você fazer 10 tiros no Gacha antes da primeira run.</div>`:''}
+      ${ult?`<div class="card" style="margin-top:12px"><div class="tit">Última run</div><div class="mini">Run ${ult.n} · <b>${esc(ult.org)}</b> · ${ult.meses} meses · ${ult.tit} títulos · melhor: <b>${esc(ult.melhor)}</b> · <b style="color:#d8b4fe">+${ult.cp} KP</b></div></div>`:''}
       <div class="card" style="margin-top:12px"><div class="tit">Missões do dia<span class="esp"></span><span class="dir">valem nas runs</span></div>${missHTML()}</div>
     </div><div>
       <div class="card"><div class="tit">Mural de lendas<span class="esp"></span><span class="dir">${M.lendas.length}</span></div>${M.lendas.length?`<div class="lendas">${M.lendas.map(l=>`<div class="lenda2"><img src="arte/jog/r${l.look}.png" alt=""><b>${esc(l.nick)}</b><small>Run ${l.run} · ${esc(l.feito)}</small></div>`).join('')}</div>`:'<div class="mut mini">O melhor jogador de cada run vira lenda aqui.</div>'}</div>
@@ -2689,19 +2702,19 @@ function renderLobby(){
     h=`<div class="lb-g"><div>
       <div class="banner"><span class="tag" style="color:#fbbf24">Banner da semana</span><h2>Lendas do Clutch</h2><div class="mini" style="color:#d8b4fe">Os 2 destaques ficam com metade da chance de 3 estrelas</div>
         <div class="destaques">${dest.map(id=>itemCard(id)).join('')}</div>
-        <div class="tiros"><button class="btn" onclick="tiro(1)">1 tiro<small>100 CP</small></button><button class="btn roxo" onclick="tiro(10)">10 tiros<small>900 CP · 1 SR ou melhor garantido</small></button></div>
+        <div class="tiros"><button class="btn" onclick="tiro(1)">1 tiro<small>100 KP</small></button><button class="btn roxo" onclick="tiro(10)">10 tiros<small>900 KP · 1 SR ou melhor garantido</small></button></div>
         <div class="pity"><span>Garantia de 3 estrelas</span><div class="barrinha"><i style="width:${M.pity/50*100}%;background:#fbbf24"></i></div><b style="color:#fbbf24">${M.pity}/50</b></div>
         <div class="pity"><span>Garantia de LENDA</span><div class="barrinha"><i style="width:${M.pity4/150*100}%;background:#fb7185"></i></div><b style="color:#fb7185">${M.pity4}/150</b></div>
         ${res}</div>
     </div><div>
-      <div class="card"><div class="tit">Chances</div><div class="lista">${[[4,'0,6%'],[3,'2,4%'],[2,'18%'],[1,'79%']].map(([r,p])=>`<div class="lin"><span style="color:${RAR_COR[r]}">${'★'.repeat(r)} ${r===4?'Lenda (só pro)':'Pro ou mentor '+RAR_N[r]}</span><span class="esp"></span><b>${p}</b></div>`).join('')}</div><div class="mut mini" style="margin-top:8px">Repetido sobe o nível (até 5) e vira <b style="color:#67e8f9">fragmento</b>. CP só se ganha jogando: nada aqui custa dinheiro de verdade.</div></div>
+      <div class="card"><div class="tit">Chances</div><div class="lista">${[[4,'0,6%'],[3,'2,4%'],[2,'18%'],[1,'79%']].map(([r,p])=>`<div class="lin"><span style="color:${RAR_COR[r]}">${'★'.repeat(r)} ${r===4?'Lenda (só pro)':'Pro ou mentor '+RAR_N[r]}</span><span class="esp"></span><b>${p}</b></div>`).join('')}</div><div class="mut mini" style="margin-top:8px">Repetido sobe o nível (até 5) e vira <b style="color:#67e8f9">fragmento</b>. KP só se ganha jogando: nada aqui custa dinheiro de verdade.</div></div>
       <div class="card"><div class="tit">Loja de fragmentos<span class="esp"></span><span class="dir" style="color:#67e8f9;font-weight:800">${M.frag} fragmentos</span></div><div class="loja">${loja.map(t=>`<button onclick="compraFrag('${t.id}')" ${M.frag<FRAG_PRECO[t.rar]?'disabled':''}>${itemCard(t.id,`<small style="color:#67e8f9;font-weight:900">${FRAG_PRECO[t.rar]} frag.</small>`)}</button>`).join('')}</div></div>
     </div></div>`;
   }else{
     const runs=M.runs.slice(0,10);const MOT={falencia:'faliu',mundial:'perdeu o Mundial',vendida:'vendida',lenda:'LENDA'};
     h=`<div class="lb-g"><div><div class="card"><div class="tit">Conquistas<span class="esp"></span><span class="dir">${CONQ.filter(c=>M.conq[c.id]).length}/${CONQ.length} já feitas</span></div>
-      <div class="mut mini" style="margin-bottom:8px">Toda run paga o CP de novo quando a conquista acontece. A primeira vez paga em dobro. Campeonato conta da Copa Aberta pra cima.</div>
-      <div class="conq">${CONQ.map(c=>`<div class="cq ${M.conq[c.id]?'on':''}"><span class="ck">${M.conq[c.id]?'✓':''}</span><b>${c.nome}</b><span class="esp"></span><span style="color:#d8b4fe;font-weight:800">${c.cp} CP</span></div>`).join('')}</div></div></div>
+      <div class="mut mini" style="margin-bottom:8px">Toda run paga o KP de novo quando a conquista acontece. A primeira vez paga em dobro. Campeonato conta da Copa Aberta pra cima.</div>
+      <div class="conq">${CONQ.map(c=>`<div class="cq ${M.conq[c.id]?'on':''}"><span class="ck">${M.conq[c.id]?'✓':''}</span><b>${c.nome}</b><span class="esp"></span><span style="color:#d8b4fe;font-weight:800">${c.cp} KP</span></div>`).join('')}</div></div></div>
       <div><div class="card"><div class="tit">Histórico de runs</div>${runs.length?`<div class="lista">${runs.map(r=>`<div class="lin"><b>Run ${r.n}</b><span class="mut mini" style="margin-left:6px">${esc(r.org)} · ${r.meses} meses · ${esc(r.melhor)} · ${MOT[r.motivo]}</span><span class="esp"></span><b style="color:#d8b4fe">+${r.cp}</b></div>`).join('')}</div>`:'<div class="mut mini">Nenhuma run terminada ainda.</div>'}</div></div></div>`;
   }
   el.innerHTML=abas+h;
@@ -2777,16 +2790,16 @@ function missHoje(){
 }
 function missao(t,n){
   if(!M||!S||(S.etapa!=='jogo'&&S.etapa!=='contratar'))return;const L=missHoje();
-  for(const m of L.lista)if(m.t===t&&m.prog<m.alvo){m.prog=Math.min(m.alvo,m.prog+(n||1));if(m.prog>=m.alvo){diario(`<b style="color:#d8b4fe">Missão do dia feita:</b> ${MISS_T[t].txt(m.alvo)} · pegue os ${m.cp} CP`);toast(`Missão feita: ${MISS_T[t].txt(m.alvo)}`)}}
+  for(const m of L.lista)if(m.t===t&&m.prog<m.alvo){m.prog=Math.min(m.alvo,m.prog+(n||1));if(m.prog>=m.alvo){diario(`<b style="color:#d8b4fe">Missão do dia feita:</b> ${MISS_T[t].txt(m.alvo)} · pegue os ${m.cp} KP`);toast(`Missão feita: ${MISS_T[t].txt(m.alvo)}`)}}
   salvaMeta();
 }
 function pegaMiss(i){const L=missHoje();const m=L.lista[i];if(!m||m.pego||m.prog<m.alvo)return;m.pego=true;M.cp+=m.cp;if(S.run)S.run.cp+=m.cp;
-  let txt=`+${m.cp} CP`;if(!L.bonus&&L.lista.every(x=>x.pego)){L.bonus=true;M.cp+=50;if(S.run)S.run.cp+=50;txt+=' · bônus das 3: +50 CP'}
+  let txt=`+${m.cp} KP`;if(!L.bonus&&L.lista.every(x=>x.pego)){L.bonus=true;M.cp+=50;if(S.run)S.run.cp+=50;txt+=' · bônus das 3: +50 KP'}
   salvaMeta();toast(txt);renderTudo()}
 function missHTML(){const L=missHoje();
   return `<div class="miss">${L.lista.map((m,i)=>{const ok=m.prog>=m.alvo;return `<div class="ms ${m.pego?'pego':''}"><div class="esp"><b>${MISS_T[m.t].txt(m.alvo)}</b><div class="lin2" style="margin-top:4px"><div class="barrinha"><i style="width:${m.prog/m.alvo*100}%;background:${ok?'#22c55e':'#a855f7'}"></i></div><span class="mini mut">${m.prog}/${m.alvo}</span></div></div>
-    ${m.pego?'<span class="mini" style="color:#4ade80">pego</span>':`<button class="btn peq ${ok?'verde':''}" ${ok?'':'disabled'} onclick="pegaMiss(${i})">${m.cp} CP</button>`}</div>`}).join('')}</div>
-    <div class="mut mini" style="margin-top:6px">${L.bonus?'Bônus das 3 já pego hoje.':'Pegue as 3 pra ganhar mais 50 CP.'} As missões trocam todo dia e contam em qualquer run.</div>`}
+    ${m.pego?'<span class="mini" style="color:#4ade80">pego</span>':`<button class="btn peq ${ok?'verde':''}" ${ok?'':'disabled'} onclick="pegaMiss(${i})">${m.cp} KP</button>`}</div>`}).join('')}</div>
+    <div class="mut mini" style="margin-top:6px">${L.bonus?'Bônus das 3 já pego hoje.':'Pegue as 3 pra ganhar mais 50 KP.'} As missões trocam todo dia e contam em qualquer run.</div>`}
 
 /* ================= F11: 63 estrelas, CEO e setup ================= */
 const hueS=T=>T&&T.hue?` style="filter:hue-rotate(${T.hue}deg)"`:'';
@@ -2834,14 +2847,14 @@ const CEO={
   neg:{nome:'Negociador',ef:{salPed:.10,multa:.20},txt:'Salário pedido −10% · multa das estrelas −20%',cond:'desde o início',lib:()=>true,cor:'#4ade80'},
   inf:{nome:'Influencer',ef:{seg:.20,patroc:.10},txt:'Seguidores da ORG +20% · patrocínio +10%',cond:'desde o início',lib:()=>true,cor:'#a855f7'},
   expro:{nome:'Ex-pro',ef:{treino:.08,olho:1},txt:'Treino +8% · Olho pra talento +1',cond:'conquista "Campeão da Liga Regional"',lib:()=>!!M.conq.liga,cor:'#60a5fa'},
-  inv:{nome:'Investidor',ef:{grana:5000,aluguel:.15},txt:'Começa com +R$ 5.000 · aluguel −15%',cond:'conquista "Campeão da Copa Major"',lib:()=>!!M.conq.major,cor:'#fbbf24'},
+  inv:{nome:'Investidor',ef:{grana:5000,aluguel:.15},txt:'Começa com +R$ 5.000 · aluguel −15%',cond:'conquista "Campeão da Supercopa"',lib:()=>!!M.conq.major,cor:'#fbbf24'},
 };
 function ceoB(k){const c=S&&S.run&&CEO[S.run.ceo];return c&&c.ef[k]||0}
 const aluguel=()=>Math.round((S.casa?casa().aluguel:0)*(1-ceoB('aluguel')));
-const ceoSVG=(cor,t)=>`<svg width="${t||54}" height="${t||54}" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="7" r="4" fill="#e9c9a8"/><path d="M5 22c0-5 3-8 7-8s7 3 7 8z" fill="#1f2433"/><path d="M12 14l-2 3 2 5 2-5z" fill="${cor||'#4ade80'}"/><path d="M10 14l2 2 2-2" stroke="#e7e9ef" stroke-width="1.2"/></svg>`;
+const ceoSVG=(cor,t)=>`<svg width="${t||54}" height="${t||54}" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="7" r="4" fill="#e9c9a8"/><path d="M5 22c0-5 3-8 7-8s7 3 7 8z" fill="#1f2433"/><path d="M12 14l-2 3 2 5 2-5z" fill="${cor||'#4ade80'}"/><path d="M10 14l2 2 2-2" stroke="#ece8f6" stroke-width="1.2"/></svg>`;
 function escolheCeo(){
   modal(`<h3>Perfil do CEO</h3><p class="mut mini">O CEO é você. O perfil dá um bônus pra ORG a run inteira.</p><div class="lista">${Object.entries(CEO).map(([k,c])=>{const ok=c.lib();
-    return `<button class="ceo-l ${M.ceo===k?'on':''}" ${ok?`onclick="M.ceo='${k}';salvaMeta();fechaModal(true);renderLobby()"`:'disabled'}>${ceoSVG(ok?c.cor:'#3a4050',40)}<div class="esp"><b style="color:${ok?c.cor:'#8a93a8'}">${c.nome}</b><div class="mini">${c.txt}</div><div class="mut mini">${ok?'liberado':'trava: '+c.cond}</div></div></button>`}).join('')}</div><div class="botoes"><button class="btn" onclick="fechaModal(true)">Fechar</button></div>`);
+    return `<button class="ceo-l ${M.ceo===k?'on':''}" ${ok?`onclick="M.ceo='${k}';salvaMeta();fechaModal(true);renderLobby()"`:'disabled'}>${ceoSVG(ok?c.cor:'#3a4050',40)}<div class="esp"><b style="color:${ok?c.cor:'#9a90b5'}">${c.nome}</b><div class="mini">${c.txt}</div><div class="mut mini">${ok?'liberado':'trava: '+c.cond}</div></div></button>`}).join('')}</div><div class="botoes"><button class="btn" onclick="fechaModal(true)">Fechar</button></div>`);
 }
 /* ---- estrelas no lobby e na run ---- */
 function escolheEstrela(i){
@@ -2851,7 +2864,7 @@ function escolheEstrela(i){
 function estSlotsHTML(){const c=CEO[M.ceo]||CEO.neg;
   return `<button class="craque" onclick="escolheCeo()"><div class="f" style="border-color:${c.cor};background:${c.cor}14;align-items:center">${ceoSVG(c.cor,64)}</div><b>CEO · ${c.nome}</b></button>`
    +[0,1].map(i=>{const id=(M.est||[])[i];const T=id&&M.col[id]?ITENS[id]:null;
-    return `<button class="craque" onclick="escolheEstrela(${i})"><div class="f ${T&&T.rar===4?'lend':''}">${T?imgItem(T):'<span style="font-size:28px;color:#8a93a8">+</span>'}</div><b>${T?esc(T.nome)+` <span style="color:${RAR_COR[T.rar]}">${'★'.repeat(T.rar)}</span>`:'Estrela '+(i+1)}</b></button>`}).join('')}
+    return `<button class="craque" onclick="escolheEstrela(${i})"><div class="f ${T&&T.rar===4?'lend':''}">${T?imgItem(T):'<span style="font-size:28px;color:#9a90b5">+</span>'}</div><b>${T?esc(T.nome)+` <span style="color:${RAR_COR[T.rar]}">${'★'.repeat(T.rar)}</span>`:'Estrela '+(i+1)}</b></button>`}).join('')}
 function addCraque(){
   const L=S.run&&S.run.est;if(!L||!L.length)return;
   for(const C of L){const D=ITENS[C.id];if(!D)continue;
@@ -2978,7 +2991,7 @@ function tirar(pid){S.elenco.find(x=>x.id===pid).skin=null;salvar();fechaModal()
 /* ================= ABERTURA ================= */
 function cenaAbertura(){
   modal(`<div class="cena-img"><img src="arte/abertura.png" alt=""></div>
-    <p class="narr"><b>23:47.</b> Mais uma ranqueada de BREACH antes de dormir.</p>
+    <p class="narr"><b>23:47.</b> Mais uma ranqueada de RETOMADA antes de dormir.</p>
     <p class="narr mut">Vitória. E caiu uma caixa no inventário.</p>
     <div class="botoes"><button class="btn verde largo" onclick="abreCaixaAbertura()">ABRIR A CAIXA</button></div>`);
 }
