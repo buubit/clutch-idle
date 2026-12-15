@@ -279,7 +279,8 @@ svg.arma .brilho{mix-blend-mode:screen}
 .casa2 .sala.quebrada .bg{filter:grayscale(.75) brightness(.5)}
 .sala.melhor .bg::after{content:'';position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,#fde68a33 50%,transparent 70%);background-size:250% 100%;animation:brilho 4s linear infinite}
 @keyframes brilho{0%{background-position:150% 0}100%{background-position:-100% 0}}
-.cm-arte{display:flex;gap:8px;margin:6px 0 10px}.liga-info{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12px;color:var(--mut);margin-bottom:8px}.liga-info b{color:#e7e9ef}.liga-tab tr.eu td{background:#a855f71f;color:#e9d5ff;font-weight:800}.liga-tab td{padding:3px 4px}.hall{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid #ffffff12}.lenda{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:700;background:#fbbf2414;border:1px solid #fbbf2433;border-radius:8px;padding:2px 6px 2px 2px}.lenda img{width:22px;height:22px;image-rendering:pixelated;border-radius:5px}.lenda small{color:var(--mut);font-weight:500;font-size:10px}
+.cm-arte{display:flex;gap:8px;margin:6px 0 10px}.inv-l{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #ffffff10}.inv-l:first-of-type{border-top:0}.inv-l .ico{width:34px;height:34px;border-radius:9px;background:#a855f71a;display:grid;place-items:center;flex-shrink:0}.inv-l .ico svg{width:20px;height:20px}.inv-l.on .ico{background:#4ade801a}.inv-l b{font-size:13px}.trof.mundo{background:#fbbf2433;border-color:#fbbf24}
+.liga-info{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12px;color:var(--mut);margin-bottom:8px}.liga-info b{color:#e7e9ef}.liga-tab tr.eu td{background:#a855f71f;color:#e9d5ff;font-weight:800}.liga-tab td{padding:3px 4px}.hall{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid #ffffff12}.lenda{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:700;background:#fbbf2414;border:1px solid #fbbf2433;border-radius:8px;padding:2px 6px 2px 2px}.lenda img{width:22px;height:22px;image-rendering:pixelated;border-radius:5px}.lenda small{color:var(--mut);font-weight:500;font-size:10px}
 .cm-arte figure{margin:0;flex:1 1 0;min-width:0;position:relative}.cm-arte img{width:100%;aspect-ratio:5/3;object-fit:cover;image-rendering:pixelated;border-radius:6px;display:block;border:1.5px solid #2a3142}
 .cm-arte figcaption{font-size:10px;color:var(--mut);margin-top:3px}.cm-arte figure.prx img{opacity:.8;border-style:dashed;border-color:#a855f7}
 .cena-img{position:relative;border-radius:10px;overflow:hidden;margin:-4px 0 10px}.cena-img img{width:100%;display:block;image-rendering:pixelated}
@@ -347,7 +348,7 @@ svg.arma .brilho{mix-blend-mode:screen}
 
   <section class="tela" id="t-mercado">
     <div id="merc-topo"></div>
-    <div class="abas"><button class="btn on" data-aba="peneira">Peneira</button><button class="btn" data-aba="livres">Sem time</button><button class="btn" data-aba="achados">Achados</button></div>
+    <div class="abas"><button class="btn on" data-aba="peneira">Peneira</button><button class="btn" data-aba="livres">Sem time</button><button class="btn" data-aba="achados">Achados</button><button class="btn" data-aba="estrelas">Estrelas</button></div>
     <div class="card" id="merc-info"></div>
     <div id="mercado"></div>
   </section>
@@ -624,18 +625,18 @@ function cresce(p,k,g){p[k]=Math.min(99,p[k]+g)}
 
 /* ================= ESTADO ================= */
 let S=null;
-const novoMes=(ini)=>({ini:ini||0,horasLive:0,copas:0,segIni:S&&S.seg||0,vitIni:S&&S.st?S.st.vit:0,rec:{premios:0,lives:0,skins:0,vendas:0,patroc:0,emprestimo:0,liga:0},desp:{salarios:0,aluguel:0,contas:0,inscr:0,multas:0,luvas:0,montagem:0,skins:0,conserto:0,obra:0,camp:0,emprestimo:0,staff:0}});
+const novoMes=(ini)=>({ini:ini||0,horasLive:0,copas:0,segIni:S&&S.seg||0,vitIni:S&&S.st?S.st.vit:0,rec:{premios:0,lives:0,skins:0,vendas:0,patroc:0,emprestimo:0,liga:0},desp:{salarios:0,aluguel:0,contas:0,inscr:0,multas:0,luvas:0,montagem:0,skins:0,conserto:0,obra:0,camp:0,emprestimo:0,staff:0,invest:0,transf:0,arena:0}});
 const copaVazia=()=>({ins:false,fase:0,elim:false,adv:[]});
 function novoEstado(){
   S={v:'f1',etapa:'abertura',org:null,casa:null,grana:0,seg:0,hype:0,uid:1,pid:1,boostAte:0,ultimo:Date.now(),vel:2,pausa:false,travado:false,
     elenco:[],tit:[],inv:[],caixas:{comum:0,rara:0},
     cal:{mes:1,dia:0,bloco:0,t:0,faltas:[],subst:null},blocoJogo:false,
     agenda:PRESETS.equilibrado.g.map(d=>d.slice()),
-    copas:{online:copaVazia(),aberta:copaVazia(),quali:copaVazia(),major:copaVazia()},autoInscr:{online:true,aberta:false,quali:false,major:false},liga:ligaVazia(),hall:[],
-    rank:{pts:0,vc:0},merc:{peneira:[],livres:[],achados:[]},mes:novoMes(),fech:null,diario:[],
+    copas:{online:copaVazia(),aberta:copaVazia(),quali:copaVazia(),major:copaVazia(),mundial:copaVazia()},autoInscr:{online:true,aberta:false,quali:false,major:false,mundial:false},liga:ligaVazia(),hall:[],invest:{ct:false,base:false,mkt:0},arena:null,
+    rank:{pts:0,vc:0},merc:{peneira:[],livres:[],achados:[],estrelas:[]},mes:novoMes(),fech:null,diario:[],
     dono:novoDono(),teste:null,novosAchados:0,mskin:null,
     comodos:null,quim:35,camp:null,evento:null,emp:null,staff:{},staffCand:{},patroc:[],ofertas:[],imagem:60,
-    st:{vit:0,der:0,cx:0,facas:0,titulos:{online:0,aberta:0,quali:0,liga:0,major:0},melhorTier:0,meses:0}};
+    st:{vit:0,der:0,cx:0,facas:0,titulos:{online:0,aberta:0,quali:0,liga:0,major:0,mundial:0},melhorTier:0,meses:0}};
   mudaMercadoSkin();
 }
 let apagando=false;
@@ -644,7 +645,7 @@ function salvar(){if(apagando||!S)return;S.ultimo=Date.now();try{localStorage.se
 function carregar(){
   try{S=JSON.parse(localStorage.getItem(SAVE_KEY))}catch(e){S=null}
   if(!S||!S.cal){novoEstado();return null}
-  migraF2();migraF3();migraF5();migraF7();
+  migraF2();migraF3();migraF5();migraF7();migraF8();
   if(S.etapa!=='jogo')return null;
   const fora=Math.min((Date.now()-(S.ultimo||Date.now()))/1000,8*3600);
   if(fora<90)return null;
@@ -665,7 +666,7 @@ const folha=()=>S.elenco.reduce((a,p)=>a+p.ct.sal,0);
 const casa=()=>CASAS[S.casa]||CASAS.apto;
 const vagas=()=>casa().vagas;
 const contasMes=()=>Math.round((CONTA_FIXA+(S.comodos?NET_CONTA[S.comodos.internet.n-1]:0)+(CONTA_PESSOA+(S.comodos?COZ_PESSOA[S.comodos.cozinha.n-1]:0))*S.elenco.length)*(1-.03*qStaff('gerente')));
-const gastoMes=()=>folha()+folhaStaff()+(S.casa?casa().aluguel:0)+contasMes()+(S.emp?S.emp.parcela:0);
+const gastoMes=()=>folha()+folhaStaff()+investMes()+folhaArena()+(S.casa?casa().aluguel:0)+contasMes()+(S.emp?S.emp.parcela:0);
 const folego=()=>{const g=gastoMes();return g>0?Math.floor(Math.max(0,S.grana)/(g/DIAS_MES)):99};
 const diasProPagamento=()=>DIAS_MES-S.cal.dia;
 function itemPorUid(uid){return S.inv.find(i=>i.uid===uid)}
@@ -682,6 +683,7 @@ function faltaChance(p){return clamp((100-p.disc)/320+(p.traco==='Tóxico'?.06:0
 function geraMercado(inicio){
   S.merc.peneira=[];
   for(let i=0;i<(inicio?8:6);i++){const p=gerarJogador(rnd(22,34),{idade:rint(16,20),joia:Math.random()<.1,segMax:300});S.merc.peneira.push(p)}
+  geraEstrelas();
   S.merc.livres=[];const rep=reputacao();
   for(let i=0;i<5;i++){const p=gerarJogador(rnd(28,36)+rep*4+rnd(0,6),{idade:rint(19,31),segMax:2500});S.merc.livres.push(p)}
 }
@@ -733,7 +735,7 @@ function iniciaBloco(){
 }
 function aplicaAtividade(tipo){
   const A=ATIV[tipo];const cp=campNoDia(S.cal.dia);
-  const TM=(cp&&cp.tipo==='capital'?1.45:efC('treino'))*(cp?cp.mult:1)*(1+.06*qStaff('treinador'));const PF=1-.05*qStaff('preparador');
+  const TM=(cp&&cp.tipo==='capital'?1.45:efC('treino'))*(cp?cp.mult:1)*(1+.06*qStaff('treinador'))*(S.invest&&S.invest.ct?1.25:1);const PF=(1-.05*qStaff('preparador'))*(S.invest&&S.invest.ct?.9:1);
   if((A.attrs||tipo==='scrim')&&!(cp&&cp.tipo==='capital'))gasta('treino',A.attrs?GASTO.treino:.25);
   if(A.attrs){
     for(const p of S.elenco){
@@ -806,11 +808,14 @@ function fimSemana(){
   }
 }
 function iniciaSemana(){
-  S.copas.online=copaVazia();S.copas.aberta=copaVazia();if(S.cal.dia===0||!S.copas.quali)S.copas.quali=copaVazia();if(S.cal.dia===0||!S.copas.major)S.copas.major=copaVazia();
+  S.copas.online=copaVazia();S.copas.aberta=copaVazia();if(S.cal.dia===0||!S.copas.quali)S.copas.quali=copaVazia();if(S.cal.dia===0||!S.copas.major)S.copas.major=copaVazia();if(S.cal.dia===0||!S.copas.mundial)S.copas.mundial=copaVazia();
   if(S.cal.dia===0&&S.liga.vagaMes===S.cal.mes&&!ligaAtual())montaLiga();
   geraMercado(false);
   for(const id in COPAS)if(S.autoInscr[id]&&(id!=='quali'||S.cal.dia===0))inscrever(id,true);
   if(S.cal.dia===0&&S.liga.major===S.cal.mes)inscrever('major',true);
+  if(S.cal.dia===0&&S.liga.mundial===S.cal.mes)inscrever('mundial',true);
+  if(S.invest.base){const g=gerarJogador(rnd(30,40),{idade:rint(15,17),joia:Math.random()<.5,segMax:200});g.base=true;S.merc.peneira.unshift(g)}
+  arenaSemana();
   olheiroAcha();gerenteConserta();
   S.ofertas=S.ofertas.filter(o=>o.ate>absDia());if(S.ofertas.length<2&&Math.random()<(S.cal.mes===1&&S.cal.dia===7?1:.55))novaOferta();
 }
@@ -818,13 +823,13 @@ function inscrever(id,auto){
   const C=COPAS[id],cs=S.copas[id];
   if(cs.ins)return;
   if(S.etapa==='jogo'&&(C.diaMes!==undefined?S.cal.dia>=C.diaMes:S.cal.dia%7>=C.dia)){if(!auto)toast('Inscrições fechadas');return}
-  if(C.convite&&S.liga.major!==S.cal.mes){if(!auto)toast('O Major é só por convite: termine entre os 2 primeiros da Liga');return}
+  if(C.convite&&!conviteOk(id)){if(!auto)toast(id==='mundial'?'O Mundial é só por convite: chegue na final do Major':'O Major é só por convite: termine entre os 2 primeiros da Liga');return}
   if(id==='quali'&&naLiga()){if(!auto)toast('Você já está na Liga');else diario('Qualificatória pulada: a ORG já está na Liga');return}
   if(id==='aberta'&&S.cal.dia>=21&&domingoMes()){if(!auto)toast('O último domingo é da Qualificatória');else diario('Copa Aberta pulada: domingo é da Qualificatória');return}
   if(reputacao()<C.rep){if(!auto)toast(`Precisa de reputação ${C.rep} estrelas`);return}
   if(S.grana-C.taxa<-LIMITE){if(!auto)toast('Passou do limite do banco');else diario(`Sem dinheiro pra inscrição da ${C.nome}`);return}
   S.grana-=C.taxa;S.mes.desp.inscr+=C.taxa;S.mes.copas++;
-  S.copas[id]={ins:true,fase:0,elim:false,adv:[0,1,2].map(i=>rivalTime(C.base+[0,2,5][i]+rnd(-2,2),[0,1.5,3][i]+(id==='aberta'?2:id==='quali'?4:id==='major'?7:0)))};
+  S.copas[id]={ins:true,fase:0,elim:false,adv:[0,1,2].map(i=>rivalTime(C.base+[0,2,5][i]+rnd(-2,2),[0,1.5,3][i]+(id==='aberta'?2:id==='quali'?4:id==='major'?7:id==='mundial'?10:0)))};
   if(!auto){toast(`Inscrito na ${C.nome}! Joga ${C.diaMes!==undefined?'no último domingo do mês':DIAS_LONGO[C.dia]}.`);salvar();renderTudo()}
   else diario(`Inscrição automática na ${C.nome} (${fmt(C.taxa)})`);
 }
@@ -833,6 +838,7 @@ function fimMes(){
   S.grana-=sal+alug+cont;const m=S.mes;m.desp.salarios+=sal;m.desp.aluguel+=alug;m.desp.contas+=cont;
   if(S.emp){S.grana-=S.emp.parcela;S.mes.desp.emprestimo+=S.emp.parcela;if(--S.emp.restam<=0){S.emp=null;diario('Empréstimo quitado')}}
   const ss=folhaStaff();S.grana-=ss;m.desp.staff+=ss;
+  const iv=investMes();S.grana-=iv;m.desp.invest+=iv;const fa=folhaArena();S.grana-=fa;m.desp.arena+=fa;
   const pt=pagaPatroc();
   const atrasou=S.grana<0;
   if(atrasou){for(const p of S.elenco)p.moral=clamp(p.moral-15,0,100);mudaImagem(-8)}
@@ -851,7 +857,7 @@ function modalMes(){
   modal(`<h3>Fim do mês ${f.mes}</h3>
     ${f.mes===1?`<div class="resp" style="border-left-color:${f.metaOk?'#4ade80':'#ef4444'}">${f.metaOk?'<b>Meta cumprida:</b> sobreviveu ao mês 1 e fechou no azul. Ganhou 1 caixa rara.':'<b>Meta perdida:</b> o caixa ficou negativo. Salários atrasaram.'}</div>`:''}
     <div class="rot" style="margin-top:10px">Entrou</div><div class="lista">${L('Prêmios (parte da ORG)',fmt(m.rec.premios),'#4ade80')}${L('Lives (parte da ORG)',fmt(m.rec.lives),'#4ade80')}${m.rec.skins?L('Venda de skins',fmt(m.rec.skins),'#4ade80'):''}${m.rec.vendas?L('Venda de jogador',fmt(m.rec.vendas),'#4ade80'):''}${m.rec.patroc?L('Patrocínios',fmt(m.rec.patroc),'#4ade80'):''}${m.rec.liga?L('Bolsa da Liga',fmt(m.rec.liga),'#4ade80'):''}${m.rec.emprestimo?L('Empréstimo',fmt(m.rec.emprestimo),'#4ade80'):''}</div>
-    <div class="rot" style="margin-top:10px">Saiu</div><div class="lista">${m.desp.montagem?L('Montagem da gamehouse','-'+fmt(m.desp.montagem),'#fca5a5'):''}${L('Salários','-'+fmt(m.desp.salarios),'#fca5a5')}${m.desp.staff?L('Staff','-'+fmt(m.desp.staff),'#fca5a5'):''}${L('Aluguel','-'+fmt(m.desp.aluguel),'#fca5a5')}${L('Contas (luz, internet, comida)','-'+fmt(m.desp.contas),'#fca5a5')}${m.desp.inscr?L('Inscrições','-'+fmt(m.desp.inscr),'#fca5a5'):''}${m.desp.luvas?L('Luvas','-'+fmt(m.desp.luvas),'#fca5a5'):''}${m.desp.skins?L('Compra de skins','-'+fmt(m.desp.skins),'#fca5a5'):''}${m.desp.conserto?L('Consertos','-'+fmt(m.desp.conserto),'#fca5a5'):''}${m.desp.obra?L('Obras e mudança','-'+fmt(m.desp.obra),'#fca5a5'):''}${m.desp.camp?L('Camps','-'+fmt(m.desp.camp),'#fca5a5'):''}${m.desp.emprestimo?L('Parcela do empréstimo','-'+fmt(m.desp.emprestimo),'#fca5a5'):''}${m.desp.multas?L('Multas','-'+fmt(m.desp.multas),'#fca5a5'):''}</div>
+    <div class="rot" style="margin-top:10px">Saiu</div><div class="lista">${m.desp.montagem?L('Montagem da gamehouse','-'+fmt(m.desp.montagem),'#fca5a5'):''}${L('Salários','-'+fmt(m.desp.salarios),'#fca5a5')}${m.desp.staff?L('Staff','-'+fmt(m.desp.staff),'#fca5a5'):''}${m.desp.arena?L('Salários da ARENA','-'+fmt(m.desp.arena),'#fca5a5'):''}${m.desp.invest?L('Investimentos','-'+fmt(m.desp.invest),'#fca5a5'):''}${m.desp.transf?L('Multas de transferência','-'+fmt(m.desp.transf),'#fca5a5'):''}${L('Aluguel','-'+fmt(m.desp.aluguel),'#fca5a5')}${L('Contas (luz, internet, comida)','-'+fmt(m.desp.contas),'#fca5a5')}${m.desp.inscr?L('Inscrições','-'+fmt(m.desp.inscr),'#fca5a5'):''}${m.desp.luvas?L('Luvas','-'+fmt(m.desp.luvas),'#fca5a5'):''}${m.desp.skins?L('Compra de skins','-'+fmt(m.desp.skins),'#fca5a5'):''}${m.desp.conserto?L('Consertos','-'+fmt(m.desp.conserto),'#fca5a5'):''}${m.desp.obra?L('Obras e mudança','-'+fmt(m.desp.obra),'#fca5a5'):''}${m.desp.camp?L('Camps','-'+fmt(m.desp.camp),'#fca5a5'):''}${m.desp.emprestimo?L('Parcela do empréstimo','-'+fmt(m.desp.emprestimo),'#fca5a5'):''}${m.desp.multas?L('Multas','-'+fmt(m.desp.multas),'#fca5a5'):''}</div>
     <div class="lista" style="margin-top:10px">${L('Começou o mês com',fmt(m.ini),'#e7e9ef')}${L('<b>Resultado do mês</b>',(rec-desp>=0?'+':'')+fmt(rec-desp),rec-desp>=0?'#4ade80':'#ef4444')}${L('<b>Caixa agora</b>',fmt(S.grana),S.grana<0?'#ef4444':'#4ade80')}${L('Conta do próximo mês',fmt(gastoMes()),'#e7e9ef')}</div>
     ${f.pt&&(f.pt.ok.length||f.pt.falhou.length)?`<div class="mut mini" style="margin-top:6px">${f.pt.ok.length?'Meta batida: '+f.pt.ok.map(esc).join(', ')+'. ':''}${f.pt.falhou.length?'Meta perdida: '+f.pt.falhou.map(esc).join(', ')+'.':''}${f.pt.saiu.length?' Saíram: '+f.pt.saiu.map(esc).join(', ')+'.':''}</div>`:''}
     ${f.atrasou?'<div class="resp" style="border-left-color:#ef4444">Caixa negativo: a moral de todo mundo caiu. Venda skins, dispense alguém ou corte gastos.</div>':''}
@@ -1053,13 +1059,15 @@ function fimPartida(){
   }else{
     const C=COPAS[j.id],cs=S.copas[j.id];
     if(venceu){cs.fase=j.fase;segOrg=20;
-      if(j.fase===3){premio=C.premio[0];segOrg=C.seg;S.hype=Math.min(100,S.hype+C.hype);S.caixas.rara+=C.cx;S.st.titulos[j.id]++;extras.push(C.cx>1?`+${C.cx} caixas raras`:'+1 caixa rara');mudaImagem(j.id==='major'?12:j.id==='quali'?6:3);if(j.id==='quali'){S.st.liga=(S.st.liga||0)+1;S.liga.vagaMes=S.cal.mes+1;extras.push('vaga na Liga');diario('<b>Vaga na Liga Regional!</b> Ela começa no mês que vem.')}for(const p of tit)p.seg+=C.seg*.2*(p.traco==='Estrela'?2:1);diario(`<b>CAMPEÃO da ${C.nome}!</b>`)}
+      if(j.fase===3){premio=C.premio[0];segOrg=C.seg;S.hype=Math.min(100,S.hype+C.hype);S.caixas.rara+=C.cx;S.st.titulos[j.id]++;extras.push(C.cx>1?`+${C.cx} caixas raras`:'+1 caixa rara');mudaImagem(j.id==='mundial'?15:j.id==='major'?12:j.id==='quali'?6:3);if(j.id==='quali'){S.st.liga=(S.st.liga||0)+1;S.liga.vagaMes=S.cal.mes+1;extras.push('vaga na Liga');diario('<b>Vaga na Liga Regional!</b> Ela começa no mês que vem.')}for(const p of tit)p.seg+=C.seg*.2*(p.traco==='Estrela'?2:1);diario(`<b>CAMPEÃO da ${C.nome}!</b>`)}
     }else{cs.elim=true;
       if(j.fase===3){premio=C.premio[1];segOrg=Math.round(C.seg*.35);S.hype=Math.min(100,S.hype+C.hype*.4);S.caixas.comum++;extras.push('vice · +1 caixa comum');diario(`Vice da ${C.nome}`)}
       else if(j.fase===2){premio=C.premio[2];segOrg=Math.round(C.seg*.12);diario(`Caiu na semifinal da ${C.nome}`)}
       else diario(`Caiu nas quartas da ${C.nome}`);
     }
-    titulo=venceu&&j.fase===3?'CAMPEÃO!':venceu?'CLASSIFICADO':'ELIMINADO';
+    if(j.id==='major'&&j.fase===3){S.liga.mundial=S.cal.mes+1;extras.push('convite pro Mundial');diario('<b>Convite pro MUNDIAL!</b> É na sexta da última semana do mês que vem.')}
+    if(j.id==='mundial'&&j.fase===3&&venceu){diario('<b>CAMPEÕES DO MUNDO!</b> A ORG que começou com uma faca de R$ 10 mil chegou no topo.');setTimeout(()=>{if(typeof modal==='function')modal(`<h3 style="text-align:center;color:#fbbf24">CAMPEÕES DO MUNDO</h3><div style="text-align:center">${escudoSVG(S.org,96)}</div><p style="text-align:center;font-size:14px">A ${esc(S.org.nome)} começou com uma faca de R$ 10 mil e um apartamento apertado. Agora é a melhor ORG do mundo.</p><div class="botoes"><button class="btn verde largo" onclick="fechaModal(true)">Continuar a carreira</button></div>`)},400)}
+    titulo=venceu&&j.fase===3?(j.id==='mundial'?'CAMPEÃO DO MUNDO!':'CAMPEÃO!'):venceu?'CLASSIFICADO':'ELIMINADO';
   }
   let parteOrg=0;
   if(premio){const parteJog=tit.reduce((a,p)=>a+premio/5*p.ct.prem/100,0);parteOrg=premio-parteJog;S.grana+=parteOrg;S.mes.rec.premios+=parteOrg}
@@ -1161,7 +1169,7 @@ function cardOrg(){
     <div class="rep">${estrelasHTML(rep)}<span class="mut">${fmtN(S.seg)} seguidores${prox!==undefined?' · próxima ★ em '+fmtN(prox):''}</span></div>
     <div class="rep"><span class="mut">Hype</span>${barra(S.hype,'#a855f7')}<b style="font-size:11px">${Math.round(S.hype)}</b></div>
     <div class="rep"><span class="mut">Imagem</span>${barra(S.imagem,corImagem(S.imagem))}<b style="font-size:11px">${Math.round(S.imagem)}</b></div>${ligaTagOrg()}
-    <div style="margin-top:8px"><button class="btn peq" onclick="editorOrg(false)">Editar escudo</button></div></div></div>${hallHTML()}</div>`;
+    <div style="margin-top:8px"><button class="btn peq" onclick="editorOrg(false)">Editar escudo</button></div></div></div>${trofeusHTML()}${hallHTML()}</div>`;
 }
 function cardDinheiro(){
   const g=gastoMes();const f=folego();const dpp=diasProPagamento();const m=S.mes;
@@ -1169,7 +1177,7 @@ function cardDinheiro(){
   const sobra=S.grana-g;
   return `<div class="card"><div class="tit">Dinheiro<span class="esp"></span><span class="dir">pagamento no dia ${DIAS_MES} (faltam ${dpp} dias)</span></div>
     <div class="fin"><div><b style="color:${S.grana<0?'#ef4444':'#4ade80'}">${fmt(S.grana)}</b><span>caixa</span></div><div><b style="color:#fca5a5">${fmt(g)}</b><span>conta do mês</span></div><div><b class="folego" style="color:${f>=dpp?'#4ade80':f>=10?'#fbbf24':'#ef4444'};font-size:22px">${f}</b><span>dias de fôlego</span></div></div>
-    <div class="mut mini" style="margin-top:8px">Conta do mês = salários ${fmt(folha())} + aluguel ${fmt(casa().aluguel)} + contas ${fmt(contasMes())} (luz, internet e comida)${folhaStaff()?` + staff ${fmt(folhaStaff())}`:''}${S.emp?` + parcela ${fmt(S.emp.parcela)} (faltam ${S.emp.restam})`:''}. Se pagasse hoje, sobraria <b style="color:${sobra<0?'#ef4444':'#4ade80'}">${fmt(sobra)}</b>.</div>
+    <div class="mut mini" style="margin-top:8px">Conta do mês = salários ${fmt(folha())} + aluguel ${fmt(casa().aluguel)} + contas ${fmt(contasMes())} (luz, internet e comida)${folhaStaff()?` + staff ${fmt(folhaStaff())}`:''}${folhaArena()?` + ARENA ${fmt(folhaArena())}`:''}${investMes()?` + investimentos ${fmt(investMes())}`:''}${S.emp?` + parcela ${fmt(S.emp.parcela)} (faltam ${S.emp.restam})`:''}. Se pagasse hoje, sobraria <b style="color:${sobra<0?'#ef4444':'#4ade80'}">${fmt(sobra)}</b>.</div>
     <div class="mut mini" style="margin-top:4px">Este mês entrou <b style="color:#4ade80">${fmt(rec)}</b> (prêmios ${fmt(m.rec.premios)} · lives ${fmt(m.rec.lives)}${m.rec.skins?' · skins '+fmt(m.rec.skins):''}).</div>
     ${!S.emp&&S.etapa==='jogo'&&S.grana<2000?`<button class="btn peq" style="margin-top:8px" onclick="pedeEmprestimo()">Pedir empréstimo de ${fmt(EMP.valor)}</button>`:''}${S.cal.mes===1?`<div class="resp" style="margin-top:8px">Meta do mês 1: chegar no dia ${DIAS_MES} e pagar tudo sem ficar negativo. Prêmio: 1 caixa rara.</div>`:''}</div>`;
 }
@@ -1207,15 +1215,15 @@ function cardCopa(id){
   else corpo=`<button class="btn ${ok&&prazo?'verde':''} peq" style="width:100%" ${(!prazo||!ok||S.grana-C.taxa<-LIMITE)?'disabled':''} onclick="inscrever('${id}')">${!ok?`Precisa de reputação ${C.rep} estrelas`:!prazo?(C.diaMes!==undefined?'Inscrições fechadas este mês':'Inscrições fechadas esta semana'):`Inscrever · ${fmt(C.taxa)}`}</button>`;
   return `<div class="copa ${cs.ins?'ins':''}"><div class="cab">${icone('copa','#fbbf24').replace('<svg','<svg width="18" height="18"')}<b>${C.nome}</b><span class="mut mini">${C.diaMes!==undefined?'último domingo do mês':'todo '+DIAS_LONGO[C.dia].toLowerCase()}</span><span class="esp"></span><span class="mut mini">${S.st.titulos[id]} título(s)</span></div>
     <div class="info"><span>Campeão <b>${fmt(C.premio[0])}</b> + ${C.cx>1?C.cx+' caixas raras':'caixa rara'}${id==='quali'?' + vaga na Liga':''}</span><span>Vice <b>${fmt(C.premio[1])}</b></span><span>Semi <b>${fmt(C.premio[2])}</b></span></div>${corpo}
-    ${C.convite?'<div class="mut mini" style="margin-top:6px">Convite pelos 2 primeiros da Liga. Inscrição de graça.</div>':`<label class="chk"><input type="checkbox" ${S.autoInscr[id]?'checked':''} onchange="S.autoInscr['${id}']=this.checked;salvar()"> Inscrever sozinho ${C.diaMes!==undefined?'todo começo de mês':'toda segunda'}</label>`}</div>`;
+    ${C.convite?`<div class="mut mini" style="margin-top:6px">${id==='mundial'?'Convite pelos 2 finalistas do Major. Sexta da última semana.':'Convite pelos 2 primeiros da Liga.'} Inscrição de graça.</div>`:`<label class="chk"><input type="checkbox" ${S.autoInscr[id]?'checked':''} onchange="S.autoInscr['${id}']=this.checked;salvar()"> Inscrever sozinho ${C.diaMes!==undefined?'todo começo de mês':'toda segunda'}</label>`}</div>`;
 }
 function renderSede(){
   if(!S.org)return;
   const t=tierRank();const dentro=t===TIERS.length-1?100:S.rank.pts%100;
   const st=S.st;
   arrumaLooks();
-  $('#sede').innerHTML=cardAgora()+(S.casa&&S.comodos&&S.etapa==='jogo'?cardGamehouse():'')+cardDono()+cardDinheiro()+(S.etapa==='jogo'?cardPatroc()+cardLiga():'')
-    +`<div class="card"><div class="tit">Copas<span class="esp"></span><span class="dir">o prêmio é dividido pela % do contrato</span></div>${cardCopa('online')}${cardCopa('aberta')}${cardCopa('quali')}${S.liga&&(S.liga.major===S.cal.mes||S.copas.major.ins)?cardCopa('major'):''}</div>`
+  $('#sede').innerHTML=cardAgora()+(S.casa&&S.comodos&&S.etapa==='jogo'?cardGamehouse():'')+cardDono()+cardDinheiro()+(S.etapa==='jogo'?cardPatroc()+cardLiga()+cardInvest():'')
+    +`<div class="card"><div class="tit">Copas<span class="esp"></span><span class="dir">o prêmio é dividido pela % do contrato</span></div>${cardCopa('online')}${cardCopa('aberta')}${cardCopa('quali')}${S.liga&&(S.liga.major===S.cal.mes||S.copas.major.ins)?cardCopa('major'):''}${S.liga&&(S.liga.mundial===S.cal.mes||S.copas.mundial.ins)?cardCopa('mundial'):''}</div>`
     +(S.etapa==='jogo'?cardStaff():'')
     +`<div class="card"><div class="tit">Ranqueada do time</div><div class="rank"><svg class="ico" viewBox="0 0 48 48"><path d="M24 3L43 13V35L24 45L5 35V13Z" fill="${TIER_COR[t]}" opacity=".25" stroke="${TIER_COR[t]}" stroke-width="2.5"/><path d="M24 13L28 21L37 22L30 28L32 37L24 32L16 37L18 28L11 22L20 21Z" fill="${TIER_COR[t]}"/></svg>
       <div class="esp"><b style="font-size:16px;color:${TIER_COR[t]}">${TIERS[t]}</b> <span class="mut mini">${S.rank.pts} pts · ${st.vit}V ${st.der}D</span>
@@ -1284,7 +1292,7 @@ function renderElenco(){
   const tit=S.tit.map(id=>S.elenco.find(p=>p.id===id)).filter(Boolean),res=reservas();
   $('#el-qt').textContent=`${S.elenco.length}/${S.casa?vagas():'-'} vagas`;
   $('#elenco').innerHTML=testeHTML()+`<div class="secao">Titulares (${tit.length}/5)</div>`+(tit.map(cardJogador).join('')||'<div class="card mut mini">Nenhum titular. Contrate no Mercado.</div>')
-    +`<div class="secao">Reservas (${res.length})</div>`+(res.map(cardJogador).join('')||'<div class="card mut mini">Sem reservas. Reserva descansa enquanto os titulares jogam.</div>');
+    +`<div class="secao">Reservas (${res.length})</div>`+(res.map(cardJogador).join('')||'<div class="card mut mini">Sem reservas. Reserva descansa enquanto os titulares jogam.</div>')+arenaHTML();
 }
 function ficha(id){
   const p=S.elenco.find(x=>x.id===id);if(!p)return;const o=ovr(p);const w=PESOS[p.funcao];
@@ -1341,7 +1349,7 @@ function cardCand(p,tipo){
     <div class="ovrbox">${retrato(p)}<div class="ovr" style="color:${corOVR(o)}">${o}</div><small>${'★'.repeat(estrelasOVR(o))}</small></div>
     <div><div class="lin2" style="flex-wrap:wrap"><b>${esc(p.nick)}</b><span class="funcao">${p.funcao}</span>${p.traco?`<span class="traco ${p.traco}">${p.traco}</span>`:''}</div>
       <div class="mut mini" style="margin-top:3px">${p.idade} anos · ${p.pais} · ${fmtN(p.seg)} seguidores</div>
-      <div class="pot" style="margin-top:2px">Potencial <b>${p.potVis[0]}–${p.potVis[1]}</b> · <span style="white-space:nowrap">pede uns <b style="color:#e7e9ef">${fmt(p.desejo.salVis)}</b>/mês${tipo==='livres'?' + luvas':''}</span></div></div>
+      <div class="pot" style="margin-top:2px">Potencial <b>${p.potVis[0]}–${p.potVis[1]}</b> · <span style="white-space:nowrap">pede uns <b style="color:#e7e9ef">${fmt(p.desejo.salVis)}</b>/mês${tipo==='livres'?' + luvas':''}</span></div>${tipo==='estrelas'?`<div class="mini" style="margin-top:2px">Joga na ${esc(p.orgAtual)} · multa <b style="color:#fbbf24">${fmt(p.multa)}</b></div>`:''}${p.base?'<div class="mini" style="margin-top:2px;color:#4ade80"><b>Time de base</b></div>':''}</div>
     <button class="btn verde peq" ${cheio?'disabled':''} onclick="negociar('${tipo}',${p.id})">Negociar</button></div>`;
 }
 function renderMercado(){
@@ -1350,8 +1358,9 @@ function renderMercado(){
   $('#merc-topo').innerHTML=S.etapa==='contratar'?cardMontagem():'';
   if(abaMerc==='peneira')$('#merc-info').innerHTML=`<div class="tit">Peneira</div><div class="mut mini">Amadores de 16 a 20 anos, baratos, sem luvas. De vez em quando aparece uma joia. O potencial real só aparece quando ele assina. Peneira nova toda segunda.${cheio?'<br><b style="color:#fde68a">Gamehouse cheia. Dispense alguém pra contratar.</b>':''}</div>`;
   else if(abaMerc==='achados'){S.novosAchados=0;$('#merc-info').innerHTML=infoAchados(cheio)}
+  else if(abaMerc==='estrelas')$('#merc-info').innerHTML=`<div class="tit">Estrelas</div><div class="mut mini">${reputacao()<3?'Abre com reputação 3 estrelas.':'Jogadores prontos de outras ORGs. Pra trazer, a ORG paga a <b>multa de transferência</b> na assinatura. Eles são exigentes. Renova toda segunda.'}${cheio?'<br><b style="color:#fde68a">Gamehouse cheia. Dispense alguém pra contratar.</b>':''}</div>`;
   else $('#merc-info').innerHTML=`<div class="tit">Jogadores sem time</div><div class="mut mini">Mais prontos e com mais seguidores, mas cobram <b>luvas</b> (1 salário na assinatura). Renova toda segunda.${cheio?'<br><b style="color:#fde68a">Gamehouse cheia. Dispense alguém pra contratar.</b>':''}</div>`;
-  const lista=S.merc[abaMerc];
+  const lista=S.merc[abaMerc]||[];
   $('#mercado').innerHTML=lista.length?lista.map(p=>cardCand(p,abaMerc)).join(''):`<div class="card mut mini">${abaMerc==='achados'?'Ninguém ainda. Jogue ranqueada com o dono pra achar gente boa.':'Ninguém disponível. Volta na segunda.'}</div>`;
 }
 let NG=null;
@@ -1373,7 +1382,7 @@ function interesse(p,of){
   s+=of.liveOrg>d.liveOrgMax?-(of.liveOrg-d.liveOrgMax)*1:(d.liveOrgMax-of.liveOrg)*.2;
   s-=Math.abs(DURS.indexOf(of.meses)-DURS.indexOf(d.dur))*4;
   s+=(reputacao()-1)*3+(casa().int||0)+Math.max(0,efC('dono'))+2;
-  if(p.achado)s+=5;if(p.testado)s+=8;
+  if(p.achado)s+=5;if(p.testado)s+=8;if(NG&&NG.origem==='estrelas')s-=8+Math.max(0,4-reputacao())*4-(naLiga()?6:0);
   if(NG&&NG.origem==='renova')s+=(p.moral-60)*.3;
   return s;
 }
@@ -1402,7 +1411,7 @@ function atualizaNeg(){
   const s=interesse(p,of);const bar=$('#int-bar');if(bar){bar.style.width=clamp(s,2,100)+'%';bar.style.background=corInter(s)}
   const t=$('#nv-int');if(t){t.textContent=s>=50?'vai assinar':s>=30?'pensando':'nem pensar';t.style.color=corInter(s)}
   const c=$('#neg-custo');if(c){const novaConta=gastoMes()-(NG.origem==='renova'?p.ct.sal:0)+of.sal+(NG.origem==='renova'?0:CONTA_PESSOA);const luvas=NG.origem==='livres'?of.sal:0;
-    c.innerHTML=`Conta do mês vai pra <b style="color:#fca5a5">${fmt(novaConta)}</b>${luvas?` · luvas agora: <b>${fmt(luvas)}</b>`:''} · live dele deve render ~${fmt(liveBruto(p)*Math.min(of.horas,p.desejo.liveMax)/HORAS_LIVE*of.liveOrg/100*4)}/mês pra ORG.`}
+    c.innerHTML=`Conta do mês vai pra <b style="color:#fca5a5">${fmt(novaConta)}</b>${luvas?` · luvas agora: <b>${fmt(luvas)}</b>`:''}${NG.origem==='estrelas'?` · multa agora: <b>${fmt(p.multa)}</b>`:''} · live dele deve render ~${fmt(liveBruto(p)*Math.min(of.horas,p.desejo.liveMax)/HORAS_LIVE*of.liveOrg/100*4)}/mês pra ORG.`}
 }
 function contraproposta(p,of){
   const d=p.desejo;const c={...of};const mud=[];
@@ -1417,6 +1426,7 @@ function enviaProposta(){
   const p=pNeg();if(!p||NG.tent<=0)return;
   const s=interesse(p,NG.of);NG.tent--;
   if(NG.origem==='livres'&&S.grana<NG.of.sal){NG.tent++;toast('Sem dinheiro pras luvas');return}
+  if(NG.origem==='estrelas'&&S.grana<p.multa){NG.tent++;toast('Sem dinheiro pra multa');return}
   if(s>=50){assina(p,NG.of);return}
   if(s>=30){const {c,mud}=contraproposta(p,NG.of);NG.contra=c;NG.msg=`<b>${esc(p.nick)}:</b> "Assino se for ${mud.join(', ')}."`;desenhaNeg();return}
   if(NG.tent>0){NG.msg=`<b>${esc(p.nick)}:</b> "Tá de brincadeira? Melhora muito essa proposta." (sobram ${NG.tent})`;desenhaNeg();return}
@@ -1426,11 +1436,13 @@ function enviaProposta(){
   salvar();
   modal(`<h3>${esc(p.nick)} recusou</h3><p class="mut" style="font-size:13px">${NG.origem==='renova'?'Ele vai sair quando o contrato acabar.':'Ele saiu do mercado.'}</p><div class="botoes"><button class="btn" onclick="sairNeg()">Ok</button></div>`);
 }
-function aceitaContra(){const p=pNeg();if(!p||!NG.contra)return;if(NG.origem==='livres'&&S.grana<NG.contra.sal){toast('Sem dinheiro pras luvas');return}assina(p,NG.contra)}
+function aceitaContra(){const p=pNeg();if(!p||!NG.contra)return;if(NG.origem==='estrelas'&&S.grana<p.multa){toast('Sem dinheiro pra multa');return}if(NG.origem==='livres'&&S.grana<NG.contra.sal){toast('Sem dinheiro pras luvas');return}assina(p,NG.contra)}
 function assina(p,of){
   if(NG.origem==='renova'){p.ct={...of};p.moral=clamp(p.moral+5,0,100);toast(`${esc(p.nick)} renovou por ${of.meses} meses`);diario(`${esc(p.nick)} renovou: ${fmt(of.sal)}/mês por ${of.meses} meses`)}
   else{
     if(NG.origem==='livres'){S.grana-=of.sal;S.mes.desp.luvas+=of.sal}
+    if(NG.origem==='estrelas'){S.grana-=p.multa;S.mes.desp.transf+=p.multa;diario(`Multa de ${fmt(p.multa)} paga pra ${esc(p.orgAtual)}`);delete p.multa;delete p.orgAtual}
+    delete p.base;
     p.ct={...of};p.moral=70;delete p.potVis;delete p.vis;delete p.ovrVis;delete p.ate;if(S.teste&&S.teste.pid===p.id)S.teste=null;
     S.elenco.push(p);S.merc[NG.origem]=S.merc[NG.origem].filter(x=>x!==p);
     if(S.tit.length<5)S.tit.push(p.id);
@@ -2148,6 +2160,102 @@ function migraF7(){
   if(S.mes&&S.mes.rec.liga===undefined)S.mes.rec.liga=0;
 }
 
+/* ---- F8: Mundial, estrelas, investimentos, divisão ARENA ---- */
+COPAS.mundial={nome:'Copa Mundial',dia:4,diaMes:25,taxa:0,base:78,premio:[250000,90000,35000],seg:60000,hype:100,rep:0,cx:5,convite:true};
+ICONE_P.arena='<path d="M5 3l9 9M3 5l9 9M5 3H3v2M14.5 12.5l-2 2M19 3l-9 9M21 5l-9 9M19 3h2v2M9.5 12.5l2 2M6 15l-3 3 3 3 3-3M18 15l3 3-3 3-3-3"/>';
+ICONE_P.ct='<path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6M9 11h6"/>';
+ICONE_P.base='<path d="M12 3l3 6 6 .9-4.5 4.3 1 6.3L12 17.5 6.5 20.5l1-6.3L3 9.9 9 9z"/>';
+ICONE_P.mkt='<path d="M3 11v3l12 5V6L3 11zM15 9h3a3 3 0 0 1 0 6h-3M6 15l1.5 5h3L9 16"/>';
+const INVEST={
+  ct:{nome:'Centro de treino',ic:'ct',compra:120000,mes:3000,txt:'Treino rende 25% mais e cansa 10% menos. Precisa de reputação 3 estrelas.',rep:3},
+  base:{nome:'Time de base',ic:'base',compra:0,mes:5000,txt:'Toda segunda aparece 1 garoto de 15 a 17 anos na Peneira, com chance alta de ser joia.',rep:2},
+  mkt:{nome:'Campanha de marketing',ic:'mkt',compra:15000,mes:0,txt:'Uma por mês: seguidores, hype e imagem sobem na hora.',rep:2},
+  arena:{nome:'Divisão ARENA',ic:'arena',compra:40000,mes:0,txt:'Abre um 2º time, no ARENA (jogo de arena 5 contra 5). Eles moram no escritório, jogam a Copa ARENA todo domingo sozinhos e fazem live.',rep:3},
+};
+function conviteOk(id){return id==='major'?S.liga.major===S.cal.mes:id==='mundial'?S.liga.mundial===S.cal.mes:true}
+function investMes(){const I=S.invest||{};return (I.ct?INVEST.ct.mes:0)+(I.base?INVEST.base.mes:0)}
+function compraInvest(k){
+  const V=INVEST[k],I=S.invest;
+  if(reputacao()<V.rep){toast(`Precisa de reputação ${V.rep} estrelas`);return}
+  if(k==='mkt'&&I.mkt===S.cal.mes){toast('Já teve campanha este mês');return}
+  if(k==='base'&&I.base){I.base=false;diario('Time de base fechado');salvar();renderTudo();return}
+  if(S.grana<V.compra){toast('Sem dinheiro');return}
+  S.grana-=V.compra;S.mes.desp.invest+=V.compra;
+  if(k==='ct'){I.ct=true;diario('<b>Centro de treino inaugurado!</b> Treino rende 25% mais.')}
+  else if(k==='base'){I.base=true;diario('Time de base aberto: um garoto novo na Peneira toda segunda.')}
+  else if(k==='mkt'){I.mkt=S.cal.mes;const g=Math.round(Math.max(2000,S.seg*.08));S.seg+=g;S.hype=Math.min(100,S.hype+25);mudaImagem(4);diario(`Campanha de marketing: +${fmtN(g)} seguidores, hype e imagem subiram`)}
+  else if(k==='arena'){S.arena=arenaNova();arenaMercado();diario('<b>Divisão ARENA aberta!</b> Contrate 5 jogadores na aba Elenco.')}
+  toast(V.nome+(k==='base'?' aberto':' ok'));salvar();renderTudo();
+}
+function cardInvest(){
+  const rep=reputacao(),I=S.invest;
+  const linha=k=>{const V=INVEST[k];const tem=k==='ct'?I.ct:k==='base'?I.base:k==='arena'?!!S.arena:I.mkt===S.cal.mes;const trava=rep<V.rep;
+    const bt=k==='arena'&&S.arena?`<button class="btn peq roxo" onclick="vai('elenco')">Ver time</button>`
+      :k==='ct'&&I.ct?'<b style="color:#4ade80;font-size:12px">Feito</b>'
+      :k==='base'&&I.base?`<button class="btn peq" onclick="compraInvest('base')">Fechar</button>`
+      :k==='mkt'&&tem?'<span class="mut mini">mês que vem</span>'
+      :`<button class="btn peq ${trava?'':'verde'}" ${trava||S.grana<V.compra?'disabled':''} onclick="compraInvest('${k}')">${trava?`${V.rep} estrelas`:V.compra?fmt(V.compra):'Abrir'}</button>`;
+    return `<div class="inv-l ${tem?'on':''}"><div class="ico">${icone(V.ic,tem?'#4ade80':'#a855f7')}</div><div class="esp"><b>${V.nome}</b>${V.mes?` <span class="mini mut">${fmt(V.mes)}/mês</span>`:''}<div class="mini mut">${V.txt}</div></div>${bt}</div>`};
+  return `<div class="card"><div class="tit">Investimentos<span class="esp"></span><span class="dir">onde a ORG rica gasta</span></div>${['ct','base','mkt','arena'].map(linha).join('')}</div>`;
+}
+function trofeusHTML(){
+  const t=S.st.titulos;const L=[['online','Copa Online'],['aberta','Copa Aberta'],['quali','Qualificatória'],['liga','Liga Regional'],['major','Copa Major'],['mundial','Copa Mundial']].filter(([k])=>t[k]);
+  if(S.arena&&S.arena.tit)L.push(['arena','Copa ARENA']);
+  if(!L.length)return '';
+  return `<div class="hall"><span class="mut mini">Troféus</span>${L.map(([k,n])=>`<span class="lenda trof ${k==='mundial'?'mundo':''}">${icone(k==='arena'?'arena':'copa',k==='mundial'?'#fbbf24':'#fde68a').replace('<svg','<svg width="16" height="16"')}${n}<small>x${k==='arena'?S.arena.tit:t[k]}</small></span>`).join('')}</div>`;
+}
+/* estrelas: jogador de outra ORG, paga multa de transferência */
+function geraEstrelas(){
+  S.merc.estrelas=[];const rep=reputacao();if(rep<3)return;
+  for(let i=0;i<3;i++){const p=gerarJogador(58+rep*4+rnd(0,8),{idade:rint(21,29),segMax:6000});p.orgAtual=pick(TIMES);p.multa=Math.round(Math.pow(Math.max(10,ovr(p)-50),2)*90/1000)*1000;S.merc.estrelas.push(p)}
+}
+/* divisão ARENA (2ª modalidade, gerida de leve) */
+function arenaNova(){return {elenco:[],merc:[],tit:0,jogos:0,vit:0,hist:[],aberta:S.cal.mes}}
+function arenaSal(o){return Math.round((150+o*o*.3)/50)*50}
+function arenaMercado(){const A=S.arena;const rep=reputacao();A.merc=[];
+  for(let i=0;i<6;i++){const o=rint(34,52)+rep*3;A.merc.push({id:S.pid++,nick:novoNick(),ovr:o,pot:Math.min(95,o+rint(2,22)),idade:rint(17,27),look:rint(0,N_LOOK-1),funcao:pick(['Top','Jungle','Mid','Suporte','Atirador'])})}}
+function arenaForca(){const e=S.arena.elenco;return e.length?e.slice().sort((a,b)=>b.ovr-a.ovr).slice(0,5).reduce((a,p)=>a+p.ovr,0)/Math.min(5,e.length):0}
+function arenaContrata(id){const A=S.arena;const p=A.merc.find(x=>x.id===id);if(!p)return;if(A.elenco.length>=6){toast('Time da ARENA cheio (6)');return}
+  const luvas=arenaSal(p.ovr);if(S.grana<luvas){toast('Sem dinheiro pras luvas');return}
+  S.grana-=luvas;S.mes.desp.luvas+=luvas;A.merc=A.merc.filter(x=>x!==p);A.elenco.push(p);diario(`${esc(p.nick)} assinou com a ARENA (${fmt(arenaSal(p.ovr))}/mês)`);salvar();renderTudo()}
+function arenaDispensa(id){const A=S.arena;const p=A.elenco.find(x=>x.id===id);if(!p)return;const m=arenaSal(p.ovr);S.grana-=m;S.mes.desp.multas+=m;A.elenco=A.elenco.filter(x=>x!==p);diario(`${esc(p.nick)} saiu da ARENA (multa ${fmt(m)})`);salvar();renderTudo()}
+function folhaArena(){return S.arena?S.arena.elenco.reduce((a,p)=>a+arenaSal(p.ovr),0):0}
+function arenaSemana(){
+  const A=S.arena;if(!A)return;
+  for(const p of A.elenco)p.ovr=Math.min(p.pot,p.ovr+Math.max(.2,(p.pot-p.ovr)*.05*(p.idade<=22?1.3:1)));
+  let live=0;for(const p of A.elenco){live+=40+p.ovr*3;S.seg+=8+p.ovr*.3}
+  live=Math.round(live*(1+S.hype/200));if(live){S.grana+=live;S.mes.rec.lives+=live}
+  if(A.elenco.length>=5){
+    const f=arenaForca();const rep=reputacao();let fase=0;
+    for(let r=0;r<3;r++){const riv=34+rep*5+r*3+rnd(-4,6);if(Math.random()<chancePartida(chanceRodada(f,riv),0,0))fase++;else break}
+    const PR=[0,0,1500,4000];const pr=fase===3?12000:PR[fase]||0;A.jogos++;if(fase)A.vit+=fase;
+    if(pr){S.grana+=pr;S.mes.rec.premios+=pr}
+    const txt=fase===3?'CAMPEÃ':fase===2?'vice':fase===1?'caiu na semi':'caiu nas quartas';if(fase===3){A.tit++;S.hype=Math.min(100,S.hype+10)}
+    A.hist.unshift(txt);A.hist=A.hist.slice(0,6);diario(`Copa ARENA: ${fase===3?'<b>CAMPEÃ!</b>':txt}${pr?' · +'+fmt(pr):''} · lives da ARENA ${fmt(live)}`);
+  }else if(A.elenco.length)diario(`ARENA sem 5 jogadores: ficou fora da Copa (lives ${fmt(live)})`);
+  arenaMercado();
+}
+function arenaHTML(){
+  const A=S.arena;if(!A)return '';
+  const card=(p,merc)=>`<div class="card cand"><div class="ovrbox"><img class="rt" src="arte/jog/r${p.look}.png" alt=""><div class="ovr" style="color:${corOVR(Math.round(p.ovr))}">${Math.round(p.ovr)}</div><small>POT ${merc?'?':p.pot}</small></div>
+    <div><div class="lin2"><b>${esc(p.nick)}</b><span class="funcao">${p.funcao}</span></div><div class="mut mini" style="margin-top:3px">${p.idade} anos · ${fmt(arenaSal(p.ovr))}/mês${merc?' + luvas':''}</div></div>
+    ${merc?`<button class="btn verde peq" ${A.elenco.length>=6?'disabled':''} onclick="arenaContrata(${p.id})">Contratar</button>`:`<button class="btn peq" onclick="arenaDispensa(${p.id})">Dispensar</button>`}</div>`;
+  return `<div class="card" style="margin-top:14px;border-color:#a855f755"><div class="tit">${icone('arena','#a855f7').replace('<svg','<svg width="16" height="16"')} Divisão ARENA<span class="esp"></span><span class="dir">${A.elenco.length}/6 · força ${Math.round(arenaForca())}</span></div>
+    <div class="mut mini">2º time, no ARENA. Treinam sozinhos, jogam a Copa ARENA todo domingo (campeã ${fmt(12000)}) e fazem live. Salário sobe junto com a força. ${A.hist.length?`Últimas copas: <b>${A.hist.join(' · ')}</b>.`:''}</div></div>
+    ${A.elenco.map(p=>card(p,false)).join('')}
+    <div class="secao">Mercado ARENA <span class="mut mini">(renova toda segunda)</span></div>${A.merc.map(p=>card(p,true)).join('')}`;
+}
+function migraF8(){
+  if(!S.copas.mundial)S.copas.mundial=copaVazia();
+  if(S.autoInscr.mundial===undefined)S.autoInscr.mundial=false;
+  if(S.st.titulos.mundial===undefined)S.st.titulos.mundial=0;
+  if(S.liga.mundial===undefined)S.liga.mundial=null;
+  if(!S.invest)S.invest={ct:false,base:false,mkt:0};
+  if(S.arena===undefined)S.arena=null;
+  if(!S.merc.estrelas)S.merc.estrelas=[];
+  if(S.mes&&S.mes.desp.invest===undefined){S.mes.desp.invest=0;S.mes.desp.transf=0;S.mes.desp.arena=0}
+}
+
 /* ---- caixas ---- */
 const CAIXA_SVG=(c1,c2)=>`<svg viewBox="0 0 64 64"><path d="M8 22l24-10 24 10v24L32 56 8 46z" fill="${c1}"/><path d="M8 22l24 10 24-10" fill="none" stroke="#0008" stroke-width="2"/><path d="M32 32v24" stroke="#0008" stroke-width="2"/><path d="M8 22l24-10 24 10-24 10z" fill="${c2}" opacity=".85"/><path d="M20 17l24 10v8" stroke="#fff6" stroke-width="3" fill="none"/></svg>`;
 function renderCaixas(){
@@ -2253,7 +2361,7 @@ function alugar(id){
 function comecaJogo(){
   if(S.elenco.length<5)return;
   S.etapa='jogo';S.cal={mes:1,dia:0,bloco:0,t:0,faltas:[],subst:null};
-  S.copas={online:copaVazia(),aberta:copaVazia(),quali:copaVazia(),major:copaVazia()};
+  S.copas={online:copaVazia(),aberta:copaVazia(),quali:copaVazia(),major:copaVazia(),mundial:copaVazia()};
   S.mes.segIni=S.seg;S.mes.vitIni=S.st.vit;
   for(const id in COPAS)if(S.autoInscr[id])inscrever(id,true);
   diario(`${esc(S.org.nome)} começou o mês 1`);
