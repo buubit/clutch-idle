@@ -326,7 +326,7 @@ svg.arma .brilho{mix-blend-mode:screen}
 .lb-hero .sobre{position:relative;padding:16px;background:linear-gradient(180deg,#0c0e13cc,#1e1033ee 55%,#0c0e13);min-height:300px;display:flex;flex-direction:column;gap:6px}
 .lb-hero .tag,.banner .tag{position:static;font-size:10px;padding:0;letter-spacing:.12em;text-transform:uppercase}
 .lb-hero h2,.banner h2{font-size:26px;font-weight:900;letter-spacing:.02em}
-.run-linha{display:flex;gap:10px;align-items:flex-end;justify-content:space-between;margin-top:auto;flex-wrap:wrap}
+.run-linha{display:flex;gap:10px;align-items:flex-end;justify-content:flex-start;margin-top:auto;flex-wrap:wrap}
 .craque{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px}
 .craque .f{width:82px;height:96px;border:2px solid #fbbf24;border-radius:10px;background:#fbbf2414;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
 .craque .f img{height:88px;image-rendering:pixelated}.craque .f img.rtm{height:64px;margin-bottom:14px}
@@ -341,8 +341,8 @@ svg.arma .brilho{mix-blend-mode:screen}
 .lenda2{background:var(--panel2);border:1px solid #fbbf2455;border-radius:8px;padding:6px;text-align:center;font-size:11px}
 .lenda2 img{width:48px;height:48px;image-rendering:pixelated;display:block;margin:0 auto}
 .lenda2 small{display:block;color:var(--mut);font-size:9.5px}
-.estante{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px;background:linear-gradient(#0000 78%,#5b3a1e 78%,#3b2412);border-radius:6px;padding:4px 4px 8px}
-.boneco img{width:100%;height:62px;object-fit:contain;object-position:bottom;image-rendering:pixelated;display:block}
+.estante{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));grid-auto-rows:50px;gap:0 3px;background:repeating-linear-gradient(#0000 0 44px,#5b3a1e 44px 47px,#3b2412 47px 50px);border-radius:6px;padding:0 4px}
+.boneco img{width:100%;height:44px;object-fit:contain;object-position:bottom;image-rendering:pixelated;display:block}
 .boneco.falta img,.mentores-mini img.falta{filter:brightness(0) opacity(.35)}
 .mentores-mini{display:flex;flex-wrap:wrap;gap:3px;margin-top:8px}
 .mentores-mini img{width:30px;height:30px;image-rendering:pixelated;background:var(--panel2);border-radius:6px}
@@ -374,7 +374,7 @@ svg.arma .brilho{mix-blend-mode:screen}
   .lb-g{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
   .lb-hero,.lb-hero .sobre{min-height:420px}
   .lb-hero h2{font-size:36px}
-  .deck{grid-template-columns:repeat(6,64px);flex:1;order:0}.slot{width:64px;height:78px}.slot img{width:60px;height:60px}
+  .deck{grid-template-columns:repeat(6,64px);flex:1 1 100%;order:3}.slot{width:64px;height:78px}.slot img{width:60px;height:60px}
   .craque .f{width:104px;height:124px}.craque .f img{height:114px}
   .res{grid-template-columns:repeat(10,1fr)}
   body.lobby #app{max-width:1280px}
@@ -422,6 +422,15 @@ svg.arma .brilho{mix-blend-mode:screen}
   body.lobby #app{padding-left:28px}
 }
 body.lobby nav{display:none}
+
+.it-card.r4{border-color:#fb7185;box-shadow:inset 0 0 22px #fb718533,0 0 14px #fb718544}.res .c.g4{border-color:#fb7185;background:linear-gradient(160deg,#fb718530,#a855f722);box-shadow:0 0 16px #fb718566}
+.craque .f.lend{border-color:#fb7185;background:#fb718518;box-shadow:0 0 14px #fb718555}.boneco.lend{outline:1px solid #fb7185;border-radius:6px}
+.ceo-l{display:flex;gap:10px;align-items:center;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;color:inherit;width:100%;margin-bottom:6px;cursor:pointer}.ceo-l.on{border-color:#4ade80;box-shadow:inset 0 0 14px #4ade8022}.ceo-l:disabled{opacity:.55;cursor:default}
+@media(max-width:899px){.run-linha{gap:6px}.run-linha .craque{flex:1 1 0;min-width:0}.run-linha .craque .f{width:100%;height:84px}.run-linha .craque .f img{height:76px;max-width:100%;object-fit:contain}.run-linha .craque b{font-size:10px;text-align:center}.slots2{flex-direction:column;gap:5px}.slots2 .setbtn{height:auto!important;min-height:0;padding:5px 2px}}
+.slots2{display:flex;gap:6px}.slots2 .slot{flex:none;width:60px;min-width:60px}.setbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10px}.setm{display:flex;gap:2px}.setm i{width:7px;height:7px;border-radius:2px;display:block}
+.setl{display:flex;flex-direction:column;gap:6px;margin-top:10px}.set-r{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:6px 8px}
+.set-i{width:52px;height:44px;border:2px solid;border-radius:8px;display:flex;align-items:center;justify-content:center;background:#0c0e13;flex:none}.set-i img{max-width:44px;max-height:36px;image-rendering:pixelated}
+.set-b{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:240px}.set-b .btn{font-size:10.5px;line-height:1.2;padding:5px 7px}.astro{font-size:11px;letter-spacing:-1px}
 </style>
 </head>
 <body>
@@ -717,7 +726,7 @@ function gerarJogador(alvo,o={}){
 }
 function salBase(p){return (150+Math.pow(ovr(p),2)*.35)*(1+p.seg/6000)*(p.traco==='Estrela'?1.25:1)}
 function geraDesejo(p,manter){
-  const sal=Math.round(salBase(p)*rnd(.88,1.12)/50)*50;
+  const sal=Math.round(salBase(p)*rnd(.88,1.12)*(1-(S&&S.elenco?estE('salPed')+ceoB('salPed'):0))/50)*50;
   if(manter&&p.desejo)return {...p.desejo,sal,salVis:Math.round(sal*rnd(.92,1.08)/100)*100};
   return {sal,salVis:Math.round(sal*rnd(.9,1.1)/100)*100,prem:rint(0,6)*5,
     liveMax:p.traco==='Streamer'?rint(20,30):p.traco==='Grinder'?rint(2,6):rint(6,16),
@@ -729,7 +738,7 @@ function rivalTime(base,skinB){
 function orgAleatoria(){const c=shuffle(CORES);return {forma:pick(Object.keys(FORMAS)),simbolo:pick(Object.keys(SIMBOLOS)),c1:c[0],c2:c[1]}}
 function titulares(){const t=S.tit.map(id=>S.elenco.find(p=>p.id===id)).filter(p=>p&&!p.lesao);if(t.length<5)for(const p of reservas().filter(p=>!p.lesao).sort((a,b)=>ovr(b)-ovr(a))){if(t.length>=5)break;t.push(p)}return t}
 function reservas(){return S.elenco.filter(p=>!S.tit.includes(p.id))}
-function multEvo(p){return (p.idade<=20?1.3:p.idade<=23?1.15:p.idade<=27?1:.7)*(p.traco==='Dedicado'?1.3:1)*(.7+p.disc/330)}
+function multEvo(p){return (p.astro==='a3'?2:1)*(p.idade<=21&&estE('escola')?1+estE('escola'):1)*(p.idade<=20?1.3:p.idade<=23?1.15:p.idade<=27?1:.7)*(p.traco==='Dedicado'?1.3:1)*(.7+p.disc/330)}
 function espaco(p){return clamp((p.pot-ovr(p))/8,.06,1)}
 function cresce(p,k,g){p[k]=Math.min(99,p[k]+g)}
 
@@ -738,7 +747,7 @@ let S=null;
 const novoMes=(ini)=>({ini:ini||0,horasLive:0,copas:0,segIni:S&&S.seg||0,vitIni:S&&S.st?S.st.vit:0,rec:{premios:0,lives:0,skins:0,vendas:0,patroc:0,emprestimo:0,liga:0},desp:{salarios:0,aluguel:0,contas:0,inscr:0,multas:0,luvas:0,montagem:0,skins:0,conserto:0,obra:0,camp:0,emprestimo:0,staff:0,invest:0,transf:0,arena:0}});
 const copaVazia=()=>({ins:false,fase:0,elim:false,adv:[]});
 function novoEstado(){
-  S={v:'f1',etapa:'lobby',run:null,deco:{},org:null,casa:null,grana:0,seg:0,hype:0,uid:1,pid:1,boostAte:0,ultimo:Date.now(),vel:2,pausa:false,travado:false,
+  S={v:'f1',etapa:'lobby',run:null,deco:{},pecas:[],pecaUid:1,org:null,casa:null,grana:0,seg:0,hype:0,uid:1,pid:1,boostAte:0,ultimo:Date.now(),vel:2,pausa:false,travado:false,
     elenco:[],tit:[],inv:[],caixas:{comum:0,rara:0},
     cal:{mes:1,dia:0,bloco:0,t:0,faltas:[],subst:null},blocoJogo:false,
     agenda:PRESETS.equilibrado.g.map(d=>d.slice()),
@@ -755,7 +764,7 @@ function salvar(){if(apagando||!S)return;S.ultimo=Date.now();try{localStorage.se
 function carregar(){
   try{S=JSON.parse(localStorage.getItem(SAVE_KEY))}catch(e){S=null}
   if(!S||!S.cal){novoEstado();return null}
-  migraF2();migraF3();migraF5();migraF7();migraF8();migraF9();
+  migraF2();migraF3();migraF5();migraF7();migraF8();migraF9();migraF11();
   if(S.etapa!=='jogo')return null;
   const fora=Math.min((Date.now()-(S.ultimo||Date.now()))/1000,8*3600);
   if(fora<90)return null;
@@ -764,7 +773,7 @@ function carregar(){
   const blocos=fora/600*.5; // 1 bloco de live a cada 10 min fora, pela metade
   for(const p of S.elenco){const b=liveBruto(p)*blocos;ganho+=b*p.ct.liveOrg/100;const sg=ganhoSegLive(p)*blocos;p.seg+=sg;seg+=sg}
   if(S.dono.modo==='live'){const d=liveDonoValor()*blocos;ganho+=d;const sg=segLiveDono()*blocos;S.dono.seg+=sg;S.seg+=sg*.5}
-  S.grana+=ganho;S.mes.rec.lives+=ganho;S.seg+=seg*.15;
+  ganho*=1+estE('off');S.grana+=ganho;S.mes.rec.lives+=ganho;S.seg+=seg*.15;
   return {h,ganho,seg};
 }
 
@@ -776,14 +785,14 @@ const folha=()=>S.elenco.reduce((a,p)=>a+p.ct.sal,0);
 const casa=()=>CASAS[S.casa]||CASAS.apto;
 const vagas=()=>casa().vagas;
 const contasMes=()=>Math.round((CONTA_FIXA+(S.comodos?NET_CONTA[S.comodos.internet.n-1]:0)+(CONTA_PESSOA+(S.comodos?COZ_PESSOA[S.comodos.cozinha.n-1]:0))*S.elenco.length)*(1-.03*qStaff('gerente')));
-const gastoMes=()=>folha()+folhaStaff()+investMes()+folhaArena()+(S.casa?casa().aluguel:0)+contasMes()+(S.emp?S.emp.parcela:0);
+const gastoMes=()=>folha()+folhaStaff()+investMes()+folhaArena()+aluguel()+contasMes()+(S.emp?S.emp.parcela:0);
 const folego=()=>{const g=gastoMes();return g>0?Math.floor(Math.max(0,S.grana)/(g/DIAS_MES)):99};
 const diasProPagamento=()=>DIAS_MES-S.cal.dia;
 function itemPorUid(uid){return S.inv.find(i=>i.uid===uid)}
 function bonusItem(it){if(!it)return 0;return RAR[SKINS[it.s].r].bonus*BRILHO[it.b].mult}
 function valorVenda(it){const r=SKINS[it.s].r;return Math.round(RAR[r].venda*BRILHO[it.b].mult*(S&&S.mskin?S.mskin.m[r]:1))}
-function multEstado(p){return (.92+p.moral*.0016)*(.75+p.energia*.0025)}
-function baseP(p){return p.mira*.5+p.reflexo*.3+p.tatica*.1+p.granada*.1}
+function multEstado(p){let mo=p.moral,en=p.energia;if(p.ct&&S.elenco){if(temAstro('p28')){mo=Math.max(mo,60);en=Math.max(en,90)}else if(temAstro('a5'))en+=(100-en)*.3}return (.92+mo*.0016)*(.75+en*.0025)}
+function baseP(p){if(!p.set)return p.mira*.5+p.reflexo*.3+p.tatica*.1+p.granada*.1;return (p.mira+sA(p,'mira'))*.5+(p.reflexo+sA(p,'reflexo'))*.3+(p.tatica+sA(p,'tatica'))*.1+p.granada*.1}
 function forcaTime(jog,skinB){return jog.reduce((a,p)=>a+baseP(p)*(1+(skinB!==undefined?skinB:bonusItem(itemPorUid(p.skin)))/100)*multEstado(p),0)/jog.length}
 function chanceRodada(a,b){const k=3.2;return Math.pow(a,k)/(Math.pow(a,k)+Math.pow(b,k))}
 function chancePartida(p,a,b){const memo={};const f=(x,y)=>{if(x>=7)return 1;if(y>=7)return 0;const k=x+','+y;if(k in memo)return memo[k];return memo[k]=p*f(x+1,y)+(1-p)*f(x,y+1)};return f(a,b)}
@@ -845,7 +854,7 @@ function iniciaBloco(){
 }
 function aplicaAtividade(tipo){
   const A=ATIV[tipo];const cp=campNoDia(S.cal.dia);const MM=mentorMult(tipo);
-  const TM=MM*(1+deco('treino')+colB('treino'))*(cp&&cp.tipo==='capital'?1.45:efC('treino'))*(cp?cp.mult:1)*(1+.06*qStaff('treinador'))*(S.invest&&S.invest.ct?1.25:1);const PF=(1-deco('treinoEn'))*(1-.05*qStaff('preparador'))*(S.invest&&S.invest.ct?.9:1);
+  const TM=MM*(1+deco('treino')+colB('treino')+estE('treino')+estE('t_'+tipo)+ceoB('treino')+(S.cal.bloco===2?estE('noite'):0))*(cp&&cp.tipo==='capital'?1.45:efC('treino'))*(cp?cp.mult:1)*(1+.06*qStaff('treinador'))*(S.invest&&S.invest.ct?1.25:1);const PF=(1-deco('treinoEn'))*(1-.05*qStaff('preparador'))*(S.invest&&S.invest.ct?.9:1);
   if((A.attrs||tipo==='scrim')&&!(cp&&cp.tipo==='capital'))gasta('treino',A.attrs?GASTO.treino:.25);
   if(A.attrs){missao('treino');
     for(const p of S.elenco){
@@ -853,13 +862,13 @@ function aplicaAtividade(tipo){
       const gr=p.traco==='Grinder'?1.3:1;
       const g=.4*multEvo(p)*TM*gr*espaco(p)*(p.energia<25?.5:1);
       for(const k of A.attrs)cresce(p,k,g*(PESOS[p.funcao][k]>=.2?1.1:1));
-      p.energia=clamp(p.energia+A.en*gr*PF,0,100);p.treinou=true;
+      p.energia=clamp(p.energia+A.en*gr*PF*setCansa(p),0,100);p.treinou=true;
     }
   }else if(tipo==='scrim'){missao('treino');
     const tit=titulares();let res='';
     if(tit.length>=5){const t=tierRank();const riv=rivalTime(27+t*7+(cp&&cp.tipo==='capital'?5:0),t);const ch=chancePartida(chanceRodada(forcaTime(tit),forcaTime(riv.jogadores,riv.skinB)),0,0);const v=Math.random()<ch;res=v?'venceu':'perdeu';
-      for(const p of tit)p.moral=clamp(p.moral+(v?1.5:-1),0,100);diario(`Scrim contra ${esc(riv.nome)}: ${res}`);S.quim=Math.min(100,S.quim+.6)}
-    for(const p of S.elenco){if(p.lesao)continue;const g=.22*multEvo(p)*TM*espaco(p);for(const [k] of ATR)cresce(p,k,g*(.5+PESOS[p.funcao][k]*2));p.energia=clamp(p.energia+A.en*PF,0,100);p.treinou=true}
+      for(const p of tit)p.moral=clamp(p.moral+(v||estE('scrimMoral')?1.5:-1),0,100);diario(`Scrim contra ${esc(riv.nome)}: ${res}`);S.quim=Math.min(100,S.quim+.6)}
+    for(const p of S.elenco){if(p.lesao)continue;const g=.22*multEvo(p)*TM*espaco(p);for(const [k] of ATR)cresce(p,k,g*(.5+PESOS[p.funcao][k]*2));p.energia=clamp(p.energia+A.en*PF*setCansa(p),0,100);p.treinou=true}
   }else if(tipo==='live'){
     gasta('estudio',GASTO.estudio);
     if(S.cal.net){diario('A internet caiu: a live não rendeu nada');for(const p of S.elenco)p.liveSem+=HORAS_LIVE;return}
@@ -868,14 +877,14 @@ function aplicaAtividade(tipo){
       if(p.lesao)continue;
       if(S.cal.faltas.includes(p.id)){faltou.push(p.nick);p.energia=clamp(p.energia+5,0,100);continue}
       const b=liveBruto(p)*(boostAtivo()?2:1);const org=b*p.ct.liveOrg/100;tot+=org;
-      const sg=ganhoSegLive(p)*(1+.08*qStaff('social'))*(1+deco('seg'));p.seg+=sg;S.seg+=sg*.15;
+      const sg=ganhoSegLive(p)*(1+.08*qStaff('social'))*(1+deco('seg')+estE('seg'));p.seg+=sg;S.seg+=sg*.15*(1+ceoB('seg'));
       p.liveSem+=HORAS_LIVE;S.mes.horasLive+=HORAS_LIVE;p.energia=clamp(p.energia+A.en,0,100);
       if(p.traco==='Tóxico'&&Math.random()<.04){const perda=Math.round(p.seg*.08);p.seg-=perda;S.hype=Math.max(0,S.hype-8);mudaImagem(-6);diario(`Polêmica na live de ${esc(p.nick)}: −${fmtN(perda)} seguidores`)}
     }
-    tot*=MM*(1+deco('live'));missao('live');S.grana+=tot;S.mes.rec.lives+=tot;
+    tot*=MM*(1+deco('live')+estE('live'));missao('live');S.grana+=tot;S.mes.rec.lives+=tot;
     diario(`Lives renderam ${fmt(tot)} pra ORG${faltou.length?' · faltou: '+faltou.map(esc).join(', '):''}`);
   }else if(tipo==='descanso'){
-    for(const p of S.elenco){p.energia=clamp(p.energia+A.en*MM,0,100);p.moral=clamp(p.moral+2*MM,0,100)}
+    for(const p of S.elenco){p.energia=clamp(p.energia+A.en*MM*(1+estE('desc')),0,100);p.moral=clamp(p.moral+2*MM,0,100)}
   }
 }
 function fimBloco(){
@@ -894,17 +903,17 @@ function fimBloco(){
 function fimDia(){
   const C=casa();
   for(const p of S.elenco){
-    if(p.lesao){p.lesao--;if(p.lesao<=0){delete p.lesao;diario(`${esc(p.nick)} voltou a jogar`)}}
+    if(p.lesao){p.lesao-=estE('plantao')?2:1;if(p.lesao<=0){delete p.lesao;diario(`${esc(p.nick)} voltou a jogar`)}}
     const coz=efC('cozinha'),laz=efC('lazer');
-    p.energia=clamp(p.energia+SONO*efC('quartos')+coz*3+deco('sono')+deco('diaEn'),0,100);
-    p.moral=clamp(p.moral+(60-p.moral)*.08+C.moral+coz*.5+laz*.6+deco('diaMoral'),0,100);
+    p.energia=clamp(p.energia+SONO*efC('quartos')+coz*3+deco('sono')+deco('diaEn')+estE('diaEn'),0,100);
+    p.moral=clamp(p.moral+(60-p.moral)*.08+C.moral+coz*.5+laz*.6+deco('diaMoral')+estE('diaMoral'),0,100);
     if(qStaff('psicologo'))p.moral=Math.max(p.moral,8+qStaff('psicologo')*6);
   }
   S.hype*=.93;
-  S.imagem+=(60+deco('imagem')-S.imagem)*(.02+.012*qStaff('social'));
+  S.imagem+=(60+deco('imagem')+estE('imagem')-S.imagem)*(.02+.012*qStaff('social'));
   S.dono.en=clamp(S.dono.en+30+deco('donoEn')+Math.max(0,efC('dono'))*1.25,0,100);
   const tox=S.elenco.filter(p=>p.traco==='Tóxico').length;const cp=campNoDia(S.cal.dia);
-  S.quim=clamp(S.quim+(35-S.quim)*.02+Math.max(0,efC('lazer'))*.2-tox*.25+(cp?cp.quim:0)+deco('quim'),0,100);
+  S.quim=clamp(S.quim+(35-S.quim)*.02+Math.max(0,efC('lazer'))*.2-tox*.25+(cp?cp.quim:0)+deco('quim')+estE('quimDia'),0,100);if(estE('quimMin'))S.quim=Math.max(S.quim,50);if(estE('hype'))S.hype=Math.max(S.hype,30);if(estE('peneira')&&S.cal.dia%7===3)renovaPeneira();
   for(const k in GASTO)if(k!=='treino'&&k!=='estudio')gasta(k,GASTO[k]);
   if(cp&&cp.i===cp.dias-1){S.hype=Math.min(100,S.hype+cp.hype);diario(`Fim do ${cp.nome}`);S.camp=null}
   if(S.cal.dia<DIAS_MES-1)sorteiaEvento();
@@ -915,7 +924,7 @@ function fimSemana(){
     const exc=p.liveSem-p.ct.horas;
     if(exc>0){p.moral=clamp(p.moral-exc*.8,0,100);diario(`${esc(p.nick)} fez ${exc} h de live a mais que o contrato (moral caiu)`)}
     if(!p.treinou)for(const [k] of ATR)p[k]=Math.max(8,p[k]-.3);
-    if(!S.tit.includes(p.id))p.moral=clamp(p.moral-3,0,100);
+    if(!S.tit.includes(p.id)&&!estE('banco'))p.moral=clamp(p.moral-3,0,100);
     p.liveSem=0;p.treinou=false;
   }
 }
@@ -928,7 +937,7 @@ function iniciaSemana(){
   if(S.cal.dia===0&&S.liga.mundial===S.cal.mes)inscrever('mundial',true);
   if(S.invest.base){const g=gerarJogador(rnd(30,40),{idade:rint(15,17),joia:Math.random()<.5,segMax:200});g.base=true;S.merc.peneira.unshift(g)}
   arenaSemana();
-  olheiroAcha();gerenteConserta();
+  olheiroAcha();gerenteConserta();if(estE('achado'))achadoExtra();
   S.ofertas=S.ofertas.filter(o=>o.ate>absDia());if(S.ofertas.length<2&&Math.random()<(S.cal.mes===1&&S.cal.dia===7?1:.55))novaOferta();
 }
 function inscrever(id,auto){
@@ -946,7 +955,7 @@ function inscrever(id,auto){
   else diario(`Inscrição automática na ${C.nome} (${fmt(C.taxa)})`);
 }
 function fimMes(){
-  const C=casa();const sal=folha(),alug=C.aluguel,cont=contasMes();
+  const C=casa();const sal=folha(),alug=aluguel(),cont=contasMes();
   S.grana-=sal+alug+cont;const m=S.mes;m.desp.salarios+=sal;m.desp.aluguel+=alug;m.desp.contas+=cont;
   if(S.emp){S.grana-=S.emp.parcela;S.mes.desp.emprestimo+=S.emp.parcela;if(--S.emp.restam<=0){S.emp=null;diario('Empréstimo quitado')}}
   const ss=folhaStaff();S.grana-=ss;m.desp.staff+=ss;
@@ -1020,18 +1029,18 @@ function desenhaMapaBase(){
 const VEL_PX=46,RAIO_DUELO=52,TEMPO_RODADA=30,TEMPO_BOMBA=18,TEMPO_PLANT=2.5,TEMPO_DEF=4;
 const P={fase:'parada',placar:[0,0],rodada:0,ladoIni:'T',ag:[],duelos:[],tiros:[],feed:[],t:0,plant:false,bomba:null,bombaT:0,plantP:0,defP:0,site:'A',primeiro:false,rotAt:null,rotOk:false,banner:null,espera:0,rival:null,jogo:null,mods:{}};
 function meuLado(){const l=P.ladoIni;return P.rodada<=6?l:(l==='T'?'CT':'T')}
-function modsTime(jog){return {com:jog.reduce((a,p)=>a+p.comunic,0)/jog.length,lider:jog.some(p=>p.traco==='Líder'),toxico:jog.filter(p=>p.traco==='Tóxico').length}}
+function modsTime(jog){return {com:jog.reduce((a,p)=>a+p.comunic+(p.set?sA(p,'comunic'):0),0)/jog.length,lider:jog.some(p=>p.traco==='Líder'),toxico:jog.filter(p=>p.traco==='Tóxico').length}}
 function iniciaPartida(a){
   const tit=titulares();
   P.jogo={tipo:a.tipo,id:a.id,fase:a.fase};
   if(a.tipo==='rank'){const t=tierRank();P.rival=rivalTime(27+t*7+(S.rank.pts%100)/100*6,t*1.2)}
   else if(a.tipo==='liga'){const T=ligaAtual();const k=advLiga(T,a.rod);const t=timeLiga(k);P.rival=rivalTime(t.base,t.skinB);P.rival.nome=t.nome;P.rival.org=t.org;P.jogo.rod=a.rod}
   else{P.rival=S.copas[a.id].adv[a.fase-1];P.jogo.copa=COPAS[a.id].nome}
-  P.mods={eu:modsTime(tit),riv:modsTime(P.rival.jogadores)};P.mods.eu.q=fatorQuim()*(a.tipo!=='rank'?1+.01*qStaff('analista'):1);
+  P.mods={eu:modsTime(tit),riv:modsTime(P.rival.jogadores)};P.est=estPartida(tit,P.jogo);if(P.est.T.has('p14')&&P.jogo.tipo!=='rank')P.mods.eu.com+=4;P.seq=0;P.ultPerdeu=false;P.nyxUsou=false;P.mods.eu.q=fatorQuim()*(a.tipo!=='rank'?1+.01*qStaff('analista'):1);
   if(Math.random()<efC('internet')){P.mods.eu.q*=.92;diario('A internet oscilou durante a partida (−8% de força)');toast('A internet oscilou na partida')}
   P.placar=[0,0];P.rodada=0;P.ladoIni=Math.random()<.5?'T':'CT';P.feed=[];P.fimAgora=false;
   P.fase='rodada';
-  iniciaRodada();renderPlacar();renderFeed();
+  for(const t of P.est.txt)addFeed('<span class="ev">'+t+'</span>');iniciaRodada();renderPlacar();renderFeed();
   if(a.tipo==='copa'&&telaAtual!=='partida')toast(`${COPAS[a.id].nome} · ${FASE_NOME[a.fase]} começando`);
   if(a.tipo==='liga'&&telaAtual!=='partida')toast(`${nomeAtiv(a)} começando contra ${P.rival.nome}`);
 }
@@ -1068,7 +1077,7 @@ function iniciaRodada(){
   P.t=0;P.plant=false;P.bomba=null;P.plantP=0;P.defP=0;P.primeiro=false;P.rotAt=null;P.rotOk=false;P.banner=null;P.duelos=[];P.tiros=[];
   const timeCT=meusT?P.rival.jogadores:tit;
   const tat=timeCT.reduce((a,p)=>a+p.tatica,0)/5;
-  P.rotDelay=clamp(2.6-tat/60,.8,2.4);
+  P.rotDelay=clamp(2.6-tat/60,.8,2.4);P.rm=rodMult();
   const rB=P.rival.skinB;
   P.ag=[...criaAgentes(meusT?tit:P.rival.jogadores,'T',meusT?'eu':'riv',meusT?undefined:rB),
         ...criaAgentes(meusT?P.rival.jogadores:tit,'CT',meusT?'riv':'eu',meusT?rB:undefined)];
@@ -1081,9 +1090,9 @@ function poder(a,inimigo,d){
   const p=a.p;let v=baseP(p);
   const aliados=P.ag.filter(o=>o.vivo&&o.time===a.time&&o!==a);
   const inimigosVivos=P.ag.filter(o=>o.vivo&&o.time!==a.time).length;
-  if(aliados.length===0&&inimigosVivos>1){let c=p.clutch*.45;if(P.jogo&&P.jogo.tipo!=='rank'){if(p.traco==='Frio')c*=1.3;if(p.traco==='Pipoqueiro')c*=.8}v+=c}
+  if(aliados.length===0&&inimigosVivos>1){let c=p.clutch*.45;if(P.jogo&&P.jogo.tipo!=='rank'){if(p.traco==='Frio')c*=1.3;if(p.traco==='Pipoqueiro'&&!(P.est&&P.est.gelo&&a.time==='eu'))c*=.8}if(p.astro==='p2')c*=2;if(p.astro==='p25'&&a.time==='eu'&&!P.nyxUsou){P.nyxUsou=true;c+=v*3}v+=c}
   let m=1+(a.skinB!==undefined?a.skinB:bonusItem(itemPorUid(p.skin)))/100;
-  m*=multEstado(p);
+  m*=multEstado(p);if(P.est){if(a.time==='eu'){v+=P.est.add+(P.est.addP[p.id]||0);m*=P.est.mult*(P.rm||1)}else v+=P.est.radd}
   const md=P.mods[a.time];
   m*=md.q||1;
   m*=1+(md.com-40)/500;
@@ -1091,9 +1100,9 @@ function poder(a,inimigo,d){
   if(p.traco==='Tóxico')m*=1.05;
   m*=Math.pow(.97,md.toxico-(p.traco==='Tóxico'?1:0));
   if(aliados.some(o=>o.p.funcao==='Capitão')||p.funcao==='Capitão')m*=1.03;
-  if(p.funcao==='Entrada'&&!P.primeiro)m*=1.10;
-  if(p.funcao==='Sniper'&&d>38)m*=1.10;
-  if(p.funcao==='Lurker'&&!aliados.some(o=>dist(o,a)<60))m*=1.10;
+  if((p.funcao==='Entrada'||p.astro==='p23')&&!P.primeiro)m*=1.10;
+  if((p.funcao==='Sniper'||p.astro==='p23')&&d>38)m*=1.10;
+  if((p.funcao==='Lurker'||p.astro==='p23')&&!aliados.some(o=>dist(o,a)<60))m*=1.10;
   if(aliados.some(o=>o.p.funcao==='Suporte'&&dist(o,a)<55))m*=1.05;
   if(a.parado)m*=1.07;
   return Math.pow(Math.max(1,v*m),2.4);
@@ -1145,7 +1154,7 @@ function passo(dt){
 }
 function fimRodada(ladoVenc,motivo){
   const timeV=ladoVenc===meuLado()?'eu':'riv';
-  P.placar[timeV==='eu'?0:1]++;
+  P.placar[timeV==='eu'?0:1]++;if(timeV==='eu'){P.seq=(P.seq||0)+1;P.ultPerdeu=false}else{P.seq=0;P.ultPerdeu=true}
   P.banner={txt:timeV==='eu'?'RODADA DA '+S.org.sigla:'RODADA DO RIVAL',sub:motivo,cor:timeV==='eu'?'#4ade80':'#fb923c'};
   P.fase='fimRodada';P.espera=1.8;
   renderPlacar();
@@ -1155,16 +1164,16 @@ function posPausa(){
   if(P.fase==='fimRodada'){if(P.fimAgora){P.fimAgora=false;fimPartida();return}P.fase='rodada';iniciaRodada();return}
   if(P.fase==='fimPartida'){P.fase='parada';fimBloco()}
 }
-function fimPartida(){
+function fimPartida(){const h0=S.hype;
   const venceu=P.placar[0]>P.placar[1];const j=P.jogo;if(venceu)missao('vit');const tit=titulares();
   let premio=0,segOrg=0;const extras=[];let titulo;
   if(j.tipo==='rank'){
     const t=tierRank();
-    S.rank.pts=Math.max(0,S.rank.pts+(venceu?25:-18));S.st.melhorTier=Math.max(S.st.melhorTier,tierRank());
-    if(venceu){S.rank.vc++;S.hype=Math.min(100,S.hype+2);segOrg=10;if(S.rank.vc>=3){S.rank.vc=0;S.caixas.comum++;extras.push('+1 caixa comum')}}
+    S.rank.pts=Math.max(0,S.rank.pts+(venceu?25+estE('rank'):-18));S.st.melhorTier=Math.max(S.st.melhorTier,tierRank());
+    if(venceu){S.rank.vc++;S.hype=Math.min(100,S.hype+2);segOrg=10;if(S.rank.vc>=3){S.rank.vc=0;cxComum();extras.push('+1 caixa comum')}}
     else segOrg=2;
     if(tierRank()>t)extras.push('subiu pra '+TIERS[tierRank()]);
-    if(venceu&&Math.random()<.05){const mvp=pick(tit);const g=150+mvp.seg*.25;mvp.seg+=g;S.seg+=g*.3;extras.push(`${esc(mvp.nick)} viralizou`);diario(`<b>${esc(mvp.nick)}</b> viralizou numa jogada: +${fmtN(g)} seguidores`)}
+    if(venceu&&Math.random()<.05*(1+estE('viral'))){const mvp=pick(tit);const g=150+mvp.seg*.25;mvp.seg+=g;S.seg+=g*.3;extras.push(`${esc(mvp.nick)} viralizou`);diario(`<b>${esc(mvp.nick)}</b> viralizou numa jogada: +${fmtN(g)} seguidores`)}
     titulo=venceu?'VITÓRIA':'DERROTA';
   }else if(j.tipo==='liga'){
     segOrg=venceu?60:10;if(venceu)S.hype=Math.min(100,S.hype+4);
@@ -1175,7 +1184,7 @@ function fimPartida(){
     if(venceu){cs.fase=j.fase;segOrg=20;
       if(j.fase===3){premio=C.premio[0];segOrg=C.seg;S.hype=Math.min(100,S.hype+C.hype);S.caixas.rara+=C.cx;S.st.titulos[j.id]++;extras.push(C.cx>1?`+${C.cx} caixas raras`:'+1 caixa rara');mudaImagem(j.id==='mundial'?15:j.id==='major'?12:j.id==='quali'?6:3);if(j.id==='quali'){S.st.liga=(S.st.liga||0)+1;S.liga.vagaMes=S.cal.mes+1;extras.push('vaga na Liga');diario('<b>Vaga na Liga Regional!</b> Ela começa no mês que vem.')}for(const p of tit)p.seg+=C.seg*.2*(p.traco==='Estrela'?2:1);diario(`<b>CAMPEÃO da ${C.nome}!</b>`)}
     }else{cs.elim=true;
-      if(j.fase===3){premio=C.premio[1];segOrg=Math.round(C.seg*.35);S.hype=Math.min(100,S.hype+C.hype*.4);S.caixas.comum++;extras.push('vice · +1 caixa comum');diario(`Vice da ${C.nome}`)}
+      if(j.fase===3){premio=C.premio[1];segOrg=Math.round(C.seg*.35);S.hype=Math.min(100,S.hype+C.hype*.4);cxComum();extras.push('vice · +1 caixa comum');diario(`Vice da ${C.nome}`)}
       else if(j.fase===2){premio=C.premio[2];segOrg=Math.round(C.seg*.12);diario(`Caiu na semifinal da ${C.nome}`)}
       else diario(`Caiu nas quartas da ${C.nome}`);
     }
@@ -1186,11 +1195,11 @@ function fimPartida(){
     titulo=venceu&&j.fase===3?(j.id==='mundial'?'CAMPEÃO DO MUNDO!':'CAMPEÃO!'):venceu?'CLASSIFICADO':'ELIMINADO';
   }
   let parteOrg=0;
-  if(premio){const parteJog=tit.reduce((a,p)=>a+premio/5*p.ct.prem/100,0);parteOrg=(premio-parteJog)*(1+colB('premio'));S.grana+=parteOrg;S.mes.rec.premios+=parteOrg}
-  S.seg+=segOrg;
+  if(premio){const parteJog=tit.reduce((a,p)=>a+premio/5*p.ct.prem/100,0);parteOrg=(premio-parteJog)*(1+colB('premio')+estE('premio'));S.grana+=parteOrg;S.mes.rec.premios+=parteOrg}
+  if(estE('hype')&&S.hype>h0)S.hype=Math.min(100,h0+(S.hype-h0)*1.5);S.seg+=segOrg*(1+ceoB('seg'));
   if(venceu)S.st.vit++;else S.st.der++;
   for(const p of tit){
-    p.energia=clamp(p.energia+ATIV.rank.en,0,100);p.moral=clamp(p.moral+(venceu?2:-2),0,100);
+    p.energia=clamp(p.energia+ATIV.rank.en*(1-estE('cansa'))*setCansa(p),0,100);p.moral=clamp(p.moral+(venceu?2:-2),0,100);
     if(venceu)p.seg+=(2+Math.sqrt(p.seg)*.15)*(p.traco==='Estrela'?2:1);
     const g=.12*multEvo(p)*espaco(p);for(const [k] of ATR)cresce(p,k,g*(.5+PESOS[p.funcao][k]*2));
   }
@@ -1294,7 +1303,7 @@ function cardDinheiro(){
   const sobra=S.grana-g;
   return `<div class="card"><div class="tit">Dinheiro<span class="esp"></span><span class="dir">pagamento no dia ${DIAS_MES} (faltam ${dpp} dias)</span></div>
     <div class="fin"><div><b style="color:${S.grana<0?'#ef4444':'#4ade80'}">${fmt(S.grana)}</b><span>caixa</span></div><div><b style="color:#fca5a5">${fmt(g)}</b><span>conta do mês</span></div><div><b class="folego" style="color:${f>=dpp?'#4ade80':f>=10?'#fbbf24':'#ef4444'};font-size:22px">${f}</b><span>dias de fôlego</span></div></div>
-    <div class="mut mini" style="margin-top:8px">Conta do mês = salários ${fmt(folha())} + aluguel ${fmt(casa().aluguel)} + contas ${fmt(contasMes())} (luz, internet e comida)${folhaStaff()?` + staff ${fmt(folhaStaff())}`:''}${folhaArena()?` + ARENA ${fmt(folhaArena())}`:''}${investMes()?` + investimentos ${fmt(investMes())}`:''}${S.emp?` + parcela ${fmt(S.emp.parcela)} (faltam ${S.emp.restam})`:''}. Se pagasse hoje, sobraria <b style="color:${sobra<0?'#ef4444':'#4ade80'}">${fmt(sobra)}</b>.</div>
+    <div class="mut mini" style="margin-top:8px">Conta do mês = salários ${fmt(folha())} + aluguel ${fmt(aluguel())} + contas ${fmt(contasMes())} (luz, internet e comida)${folhaStaff()?` + staff ${fmt(folhaStaff())}`:''}${folhaArena()?` + ARENA ${fmt(folhaArena())}`:''}${investMes()?` + investimentos ${fmt(investMes())}`:''}${S.emp?` + parcela ${fmt(S.emp.parcela)} (faltam ${S.emp.restam})`:''}. Se pagasse hoje, sobraria <b style="color:${sobra<0?'#ef4444':'#4ade80'}">${fmt(sobra)}</b>.</div>
     <div class="mut mini" style="margin-top:4px">Este mês entrou <b style="color:#4ade80">${fmt(rec)}</b> (prêmios ${fmt(m.rec.premios)} · lives ${fmt(m.rec.lives)}${m.rec.skins?' · skins '+fmt(m.rec.skins):''}).</div>
     ${!S.emp&&S.etapa==='jogo'&&S.grana<2000?`<button class="btn peq" style="margin-top:8px" onclick="pedeEmprestimo()">Pedir empréstimo de ${fmt(EMP.valor)}</button>`:''}${S.cal.mes===1?`<div class="resp" style="margin-top:8px">Meta do mês 1: chegar no dia ${DIAS_MES} e pagar tudo sem ficar negativo. Prêmio: 1 caixa rara.</div>`:''}</div>`;
 }
@@ -1395,12 +1404,12 @@ function cardJogador(p){
   const o=ovr(p);const it=itemPorUid(p.skin);const tit=S.tit.includes(p.id);
   return `<div class="card jog ${tit?'':'reserva'}" data-ficha="${p.id}">
     <div class="ovrbox">${retrato(p)}<div class="ovr" style="color:${corOVR(o)}">${o}</div><small>POT ${p.pot}</small></div>
-    <div><div class="nome">${esc(p.nick)}<span class="funcao">${p.funcao}</span>${p.traco?`<span class="traco ${p.traco}">${p.traco}</span>`:''}${p.lesao?`<span class="traco" style="background:#7f1d1d;color:#fecaca">fora ${p.lesao}d</span>`:''}</div>
+    <div><div class="nome">${p.astro?`<span class="astro" style="color:${RAR_COR[AST[p.astro].rar]}" title="${esc(AST[p.astro].golpe)}: ${esc(AST[p.astro].txt)}">${'★'.repeat(AST[p.astro].rar)}</span> `:''}${esc(p.nick)}<span class="funcao">${p.funcao}</span>${p.traco?`<span class="traco ${p.traco}">${p.traco}</span>`:''}${p.lesao?`<span class="traco" style="background:#7f1d1d;color:#fecaca">fora ${p.lesao}d</span>`:''}</div>
       <div class="lin">${p.idade} anos${p.aposenta?' · <b style="color:#fbbf24">última temporada</b>':''} · ${fmt(p.ct.sal)}/mês · ${p.ct.meses<=1?`<b style="color:#fde68a">contrato: ${p.ct.meses} mês</b>`:p.ct.meses+' meses'} · ${fmtN(p.seg)} seg.</div>
       <div class="est"><div>energia ${barra(p.energia,corEn(p.energia))}</div><div>moral ${barra(p.moral,p.moral>60?'#4ade80':p.moral>30?'#fbbf24':'#ef4444')}</div></div></div>
     <div style="display:flex;flex-direction:column;gap:6px;align-items:stretch">
       <button class="titbtn ${tit?'on':''}" data-tit="${p.id}">${tit?'TITULAR':'RESERVA'}</button>
-      <button class="slot ${it?'cheio':''}" data-slot="${p.id}" style="${it?'border-color:'+RAR[SKINS[it.s].r].cor:''}">${it?armaSVG(it,56)+`<span class="b">+${fmtB(bonusItem(it))}%</span>`:'<span class="mut">skin</span>'}</button>
+      <div class="slots2"><button class="slot setbtn" data-set="${p.id}">${setMini(p)}</button><button class="slot ${it?'cheio':''}" data-slot="${p.id}" style="${it?'border-color:'+RAR[SKINS[it.s].r].cor:''}">${it?armaSVG(it,56)+`<span class="b">+${fmtB(bonusItem(it))}%</span>`:'<span class="mut">skin</span>'}</button></div>
     </div></div>`;
 }
 const fmtB=v=>v.toFixed(1).replace('.0','');
@@ -1413,7 +1422,7 @@ function renderElenco(){
 }
 function ficha(id){
   const p=S.elenco.find(x=>x.id===id);if(!p)return;const o=ovr(p);const w=PESOS[p.funcao];
-  const multa=Math.round(p.ct.sal*Math.max(p.ct.meses,0)*.5);
+  const multa=multaDe(p);
   modal(`<div class="lin2"><div class="ovrbox">${retrato(p)}<div class="ovr" style="color:${corOVR(o)};font-size:30px">${o}</div><small>POT ${p.pot}</small></div>
     <div class="esp"><div style="font-size:18px;font-weight:900">${esc(p.nick)}</div><div class="lin2 mini mut" style="flex-wrap:wrap;margin-top:3px">${estrelasHTML(estrelasOVR(o))}<span class="funcao">${p.funcao}</span>${p.traco?`<span class="traco ${p.traco}">${p.traco}</span>`:''}</div></div></div>
     <div class="mut mini" style="margin:8px 0">${FUNCAO_DICA[p.funcao]}${p.traco?' · '+p.traco+': '+TRACOS[p.traco]:''}</div>
@@ -1435,11 +1444,11 @@ function ficha(id){
 }
 function trocaFuncao(id,f){const p=S.elenco.find(x=>x.id===id);p.funcao=f;salvar();ficha(id);renderTudo()}
 function dispensar(id){
-  const p=S.elenco.find(x=>x.id===id);const multa=Math.round(p.ct.sal*Math.max(p.ct.meses,0)*.5);
-  modal(`<h3>Dispensar ${esc(p.nick)}?</h3><p class="mut" style="font-size:13px">Paga multa de ${fmt(multa)} (metade do salário que falta no contrato). A skin dele volta pro inventário.</p><div class="botoes"><button class="btn verm" onclick="confirmaDispensa(${id})">Dispensar</button><button class="btn" onclick="ficha(${id})">Voltar</button></div>`);
+  const p=S.elenco.find(x=>x.id===id);const multa=multaDe(p);
+  modal(`<h3>Dispensar ${esc(p.nick)}?</h3><p class="mut" style="font-size:13px">Paga multa de ${fmt(multa)} (${p.astro?'estrela: o salário inteiro que falta':'metade do salário que falta no contrato'}). A skin dele volta pro inventário.</p><div class="botoes"><button class="btn verm" onclick="confirmaDispensa(${id})">Dispensar</button><button class="btn" onclick="ficha(${id})">Voltar</button></div>`);
 }
 function confirmaDispensa(id){
-  const p=S.elenco.find(x=>x.id===id);const multa=Math.round(p.ct.sal*Math.max(p.ct.meses,0)*.5);
+  const p=S.elenco.find(x=>x.id===id);const multa=multaDe(p);
   S.grana-=multa;S.mes.desp.multas+=multa;removeJogador(p);diario(`${esc(p.nick)} foi dispensado (multa ${fmt(multa)})`);salvar();fechaModal();renderTudo();
 }
 function alternaTitular(id){
@@ -1483,7 +1492,7 @@ function renderMercado(){
 let NG=null;
 function negociar(origem,id,volta){
   let p;
-  if(origem==='renova'){p=S.elenco.find(x=>x.id===id);if(!p)return;p.desejo=geraDesejo(p,true)}
+  if(origem==='renova'){p=S.elenco.find(x=>x.id===id);if(!p)return;p.desejo=geraDesejo(p,true);if(estE('renov')){p.desejo.sal=Math.round(p.desejo.sal*.85/50)*50;p.desejo.dur=Math.min(15,(p.desejo.dur||6)+3)}}
   else{p=S.merc[origem].find(x=>x.id===id);if(!p)return;if(S.elenco.length>=vagas()){toast('Gamehouse cheia');return}}
   const d=p.desejo;
   const of=origem==='renova'?{...p.ct,meses:d.dur,sal:Math.max(p.ct.sal,Math.round(d.sal*.9/50)*50)}:{sal:Math.round(d.sal*.85/50)*50,meses:3,prem:10,horas:12,liveOrg:30};
@@ -1614,7 +1623,7 @@ function donoJoga(){
     const o=ovr(p),w=rint(0,6);p.ovrVis=[o-w,o+6-w];p.potVis=faixaPot(p);
     S.merc.achados.push(p);achados.push(p);D.achou++;
   }
-  let cx=false;if(v&&Math.random()<.08){S.caixas.comum++;cx=true}
+  let cx=false;if(v&&Math.random()<.08){cxComum();cx=true}
   D.ult=`Ranqueada do dono: ${v?'vitória':'derrota'} ${placar[0]}-${placar[1]}`+(achados.length?` · achou ${achados.map(p=>'<b>'+esc(p.nick)+'</b>').join(', ')}`:'')+(cx?' · caiu 1 caixa comum':'');
   return {v,placar,achados,cx,olhoUp:D.olho>olho0,t0:t};
 }
@@ -1693,7 +1702,7 @@ function checaTeste(){
   if(!S.teste)return;const p=S.merc.achados.find(x=>x.id===S.teste.pid);if(!p){S.teste=null;return}
   const falta=S.teste.fim-absBloco();
   if(falta<=4&&p.vis<4){p.vis=4;p.potVis=faixaPot(p)}
-  if(falta<=0){p.vis=9;p.potVis=[p.pot,p.pot];p.testado=true;S.teste=null;S.novosAchados++;
+  if(falta<=0||(estE('coruja')&&falta<=6)){p.vis=9;p.potVis=[p.pot,p.pot];p.testado=true;S.teste=null;S.novosAchados++;
     diario(`Fim do teste de <b>${esc(p.nick)}</b>: força ${ovr(p)}, potencial ${p.pot}`);
     toast(`Fim do teste: <b>${esc(p.nick)}</b> tem potencial ${p.pot}. Veja em Mercado › Achados.`)}
 }
@@ -1792,7 +1801,7 @@ const GASTO={treino:.55,estudio:.35,quartos:.3,cozinha:.35,lazer:.2,internet:.15
 function novosComodos(id){const ini=CASAS[id].ini;const o={};for(const k in COMODOS)o[k]={n:ini[k]||1,c:100};return o}
 function efC(k){
   if(!S.comodos)return COMODOS[k].val[0];
-  const c=S.comodos[k],D=COMODOS[k],b=D.val[0],v=D.val[c.n-1];
+  const c=S.comodos[k],D=COMODOS[k],b=D.val[0],v=D.val[Math.min(D.val.length,c.n+(k==='cozinha'?estE('coz'):k==='quartos'?estE('quarto'):0))-1];
   if(k==='internet')return v+(c.c<50?.02:0)+(c.c<20?.05:0);
   let x=c.c>=50?v:b+(v-b)/2;
   if(c.c<20)x=D.adit?x-1:x*.85;
@@ -1805,8 +1814,8 @@ function artC(k,n){const l=ARTE_C[k];if(!l)return null;if(l.includes(n))return {
   const baixo=l.filter(x=>x<n);const m=baixo.length?Math.max(...baixo):Math.min(...l);return {src:`arte/comodo-${k}-${m}.png`,cls:m<n?'melhor':''}}
 function hashS(t){let h=7;for(const ch of String(t))h=(h*31+ch.charCodeAt(0))>>>0;return h}
 function lookDe(p){if(p.look==null)p.look=hashS(p.nick||p.id)%N_LOOK;return p.look}
-function arrumaLooks(){const us=new Set();for(const p of S.elenco){lookDe(p);if(us.has(p.look)&&us.size<N_LOOK){p.look=[...Array(N_LOOK).keys()].find(i=>!us.has(i))}us.add(p.look)}}
-const retrato=p=>`<img class="rt" src="arte/jog/r${lookDe(p)}.png" alt="">`;
+function arrumaLooks(){const us=new Set();for(const p of S.elenco){lookDe(p);if(!p.astro&&us.has(p.look)&&us.size<N_LOOK){p.look=[...Array(N_LOOK).keys()].find(i=>!us.has(i))}us.add(p.look)}}
+const retrato=p=>`<img class="rt" src="arte/jog/r${lookDe(p)}.png"${p.hue?` style="filter:hue-rotate(${p.hue}deg)"`:''} alt="">`;
 function genteNaCasa(){
   const r={quartos:[],estudio:[],dono:[],treino:[],cozinha:[],lazer:[]};
   const a=blocoAtual();const tipo=S.cal.subst||a.tipo;const b=S.cal.bloco;
@@ -1841,7 +1850,7 @@ function casaCena(){
     ${fora?'<div class="fora">O time está no camp da capital. Só o dono ficou em casa.</div>':''}</div>`;
 }
 const corCons=c=>c>=50?'#4ade80':c>=20?'#fbbf24':'#ef4444';
-const custoConserto=k=>Math.round((100-S.comodos[k].c)*COMODOS[k].fix*S.comodos[k].n/10)*10;
+const custoConserto=k=>Math.round((100-S.comodos[k].c)*COMODOS[k].fix*S.comodos[k].n/10*(1-estE('conserto')))*10;
 function gasta(k,v){const c=S.comodos&&S.comodos[k];if(c)c.c=Math.max(0,c.c-v)}
 function consertar(k,quieto){
   const v=custoConserto(k);if(v<=0)return;
@@ -1856,7 +1865,7 @@ function consertarTudo(){
 }
 function melhorar(k){
   const c=S.comodos[k],D=COMODOS[k];if(c.n>=casa().max){toast('Não cabe nessa casa. Mude pra uma maior.');return}
-  const v=D.up[c.n];if(S.grana<v){toast('Sem dinheiro pra obra');return}
+  const v=Math.round(D.up[c.n]*(1-estE('obra')));if(S.grana<v){toast('Sem dinheiro pra obra');return}
   S.grana-=v;S.mes.desp.obra+=v;c.n++;c.c=100;
   diario(`Obra: ${D.nome} agora é <b>${D.niv[c.n-1]}</b>`);toast(`${D.nome}: ${D.niv[c.n-1]}!`);salvar();comodo(k);renderTudo();
 }
@@ -1957,13 +1966,13 @@ function sorteiaEvento(){
   const dia=absDia();const podeEscolha=dia-(S.ultEscolha||-9)>=4;
   const tox=S.elenco.filter(p=>p.traco==='Tóxico').length;
   const L=[
-    ['viral',6],['fa_skin',4],['patroc_rel',4],
-    ['pc',S.comodos.treino.c<40?6:1.5],['cano',2],['briga',(3+tox*4-Math.max(0,efC('lazer'))*1.5)*(1-.15*qStaff('psicologo'))],['ler',3*(1-.15*qStaff('preparador'))],['gripe',3*(1-.15*qStaff('preparador'))],
+    ['viral',6*(1+estE('viral'))],['fa_skin',4],['patroc_rel',4],
+    ['pc',S.comodos.treino.c<40?6:1.5],['cano',2],['briga',(3+tox*4-Math.max(0,efC('lazer'))*1.5)*(1-.15*qStaff('psicologo'))*(estE('semBriga')?0:1-estE('calmo'))],['ler',3*(1-.15*qStaff('preparador'))*(1-estE('calmo'))*(1-estE('ler'))],['gripe',3*(1-.15*qStaff('preparador'))*(1-estE('calmo'))],
   ];
   if(podeEscolha){
-    L.push(['aumento',2.5],['patroc_live',3]);if(S.elenco.some(p=>ovr(p)>=40))L.push(['proposta',2]);
+    L.push(['aumento',estE('leal')?0:2.5],['patroc_live',3]);if(S.elenco.some(p=>ovr(p)>=40))L.push(['proposta',2]);
     if(!S.camp)L.push(['convite_camp',2]);
-    if(S.elenco.some(p=>p.traco==='Streamer'||p.seg>1500))L.push(['so_live',2]);
+    if(S.elenco.some(p=>p.traco==='Streamer'||p.seg>1500))L.push(['so_live',estE('leal')?0:2]);
   }
   const ev=L[sorteioPeso(L.map(x=>Math.max(0,x[1])))][0];
   const R=EVENTOS[ev];if(!R)return;
@@ -1976,8 +1985,8 @@ const EVENTOS={
   pc(){S.comodos.treino.c=Math.min(S.comodos.treino.c,0);diario('<b style="color:#fca5a5">Um PC queimou:</b> sala de treino em 0%. Conserte na Gamehouse.');toast('Um PC queimou!')},
   cano(){S.comodos.cozinha.c=Math.max(0,S.comodos.cozinha.c-40);diario('A geladeira pifou: cozinha −40% de conservação');toast('A geladeira pifou')},
   briga(){if(S.elenco.length<2)return;const [a,b]=shuffle(S.elenco.slice());a.moral=clamp(a.moral-8,0,100);b.moral=clamp(b.moral-8,0,100);S.quim=Math.max(0,S.quim-8);mudaImagem(-3);diario(`Briga na gamehouse entre <b>${esc(a.nick)}</b> e <b>${esc(b.nick)}</b>: moral e química caíram`);toast('Briga na gamehouse')},
-  ler(){const p=jogadorAleatorio(p=>!p.lesao&&p.energia<45)||jogadorAleatorio(p=>!p.lesao);if(!p)return;p.lesao=5;diario(`<b>${esc(p.nick)}</b> sentiu o pulso (LER): fora por 5 dias`);toast(`${esc(p.nick)} se machucou: 5 dias fora`)},
-  gripe(){const p=jogadorAleatorio(p=>!p.lesao);if(!p)return;p.lesao=2;p.energia=clamp(p.energia-20,0,100);diario(`<b>${esc(p.nick)}</b> pegou gripe: fora por 2 dias`);toast(`${esc(p.nick)} gripou`)},
+  ler(){const p=jogadorAleatorio(p=>!p.lesao&&p.energia<45&&podeLesao(p))||jogadorAleatorio(p=>!p.lesao&&podeLesao(p));if(!p)return;p.lesao=5;diario(`<b>${esc(p.nick)}</b> sentiu o pulso (LER): fora por 5 dias`);toast(`${esc(p.nick)} se machucou: 5 dias fora`)},
+  gripe(){const p=jogadorAleatorio(p=>!p.lesao&&podeLesao(p));if(!p)return;p.lesao=2;p.energia=clamp(p.energia-20,0,100);diario(`<b>${esc(p.nick)}</b> pegou gripe: fora por 2 dias`);toast(`${esc(p.nick)} gripou`)},
   aumento(){const p=S.elenco.slice().sort((a,b)=>(ovr(b)-b.ct.sal/20)-(ovr(a)-a.ct.sal/20))[0];const novo=Math.round(p.ct.sal*1.2/50)*50;return {escolha:true,tipo:'aumento',pid:p.id,valor:novo}},
   proposta(){const p=S.elenco.slice().sort((a,b)=>ovr(b)-ovr(a))[0];const v=Math.round(salBase(p)*rnd(2.5,4.5)/100)*100;return {escolha:true,tipo:'proposta',pid:p.id,valor:v,org:pick(TIMES)}},
   patroc_live(){const v=Math.round((400+S.seg*.08)/50)*50;return {escolha:true,tipo:'patroc_live',valor:v}},
@@ -2129,7 +2138,7 @@ function pagaPatroc(){
   for(const c of S.patroc.slice()){
     const M=META_P[c.meta.tipo];const feito=M.prog()>=c.alvoMes;
     let v=Math.round(c.valor*(c.parcial??1));if(feito){v+=Math.round(c.bonus*(c.parcial??1));ok.push(c.marca)}else{c.strikes++;falhou.push(c.marca)}
-    tot+=v;c.meses--;c.parcial=1;c.alvoMes=c.meta.alvo;
+    v=Math.round(v*(1+estE('patroc')+ceoB('patroc')));tot+=v;c.meses--;c.parcial=1;c.alvoMes=c.meta.alvo;
     let fim='';
     if(S.imagem<c.min-10)fim='fugiu por causa da imagem da ORG';
     else if(c.strikes>=2)fim='rompeu: 2 meses sem bater a meta';
@@ -2257,7 +2266,7 @@ function envelhece(){
   for(const p of S.elenco){
     if(!p.aniv)p.aniv=rint(1,12);
     if(p.aniv===ma){p.idade++;diario(`${esc(p.nick)} fez ${p.idade} anos`)}
-    if(p.idade>=28){const q=(p.idade-27)*.3;for(const [k] of ATR)p[k]=Math.max(8,p[k]-rnd(0,q)*(k==='tatica'||k==='comunic'?.4:1));p.pot=Math.max(ovr(p),p.pot)}
+    if(p.idade>=28&&p.astro!=='p35'){const q=(p.idade-27)*.3;for(const [k] of ATR)p[k]=Math.max(8,p[k]-rnd(0,q)*(k==='tatica'||k==='comunic'?.4:1));p.pot=Math.max(ovr(p),p.pot)}
     if(p.idade>=30&&!p.aposenta&&Math.random()<(p.idade>=34?1:(p.idade-29)*.07)){p.aposenta=true;diario(`<b>${esc(p.nick)}</b> anunciou: é a última temporada. Se aposenta quando o contrato acabar.`)}
   }
 }
@@ -2377,23 +2386,71 @@ function migraF8(){
 /* ================= F9: RUNS, LOBBY, CONQUISTAS, GACHA ================= */
 const META_KEY='clutchidle_meta';
 let M=null;
-const RAR_N=['','R','SR','SSR'],RAR_COR=['','#94a3b8','#d8b4fe','#fbbf24'];
+const RAR_N=['','R','SR','SSR','LENDA'],RAR_COR=['','#94a3b8','#d8b4fe','#fbbf24','#fb7185'];
 const PROS=[
-  {id:'p1',nick:'raio.gg',look:6,rar:3,funcao:'Entrada',traco:'Estrela',forte:'mira',golpe:'Pé na porta'},
-  {id:'p2',nick:'ghost',look:1,rar:3,funcao:'Lurker',traco:'Frio',forte:'clutch',golpe:'Fantasma'},
-  {id:'p3',nick:'kronos',look:2,rar:3,funcao:'Capitão',traco:'Líder',forte:'tatica',golpe:'Relógio suíço'},
-  {id:'p4',nick:'soneca',look:9,rar:2,funcao:'Sniper',traco:'Frio',forte:'mira',golpe:'Tiro sonolento'},
-  {id:'p5',nick:'malu.exe',look:8,rar:2,funcao:'Suporte',traco:'Dedicado',forte:'granada',golpe:'Chuva de granada'},
-  {id:'p6',nick:'plin',look:11,rar:2,funcao:'Entrada',traco:'Grinder',forte:'reflexo',golpe:'Reflexo de gato'},
-  {id:'p7',nick:'tchelo',look:3,rar:2,funcao:'Capitão',traco:'Líder',forte:'comunic',golpe:'Voz do time'},
-  {id:'p8',nick:'zumbi',look:12,rar:2,funcao:'Lurker',traco:'Streamer',forte:'clutch',golpe:'Não morre'},
-  {id:'p9',nick:'fofo99',look:0,rar:1,funcao:'Suporte',traco:'Dedicado',forte:'granada',golpe:'Fumaça perfeita'},
-  {id:'p10',nick:'kiwi7',look:4,rar:1,funcao:'Sniper',traco:'Grinder',forte:'mira',golpe:'Mira firme'},
-  {id:'p11',nick:'bzz',look:5,rar:1,funcao:'Entrada',traco:'Streamer',forte:'reflexo',golpe:'Zumbido'},
-  {id:'p12',nick:'juju',look:7,rar:1,funcao:'Capitão',traco:'Líder',forte:'tatica',golpe:'Prancheta'},
-  {id:'p13',nick:'drako',look:10,rar:1,funcao:'Lurker',traco:'Frio',forte:'clutch',golpe:'Sangue frio'},
-  {id:'p14',nick:'vap',look:2,rar:1,funcao:'Suporte',traco:'Dedicado',forte:'comunic',golpe:'Call certa'},
-  {id:'p15',nick:'nk',look:9,rar:1,funcao:'Sniper',traco:'Pipoqueiro',forte:'mira',golpe:'Um tiro'},
+  {id:'a1',nick:'Anjo Caído',look:'L1',rar:4,funcao:'Capitão',traco:'Líder',forte:'tatica',golpe:'O Verdadeiro',txt:'Elenco +4 em tudo em partida oficial · jovens até 21 evoluem +30% · imagem +10',ef:{escola:.3,imagem:10}},
+  {id:'a2',nick:'Yeti',look:'L2',rar:4,funcao:'Entrada',traco:'Estrela',forte:'reflexo',golpe:'Avalanche',txt:'Cada rodada ganha em seguida dá +2% (até +10%)'},
+  {id:'a3',nick:'Moleque',look:'L4',rar:4,funcao:'Sniper',traco:'Frio',forte:'mira',golpe:'Promessa',txt:'Evolui 2x mais rápido · mira do time +3 em partida oficial'},
+  {id:'a4',nick:'Ceratops',look:'L3',rar:4,funcao:'Lurker',traco:'Frio',forte:'clutch',golpe:'Fecha a conta',txt:'+12% nas rodadas finais de partida apertada'},
+  {id:'a5',nick:'Yurião',look:'L5',rar:4,funcao:'Suporte',traco:'Dedicado',forte:'granada',golpe:'Pilar',txt:'Reserva entra sem perder força · energia baixa atrapalha 30% menos'},
+  {id:'p1',nick:'raio.gg',look:6,rar:3,funcao:'Entrada',traco:'Estrela',forte:'mira',golpe:'Pé na porta',txt:'Vantagem nas 3 primeiras rodadas de toda partida'},
+  {id:'p2',nick:'ghost',look:1,rar:3,funcao:'Lurker',traco:'Frio',forte:'clutch',golpe:'Fantasma',txt:'Chance dobrada no 1 contra vários'},
+  {id:'p3',nick:'kronos',look:2,rar:3,funcao:'Capitão',traco:'Líder',forte:'tatica',golpe:'Relógio suíço',txt:'Química nunca cai abaixo de 50',ef:{quimMin:1}},
+  {id:'p16',nick:'Labareda',look:3,hue:330,rar:3,funcao:'Entrada',traco:'Grinder',forte:'reflexo',golpe:'Renasce',txt:'Depois de perder uma rodada, +6% na seguinte'},
+  {id:'p17',nick:'Mamba',look:'L8',rar:3,funcao:'Sniper',traco:'Frio',forte:'mira',golpe:'Bote',txt:'25% por partida de travar o melhor rival (rival −4 de força)'},
+  {id:'p18',nick:'Comandante',look:7,hue:90,rar:3,funcao:'Capitão',traco:'Líder',forte:'tatica',golpe:'Formação',txt:'Titulares com 5 funções diferentes ganham +4%'},
+  {id:'p19',nick:'Pipa',look:8,hue:200,rar:3,funcao:'Suporte',traco:'Streamer',forte:'comunic',golpe:'Lá no alto',txt:'Lives +30% e seguidores +15%',ef:{live:.3,seg:.15}},
+  {id:'p20',nick:'Furacão',look:11,hue:180,rar:3,funcao:'Entrada',traco:'Tóxico',forte:'reflexo',golpe:'Atropela',txt:'+10% contra times mais fracos, −3% contra mais fortes'},
+  {id:'p21',nick:'Brisa',look:5,hue:120,rar:3,funcao:'Suporte',traco:'Dedicado',forte:'granada',golpe:'Cura',txt:'Energia do elenco +6 por dia',ef:{diaEn:6}},
+  {id:'p22',nick:'Diretor',look:0,hue:240,rar:3,funcao:'Capitão',traco:'Dedicado',forte:'comunic',golpe:'Contrato',txt:'Renovações 15% mais baratas e 3 meses a mais',ef:{renov:1}},
+  {id:'p23',nick:'Camaleão',look:4,hue:150,rar:3,funcao:'Lurker',traco:'Pipoqueiro',forte:'clutch',golpe:'Coringa',txt:'Joga em qualquer função: tem o bônus de todas'},
+  {id:'p24',nick:'Tubarão',look:'L7',rar:3,funcao:'Sniper',traco:'Estrela',forte:'mira',golpe:'Faro',txt:'Prêmios de Copa +20% pra ORG',ef:{premio:.2}},
+  {id:'p25',nick:'Nyx',look:12,hue:270,rar:3,funcao:'Lurker',traco:'Frio',forte:'clutch',golpe:'Eclipse',txt:'1 vez por partida, quase certeza de ganhar um clutch'},
+  {id:'p26',nick:'Lua Cheia',look:9,hue:210,rar:3,funcao:'Sniper',traco:'Frio',forte:'mira',golpe:'Olho da noite',txt:'Partidas à noite +8% de chance'},
+  {id:'p27',nick:'Doutora Clutch',look:10,hue:300,rar:3,funcao:'Suporte',traco:'Dedicado',forte:'granada',golpe:'Plantão',txt:'Titular não se machuca · lesão cura 2x mais rápido',ef:{plantao:1}},
+  {id:'p28',nick:'Mestre Zen',look:2,hue:30,rar:3,funcao:'Capitão',traco:'Dedicado',forte:'comunic',golpe:'Respira',txt:'Energia e moral baixas não atrapalham na partida'},
+  {id:'p4',nick:'soneca',look:9,rar:2,funcao:'Sniper',traco:'Frio',forte:'mira',golpe:'Tiro sonolento',txt:'Treino de mira +30% pro elenco',ef:{t_mira:.3}},
+  {id:'p5',nick:'malu.exe',look:8,rar:2,funcao:'Suporte',traco:'Dedicado',forte:'granada',golpe:'Chuva de granada',txt:'Granada do time +5 em finais'},
+  {id:'p6',nick:'plin',look:11,rar:2,funcao:'Entrada',traco:'Grinder',forte:'reflexo',golpe:'Reflexo de gato',txt:'Partida cansa 30% menos',ef:{cansa:.3}},
+  {id:'p7',nick:'tchelo',look:3,rar:2,funcao:'Capitão',traco:'Líder',forte:'comunic',golpe:'Voz do time',txt:'Moral +1 por dia e nunca tem briga',ef:{diaMoral:1,semBriga:1}},
+  {id:'p8',nick:'zumbi',look:12,rar:2,funcao:'Lurker',traco:'Streamer',forte:'clutch',golpe:'Não morre',txt:'Lives da ORG +20%',ef:{live:.2}},
+  {id:'p29',nick:'Pixel',look:6,hue:100,rar:2,funcao:'Suporte',traco:'Streamer',forte:'comunic',golpe:'Clipe',txt:'Chance de viralizar em dobro',ef:{viral:1}},
+  {id:'p30',nick:'Bigode',look:7,hue:20,rar:2,funcao:'Capitão',traco:'Líder',forte:'tatica',golpe:'Raiz',txt:'Salários pedidos −8%',ef:{salPed:.08}},
+  {id:'p31',nick:'Neblina',look:1,hue:180,rar:2,funcao:'Lurker',traco:'Frio',forte:'clutch',golpe:'Some',txt:'Briga, LER e gripe 40% menos',ef:{calmo:.4}},
+  {id:'p32',nick:'Faísca',look:11,hue:40,rar:2,funcao:'Entrada',traco:'Grinder',forte:'reflexo',golpe:'Pressa',txt:'Scrim rende +50%',ef:{t_scrim:.5}},
+  {id:'p33',nick:'Lontra',look:0,hue:60,rar:2,funcao:'Suporte',traco:'Dedicado',forte:'granada',golpe:'Esperta',txt:'Conserto da gamehouse 30% mais barato',ef:{conserto:.3}},
+  {id:'p34',nick:'Turbo',look:4,hue:330,rar:2,funcao:'Entrada',traco:'Estrela',forte:'reflexo',golpe:'Arranque',txt:'Copa Online +10% de chance'},
+  {id:'p35',nick:'Dona Neide',look:8,hue:270,rar:2,funcao:'Sniper',traco:'Dedicado',forte:'mira',golpe:'Experiência',txt:'Não perde atributo com a idade'},
+  {id:'p36',nick:'Gelo',look:10,hue:180,rar:2,funcao:'Sniper',traco:'Frio',forte:'mira',golpe:'Calma',txt:'Os pipoqueiros do time param de pipocar'},
+  {id:'p37',nick:'Canela',look:5,hue:340,rar:2,funcao:'Suporte',traco:'Líder',forte:'comunic',golpe:'Rango',txt:'A cozinha conta como 1 nível acima',ef:{coz:1}},
+  {id:'p38',nick:'Bento',look:12,hue:60,rar:2,funcao:'Lurker',traco:'Grinder',forte:'clutch',golpe:'Madrugada',txt:'Treino à noite +25%',ef:{noite:.25}},
+  {id:'p39',nick:'Sorriso',look:3,hue:280,rar:2,funcao:'Capitão',traco:'Streamer',forte:'comunic',golpe:'Carisma',txt:'Patrocínios pagam +15%',ef:{patroc:.15}},
+  {id:'p40',nick:'Trovão',look:6,hue:220,rar:2,funcao:'Entrada',traco:'Tóxico',forte:'reflexo',golpe:'Barulho',txt:'Hype nunca abaixo de 30 e sobe 50% mais',ef:{hype:1}},
+  {id:'p41',nick:'Bússola',look:2,hue:120,rar:2,funcao:'Capitão',traco:'Dedicado',forte:'tatica',golpe:'Rumo',txt:'Treino de comunicação +30%',ef:{t_comunic:.3}},
+  {id:'p9',nick:'fofo99',look:0,rar:1,funcao:'Suporte',traco:'Dedicado',forte:'granada',golpe:'Fumaça perfeita',txt:'Rival −3 de força em toda partida'},
+  {id:'p10',nick:'kiwi7',look:4,rar:1,funcao:'Sniper',traco:'Grinder',forte:'mira',golpe:'Mira firme',txt:'Todo treino +10% pro elenco',ef:{treino:.1}},
+  {id:'p11',nick:'bzz',look:5,rar:1,funcao:'Entrada',traco:'Streamer',forte:'reflexo',golpe:'Zumbido',txt:'Seguidores +25%',ef:{seg:.25}},
+  {id:'p12',nick:'juju',look:7,rar:1,funcao:'Capitão',traco:'Líder',forte:'tatica',golpe:'Prancheta',txt:'Treino tático +25% e scrim sempre dá moral',ef:{t_tatico:.25,scrimMoral:1}},
+  {id:'p13',nick:'drako',look:10,rar:1,funcao:'Lurker',traco:'Frio',forte:'clutch',golpe:'Sangue frio',txt:'+5% de chance nas finais de Copa'},
+  {id:'p14',nick:'vap',look:2,rar:1,funcao:'Suporte',traco:'Dedicado',forte:'comunic',golpe:'Call certa',txt:'Comunicação do time +4 em partida oficial'},
+  {id:'p15',nick:'nk',look:9,rar:1,funcao:'Sniper',traco:'Pipoqueiro',forte:'mira',golpe:'Um tiro',txt:'Em partida decisiva: 50% de +10 de força, 50% de −5'},
+  {id:'p42',nick:'Mel',look:8,hue:40,rar:1,funcao:'Suporte',traco:'Dedicado',forte:'granada',golpe:'Doce',txt:'A moral de quem está no banco não cai',ef:{banco:1}},
+  {id:'p43',nick:'Chinelo',look:11,hue:100,rar:1,funcao:'Entrada',traco:'Grinder',forte:'reflexo',golpe:'Ranqueado',txt:'Ranqueada dá +5 pontos por vitória',ef:{rank:5}},
+  {id:'p44',nick:'Cometa',look:6,hue:180,rar:1,funcao:'Sniper',traco:'Estrela',forte:'mira',golpe:'Brilho',txt:'1ª partida oficial do mês +10%'},
+  {id:'p45',nick:'Pinguim',look:1,hue:220,rar:1,funcao:'Suporte',traco:'Frio',forte:'comunic',golpe:'Friozinho',txt:'Os quartos contam como 1 nível acima',ef:{quarto:1}},
+  {id:'p46',nick:'Rato',look:12,hue:150,rar:1,funcao:'Lurker',traco:'Pipoqueiro',forte:'clutch',golpe:'Achado',txt:'+1 achado no Mercado por semana',ef:{achado:1}},
+  {id:'p47',nick:'Bola',look:3,hue:60,rar:1,funcao:'Capitão',traco:'Líder',forte:'tatica',golpe:'Churrasco',txt:'Química +0,5 por dia',ef:{quimDia:.5}},
+  {id:'p48',nick:'Agulha',look:9,hue:300,rar:1,funcao:'Sniper',traco:'Grinder',forte:'mira',golpe:'Precisão',txt:'Mira +3 nos titulares em toda partida'},
+  {id:'p49',nick:'Coruja',look:2,hue:200,rar:1,funcao:'Capitão',traco:'Dedicado',forte:'tatica',golpe:'Análise',txt:'Quem está em teste revela tudo no 1º dia',ef:{coruja:1}},
+  {id:'p50',nick:'Fubá',look:5,hue:30,rar:1,funcao:'Entrada',traco:'Tóxico',forte:'reflexo',golpe:'Peneira',txt:'A Peneira do Mercado renova 2 vezes por semana',ef:{peneira:1}},
+  {id:'p51',nick:'Nina',look:8,hue:320,rar:1,funcao:'Suporte',traco:'Streamer',forte:'comunic',golpe:'Madrugadora',txt:'O que a ORG ganha com o jogo fechado +30%',ef:{off:.3}},
+  {id:'p52',nick:'Tamanduá',look:10,hue:40,rar:1,funcao:'Lurker',traco:'Frio',forte:'clutch',golpe:'Paciência',txt:'+15% nas rodadas finais de partida apertada'},
+  {id:'p53',nick:'Capivara',look:0,hue:100,rar:1,funcao:'Suporte',traco:'Dedicado',forte:'granada',golpe:'Tranquila',txt:'Descanso devolve +50% de energia',ef:{desc:.5}},
+  {id:'p54',nick:'Dado',look:4,hue:260,rar:1,funcao:'Entrada',traco:'Pipoqueiro',forte:'reflexo',golpe:'Sorte',txt:'Caixa comum ganha tem 10% de chance de virar rara',ef:{dado:.1}},
+  {id:'p55',nick:'Sabiá',look:7,hue:200,rar:1,funcao:'Capitão',traco:'Streamer',forte:'comunic',golpe:'Canto',txt:'O anúncio (lives x2) dura 15 min em vez de 10',ef:{sabia:5}},
+  {id:'p56',nick:'Grilo',look:9,hue:90,rar:1,funcao:'Sniper',traco:'Grinder',forte:'mira',golpe:'Pulso firme',txt:'LER acontece 50% menos',ef:{ler:.5}},
+  {id:'p57',nick:'Tijolo',look:1,hue:30,rar:1,funcao:'Suporte',traco:'Dedicado',forte:'granada',golpe:'Obra',txt:'Obras da gamehouse 20% mais baratas',ef:{obra:.2}},
+  {id:'p58',nick:'Cachorrão',look:11,hue:250,rar:1,funcao:'Entrada',traco:'Líder',forte:'reflexo',golpe:'Lealdade',txt:'Ninguém pede aumento nem sai pra "só live"',ef:{leal:1}},
 ];
 const MENTORES=[
   {id:'m1',nome:'Prof. Vap',look:10,rar:3,tipo:'tatico'},{id:'m2',nome:'Mestra Kai',look:8,rar:3,tipo:'mira'},
@@ -2405,17 +2462,18 @@ const MENTORES=[
   {id:'m13',nome:'Ex-pro Dudu',look:7,rar:1,tipo:'tatico'},{id:'m14',nome:'Amiga Bia',look:4,rar:1,tipo:'comunic'},
   {id:'m15',nome:'Moderador Zé',look:3,rar:1,tipo:'live'},{id:'m16',nome:'Treinador Lu',look:8,rar:1,tipo:'scrim'},
   {id:'m17',nome:'Fisio Rô',look:12,rar:1,tipo:'descanso'},{id:'m18',nome:'Caster Tom',look:0,rar:1,tipo:'comunic'},
+  {id:'m19',nome:'Coach Sidão',look:'L6',rar:3,tipo:'tatico'},
 ];
 const ITENS={};for(const p of PROS)ITENS[p.id]={...p,tipoI:'pro',nome:p.nick};for(const m of MENTORES)ITENS[m.id]={...m,tipoI:'ment'};
 const TIPO_TXT={mira:'treino de mira',tatico:'treino tático',comunic:'treino de comunicação',scrim:'scrim',live:'live',descanso:'descanso'};
 const ATR_N=Object.fromEntries(ATR);
 const bonusMent=(rar,nv)=>[0,.06,.10,.15][rar]+.02*(nv-1);
-const FRAG_DUP=[0,1,5,20],FRAG_PRECO=[0,15,60,150];
-function metaNova(){return {cp:1000,boas:true,pity:0,frag:0,col:{},deck:[null,null,null,null,null,null],craque:null,lenda:null,lendas:[],conq:{},runs:[],run:0,recorde:null}}
-function carregaMeta(){try{M=JSON.parse(localStorage.getItem(META_KEY))}catch(e){M=null}if(!M)M=metaNova()}
+const FRAG_DUP=[0,1,5,20,60],FRAG_PRECO=[0,15,60,150,500];
+function metaNova(){return {cp:1000,boas:true,pity:0,frag:0,col:{},deck:[null,null,null,null,null,null],est:[null,null],ceo:'neg',pity4:0,lenda:null,lendas:[],conq:{},runs:[],run:0,recorde:null}}
+function carregaMeta(){try{M=JSON.parse(localStorage.getItem(META_KEY))}catch(e){M=null}if(!M)M=metaNova();migraMetaF11()}
 function salvaMeta(){if(apagando)return;try{localStorage.setItem(META_KEY,JSON.stringify(M))}catch(e){}}
 function runNova(){M.run++;const deck=M.deck.filter(id=>id&&M.col[id]).map(id=>({id,nv:M.col[id].nv}));
-  return {n:M.run,deck,craque:M.craque&&M.col[M.craque]?{id:M.craque,nv:M.col[M.craque].nv}:null,lenda:M.lenda!=null&&M.lendas[M.lenda]?M.lendas[M.lenda]:null,conq:{},cp:0,mundSeg:0,verm:0,fimPend:null,amiz:{},oferta:null}}
+  return {n:M.run,deck,est:(M.est||[]).filter(id=>id&&M.col[id]).map(id=>({id,nv:M.col[id].nv})),ceo:CEO[M.ceo]&&CEO[M.ceo].lib()?M.ceo:'neg',lenda:M.lenda!=null&&M.lendas[M.lenda]?M.lendas[M.lenda]:null,conq:{},cp:0,mundSeg:0,verm:0,fimPend:null,amiz:{},oferta:null}}
 function migraF9(){
   if(!S.deco)S.deco={};
   if(S.etapa==='abertura'&&!S.org){S.etapa='lobby';S.run=null;return}
@@ -2430,17 +2488,9 @@ function mentorMult(tipo){
   return m;
 }
 /* ---- craque e faísca ---- */
-function addCraque(){
-  const C=S.run&&S.run.craque;if(!C)return;const D=ITENS[C.id];
-  const p=gerarJogador(22+D.rar*5+C.nv*2+rnd(0,3),{funcao:D.funcao,idade:rint(18,22),semTraco:true});
-  p.traco=D.traco;p.nick=D.nick;p.look=D.look;p.craque=C.id;p[D.forte]=Math.min(99,p[D.forte]+D.rar*3+C.nv);
-  p.pot=clamp(Math.round(ovr(p)+16+D.rar*6),ovr(p),99);p.desejo=geraDesejo(p);
-  p.ct={sal:Math.max(200,Math.round(p.desejo.sal*.7/50)*50),meses:12,prem:10,horas:Math.min(p.desejo.liveMax,10),liveOrg:20};p.moral=80;delete p.potVis;
-  S.elenco.push(p);S.tit.push(p.id);diario(`<b>${esc(p.nick)}</b> chegou como craque da ORG (golpe: ${D.golpe}, +${ATR_N[D.forte]})`);
-}
 function aplicaFaisca(){
   const L=S.run&&S.run.lenda;if(!L||!S.elenco.length)return;
-  const p=S.elenco.find(x=>x.craque)||S.elenco.slice().sort((a,b)=>ovr(b)-ovr(a))[0];
+  const p=S.elenco.find(x=>x.astro)||S.elenco.slice().sort((a,b)=>ovr(b)-ovr(a))[0];
   p[L.atr]=Math.min(99,p[L.atr]+L.val);p.pot=Math.max(p.pot,ovr(p));
   diario(`Faísca da lenda <b>${esc(L.nick)}</b>: ${esc(p.nick)} ganhou +${L.val} de ${ATR_N[L.atr]}`);
 }
@@ -2513,18 +2563,19 @@ function fimRun(motivo){
   novoEstado();S.etapa='lobby';S.run=null;salvar();
   modal(`<div style="text-align:center"><div class="tag" style="position:static;font-size:11px;color:${TXT[2]}">Run ${reg.n} · fim</div><h3 style="color:${TXT[2]};font-size:22px;margin:4px 0">${TXT[0]}</h3>${org?escudoSVG(org,80):''}<p class="narr">${TXT[1]}</p></div>
     <div class="lista">${[['Meses de ORG',reg.meses],['Títulos',reg.tit],['Melhor feito',reg.melhor],['Conquistas',reg.conq],['Bônus do fim da run',bonus+' CP'],['<b>CP ganhos na run</b>','<b style="color:#d8b4fe">'+reg.cp+' CP</b>']].map(([a,b])=>`<div class="lin">${a}<span class="esp"></span><b>${b}</b></div>`).join('')}</div>
-    ${lenda?`<div class="resp" style="border-left-color:#fbbf24"><b>${esc(lenda.nick)}</b> foi pro Mural de lendas. Numa próxima run, ele pode passar +${lenda.val} de ${ATR_N[lenda.atr]} pro seu craque.</div>`:''}
+    ${lenda?`<div class="resp" style="border-left-color:#fbbf24"><b>${esc(lenda.nick)}</b> foi pro Mural de lendas. Numa próxima run, ele pode passar +${lenda.val} de ${ATR_N[lenda.atr]} pra sua primeira estrela.</div>`:''}
     <div class="botoes"><button class="btn verde largo" onclick="abreLobby()">VOLTAR PRO LOBBY</button></div>`);
 }
 function cardRun(){
   if(!S.run)return '';const R=S.run;const nc=Object.keys(R.conq).length;
   return `<div class="card run-card"><div class="tit">Run ${R.n}<span class="esp"></span><span class="dir" style="color:#d8b4fe;font-weight:800">+${R.cp} CP nesta run</span></div>
-    <div class="mini" style="display:flex;gap:14px;flex-wrap:wrap"><span>Conquistas <b>${nc}/${CONQ.length}</b></span><span>Mundiais seguidos <b style="color:#fbbf24">${R.mundSeg}/5</b></span>${R.verm?`<span style="color:#ef4444"><b>${R.verm}</b> mês(es) no vermelho · com 3 a ORG fecha</span>`:''}</div>
+    <div class="mini" style="display:flex;gap:14px;flex-wrap:wrap"><span>CEO <b style="color:${(CEO[R.ceo]||CEO.neg).cor}">${(CEO[R.ceo]||CEO.neg).nome}</b></span>${S.elenco.filter(p=>p.astro).map(p=>`<span title="${esc(AST[p.astro].txt)}">Estrela <b style="color:${RAR_COR[AST[p.astro].rar]}">${esc(p.nick)}</b> · ${esc(AST[p.astro].golpe)}</span>`).join('')}<span>Conquistas <b>${nc}/${CONQ.length}</b></span><span>Mundiais seguidos <b style="color:#fbbf24">${R.mundSeg}/5</b></span>${R.verm?`<span style="color:#ef4444"><b>${R.verm}</b> mês(es) no vermelho · com 3 a ORG fecha</span>`:''}</div>
     <div class="mut mini" style="margin-top:6px">A run acaba se a ORG falir (caixa abaixo de ${fmt(-20000)} no fechamento ou 3 meses seguidos no vermelho), se você vender a ORG, se perder um Mundial ou com 5 Mundiais seguidos.</div><div class="secao" style="margin:12px 0 6px">Missões do dia</div>${missHTML()}</div>`;
 }
 /* ---- gacha ---- */
 function semanaBanner(){const w=Math.floor(Date.now()/604800000);const tres=Object.values(ITENS).filter(x=>x.rar===3);return [tres[w%tres.length].id,tres[(w+3)%tres.length].id]}
 function sorteiaItem3(rar){const dest=semanaBanner();const pool=Object.values(ITENS).filter(x=>x.rar===rar);
+  if(rar===4)return Math.random()<1/3?ITENS.a1:pick(pool.filter(x=>x.id!=='a1'));
   if(rar===3&&Math.random()<.5)return ITENS[pick(dest)];return pick(pool)}
 function ganhaItem(id){const T=ITENS[id];const c=M.col[id];let novo=false,frag=0;
   if(!c){M.col[id]={nv:1,n:1};novo=true}else{c.n++;if(c.nv<5)c.nv++;frag=FRAG_DUP[T.rar];M.frag+=frag}
@@ -2533,8 +2584,8 @@ let ultTiro=[];
 function tiro(n){
   const custo=n===10?900:100;if(M.cp<custo){toast('Clutch Points insuficientes');return}
   M.cp-=custo;const out=[];
-  for(let i=0;i<n;i++){M.pity++;const r=Math.random();let rar=r<.03||M.pity>=50?3:r<.21?2:1;
-    if(n===10&&i===9&&!out.some(x=>ITENS[x.id].rar>=2))rar=Math.max(rar,2);if(rar===3)M.pity=0;
+  for(let i=0;i<n;i++){M.pity++;M.pity4++;const r=Math.random();let rar=r<.006||M.pity4>=150?4:r<.03||M.pity>=50?3:r<.21?2:1;
+    if(n===10&&i===9&&!out.some(x=>ITENS[x.id].rar>=2))rar=Math.max(rar,2);if(rar>=3)M.pity=0;if(rar===4)M.pity4=0;
     out.push(ganhaItem(sorteiaItem3(rar).id))}
   M.boas=false;ultTiro=out;salvaMeta();renderLobby();
 }
@@ -2543,35 +2594,31 @@ function compraFrag(id){const T=ITENS[id];const p=FRAG_PRECO[T.rar];if(M.frag<p)
 let abaLobby='inicio';
 function abreLobby(){fechaModal(true);document.body.classList.add('lobby');telaAtual='lobby';document.querySelectorAll('.tela').forEach(x=>x.classList.toggle('on',x.id==='t-lobby'));renderTopo();renderLobby();window.scrollTo(0,0)}
 function novaRun(){
-  novoEstado();S.run=runNova();S.etapa='abertura';salvar();salvaMeta();
+  novoEstado();S.run=runNova();S.dono.olho=Math.min(5,S.dono.olho+ceoB('olho'));S.etapa='abertura';salvar();salvaMeta();
   document.body.classList.remove('lobby');vai('sede');cenaAbertura();
 }
-const imgItem=(T,cls)=>T.tipoI==='pro'?`<img class="${cls||''}" src="arte/jog/j${T.look}.png" alt="">`:`<img class="${cls||''} rtm" src="arte/jog/r${T.look}.png" alt="">`;
+const imgItem=(T,cls)=>T.tipoI==='pro'?`<img class="${cls||''}" src="arte/jog/j${T.look}.png"${hueS(T)} alt="">`:`<img class="${cls||''} rtm" src="arte/jog/r${T.look}.png" alt="">`;
 function itemCard(id,extra){const T=ITENS[id];const c=M.col[id];
   return `<div class="it-card r${T.rar}">${imgItem(T)}<span class="rar" style="color:${RAR_COR[T.rar]}">${T.tipoI==='pro'?'★'.repeat(T.rar):RAR_N[T.rar]}</span><b>${esc(T.nome)}</b><small>${T.tipoI==='pro'?`${T.funcao} · ${T.golpe}`:`Mentor · ${TIPO_TXT[T.tipo]}`}</small>${c?`<small class="nvl">nível ${c.nv}/5</small>`:''}${extra||''}</div>`}
-function escolheCraque(){
-  const meus=PROS.filter(p=>M.col[p.id]).sort((a,b)=>b.rar-a.rar);
-  modal(`<h3>Escolha o craque da run</h3><p class="mut mini">Ele já entra no time, com contrato barato de 12 meses e o golpe dele.</p><div class="pick">${meus.map(p=>`<button onclick="M.craque='${p.id}';salvaMeta();fechaModal(true);renderLobby()">${itemCard(p.id)}</button>`).join('')||'<div class="mut mini">Nenhum pro ainda. Tente o gacha.</div>'}</div><div class="botoes"><button class="btn" onclick="M.craque=null;salvaMeta();fechaModal(true);renderLobby()">Sem craque</button><button class="btn" onclick="fechaModal(true)">Fechar</button></div>`);
-}
 function escolheMentor(i){
   const usados=new Set(M.deck.filter(Boolean));const meus=MENTORES.filter(m=>M.col[m.id]&&!usados.has(m.id)).sort((a,b)=>b.rar-a.rar);
   modal(`<h3>Mentor ${i+1} do deck</h3><p class="mut mini">O mentor aparece nos blocos da atividade dele e faz render mais. Com amizade cheia, o bônus dobra.</p><div class="pick">${meus.map(m=>`<button onclick="M.deck[${i}]='${m.id}';salvaMeta();fechaModal(true);renderLobby()">${itemCard(m.id,`<small style="color:#4ade80">+${Math.round(bonusMent(m.rar,M.col[m.id].nv)*100)}% no ${TIPO_TXT[m.tipo]}</small>`)}</button>`).join('')||'<div class="mut mini">Nenhum mentor livre.</div>'}</div><div class="botoes">${M.deck[i]?`<button class="btn" onclick="M.deck[${i}]=null;salvaMeta();fechaModal(true);renderLobby()">Tirar</button>`:''}<button class="btn" onclick="fechaModal(true)">Fechar</button></div>`);
 }
 function escolheLenda(){
-  modal(`<h3>Faísca de uma lenda</h3><p class="mut mini">A lenda escolhida passa um pedaço do atributo mais forte dela pro seu craque (ou pro melhor jogador).</p><div class="pick">${M.lendas.map((l,i)=>`<button onclick="M.lenda=${i};salvaMeta();fechaModal(true);renderLobby()"><div class="it-card r2"><img class="rtm" src="arte/jog/r${l.look}.png" alt=""><b>${esc(l.nick)}</b><small>Run ${l.run} · ${esc(l.feito)}</small><small style="color:#4ade80">+${l.val} ${ATR_N[l.atr]}</small></div></button>`).join('')}</div><div class="botoes"><button class="btn" onclick="M.lenda=null;salvaMeta();fechaModal(true);renderLobby()">Nenhuma</button><button class="btn" onclick="fechaModal(true)">Fechar</button></div>`);
+  modal(`<h3>Faísca de uma lenda</h3><p class="mut mini">A lenda escolhida passa um pedaço do atributo mais forte dela pra sua primeira estrela (ou pro melhor jogador).</p><div class="pick">${M.lendas.map((l,i)=>`<button onclick="M.lenda=${i};salvaMeta();fechaModal(true);renderLobby()"><div class="it-card r2"><img class="rtm" src="arte/jog/r${l.look}.png" alt=""><b>${esc(l.nick)}</b><small>Run ${l.run} · ${esc(l.feito)}</small><small style="color:#4ade80">+${l.val} ${ATR_N[l.atr]}</small></div></button>`).join('')}</div><div class="botoes"><button class="btn" onclick="M.lenda=null;salvaMeta();fechaModal(true);renderLobby()">Nenhuma</button><button class="btn" onclick="fechaModal(true)">Fechar</button></div>`);
 }
 function renderLobby(){
   const el=$('#lobby');if(!el)return;
   const abas=`<div class="lb-abas">${[['inicio','Lobby'],['gacha','Gacha'],['conq','Conquistas']].map(([k,n])=>`<button class="${abaLobby===k?'on':''}" onclick="abaLobby='${k}';renderLobby()">${n}</button>`).join('')}</div>`;
   let h='';
   if(abaLobby==='inicio'){
-    const C=M.craque&&M.col[M.craque]?ITENS[M.craque]:null;const L=M.lenda!=null?M.lendas[M.lenda]:null;const ult=M.runs[0];
+    const L=M.lenda!=null?M.lendas[M.lenda]:null;const ult=M.runs[0];
     h=`<div class="lb-g"><div>
       <div class="lb-hero"><img class="bg" src="arte/abertura.png" alt=""><div class="sobre">
         <span class="tag" style="color:#d8b4fe">Run ${M.run+1}${M.recorde?` · recorde: ${esc(M.recorde.melhor)} (run ${M.recorde.n})`:''}</span>
-        <h2>Nova run</h2><div class="mini mut">Começa do zero: a faca de R$ 10 mil, o apartamento e o sonho. Leve um craque, 6 mentores e a faísca de uma lenda.</div>
+        <h2>Nova run</h2><div class="mini mut">Começa do zero: a faca de R$ 10 mil, o apartamento e o sonho. Escolha o perfil do CEO, até 2 estrelas, 6 mentores e a faísca de uma lenda.</div>
         <div class="run-linha">
-          <button class="craque" onclick="escolheCraque()"><div class="f">${C?imgItem(C):'<span style="font-size:28px;color:#8a93a8">+</span>'}</div><b>${C?esc(C.nome)+` <span style="color:#fbbf24">${'★'.repeat(C.rar)}</span>`:'Craque'}</b></button>
+          ${estSlotsHTML()}
           <div class="deck">${M.deck.map((id,i)=>{const T=id&&M.col[id]?ITENS[id]:null;return `<button class="slot ${T?'':'vazio'}" onclick="escolheMentor(${i})">${T?`${imgItem(T)}<span class="r" style="background:${RAR_COR[T.rar]};color:#111">${RAR_N[T.rar]}</span>`:'+'}</button>`}).join('')}</div>
           <button class="craque" onclick="${M.lendas.length?'escolheLenda()':`toast('As lendas aparecem quando uma run termina')`}"><div class="f" style="border-color:#a855f7;background:#a855f718">${L?`<img class="rtm" src="arte/jog/r${L.look}.png" alt="">`:'<span style="font-size:13px;color:#8a93a8">lenda</span>'}</div><b>${L?`+${L.val} ${ATR_N[L.atr]}`:'Faísca'}</b></button>
         </div></div></div>
@@ -2582,7 +2629,7 @@ function renderLobby(){
     </div><div>
       <div class="card"><div class="tit">Mural de lendas<span class="esp"></span><span class="dir">${M.lendas.length}</span></div>${M.lendas.length?`<div class="lendas">${M.lendas.map(l=>`<div class="lenda2"><img src="arte/jog/r${l.look}.png" alt=""><b>${esc(l.nick)}</b><small>Run ${l.run} · ${esc(l.feito)}</small></div>`).join('')}</div>`:'<div class="mut mini">O melhor jogador de cada run vira lenda aqui.</div>'}</div>
       <div class="card"><div class="tit">Estante<span class="esp"></span><span class="dir">${Object.keys(M.col).length} de ${Object.keys(ITENS).length}</span></div>
-        <div class="estante">${Object.values(ITENS).filter(t=>t.tipoI==='pro').map(t=>`<div class="boneco ${M.col[t.id]?'':'falta'}" title="${esc(t.nome)}"><img src="arte/jog/j${t.look}.png" alt=""></div>`).join('')}</div>
+        <div class="estante">${Object.values(ITENS).filter(t=>t.tipoI==='pro').map(t=>`<div class="boneco ${M.col[t.id]?'':'falta'} ${t.rar===4?'lend':''}" title="${esc(t.nome)} · ${esc(t.golpe)}: ${esc(t.txt)}"><img src="arte/jog/j${t.look}.png"${hueS(t)} alt=""></div>`).join('')}</div>
         <div class="mentores-mini">${MENTORES.map(t=>`<img class="${M.col[t.id]?'':'falta'}" src="arte/jog/r${t.look}.png" title="${esc(t.nome)}" alt="">`).join('')}</div><div class="secao" style="margin:12px 0 6px">Coleções · bônus em toda run</div>${colecoesHTML()}</div>
     </div></div>`;
   }else if(abaLobby==='gacha'){
@@ -2594,9 +2641,10 @@ function renderLobby(){
         <div class="destaques">${dest.map(id=>itemCard(id)).join('')}</div>
         <div class="tiros"><button class="btn" onclick="tiro(1)">1 tiro<small>100 CP</small></button><button class="btn roxo" onclick="tiro(10)">10 tiros<small>900 CP · 1 SR ou melhor garantido</small></button></div>
         <div class="pity"><span>Garantia de 3 estrelas</span><div class="barrinha"><i style="width:${M.pity/50*100}%;background:#fbbf24"></i></div><b style="color:#fbbf24">${M.pity}/50</b></div>
+        <div class="pity"><span>Garantia de LENDA</span><div class="barrinha"><i style="width:${M.pity4/150*100}%;background:#fb7185"></i></div><b style="color:#fb7185">${M.pity4}/150</b></div>
         ${res}</div>
     </div><div>
-      <div class="card"><div class="tit">Chances</div><div class="lista">${[[3,'3%'],[2,'18%'],[1,'79%']].map(([r,p])=>`<div class="lin"><span style="color:${RAR_COR[r]}">${'★'.repeat(r)} Pro ou mentor ${RAR_N[r]}</span><span class="esp"></span><b>${p}</b></div>`).join('')}</div><div class="mut mini" style="margin-top:8px">Repetido sobe o nível (até 5) e vira <b style="color:#67e8f9">fragmento</b>. CP só se ganha jogando: nada aqui custa dinheiro de verdade.</div></div>
+      <div class="card"><div class="tit">Chances</div><div class="lista">${[[4,'0,6%'],[3,'2,4%'],[2,'18%'],[1,'79%']].map(([r,p])=>`<div class="lin"><span style="color:${RAR_COR[r]}">${'★'.repeat(r)} ${r===4?'Lenda (só pro)':'Pro ou mentor '+RAR_N[r]}</span><span class="esp"></span><b>${p}</b></div>`).join('')}</div><div class="mut mini" style="margin-top:8px">Repetido sobe o nível (até 5) e vira <b style="color:#67e8f9">fragmento</b>. CP só se ganha jogando: nada aqui custa dinheiro de verdade.</div></div>
       <div class="card"><div class="tit">Loja de fragmentos<span class="esp"></span><span class="dir" style="color:#67e8f9;font-weight:800">${M.frag} fragmentos</span></div><div class="loja">${loja.map(t=>`<button onclick="compraFrag('${t.id}')" ${M.frag<FRAG_PRECO[t.rar]?'disabled':''}>${itemCard(t.id,`<small style="color:#67e8f9;font-weight:900">${FRAG_PRECO[t.rar]} frag.</small>`)}</button>`).join('')}</div></div>
     </div></div>`;
   }else{
@@ -2616,7 +2664,7 @@ const DECO_TXT={treino:v=>`treino +${pctS(v)}%`,treinoEn:v=>`treino cansa ${pctS
   sono:v=>`sono +${v} de energia`,diaEn:v=>`+${v} de energia por dia`,diaMoral:v=>`+${fmtB(v)} de moral por dia`,quim:v=>`+${fmtB(v)} de química por dia`,
   imagem:v=>`+${v} na imagem da ORG`,donoEn:v=>`dono descansa +${v}`,neg:v=>`+${v} de interesse nas propostas`};
 const DECO={
-  treino:[{id:'cadeira',nome:'Cadeira gamer',ef:'treinoEn',v:[.05,.10,.15],x:10,b:3,h:50},{id:'monitor',nome:'Monitor 240 Hz',ef:'treino',v:[.03,.06,.10],x:88,b:3,h:41},{id:'headset',nome:'Headset de torneio',ef:'treino',v:[.02,.04,.07],x:50,b:40,h:32}],
+  treino:[{id:'cadeira',img:'ventilador',nome:'Ar-condicionado',ef:'treinoEn',v:[.05,.10,.15],x:10,b:3,h:44},{id:'monitor',img:'quadro',nome:'Quadro tático',ef:'treino',v:[.03,.06,.10],x:88,b:3,h:50},{id:'headset',img:'led',nome:'Painel de LED',ef:'treino',v:[.02,.04,.07],x:50,b:62,h:24}],
   estudio:[{id:'ringlight',nome:'Ring light',ef:'live',v:[.04,.08,.12],x:90,b:3,h:47},{id:'microfone',nome:'Microfone de estúdio',ef:'seg',v:[.05,.10,.15],x:62,b:3,h:45},{id:'neon',nome:'Painel de neon',ef:'live',v:[.03,.06,.09],x:22,b:60,h:40}],
   quartos:[{id:'cama',nome:'Cama boa',ef:'sono',v:[2,4,6],x:50,b:3,h:31},{id:'cortina',nome:'Cortina blackout',ef:'sono',v:[1,2,4],x:50,b:56,h:31},{id:'arcond',nome:'Ar-condicionado',ef:'sono',v:[1,3,5],x:84,b:72,h:22}],
   cozinha:[{id:'microondas',nome:'Micro-ondas',ef:'diaEn',v:[1,2,3],x:74,b:40,h:30},{id:'fruteira',nome:'Fruteira cheia',ef:'diaMoral',v:[.3,.6,1],x:40,b:33,h:21},{id:'geladeira',nome:'Geladeira nova',ef:'diaEn',v:[1,2,4],x:88,b:3,h:44}],
@@ -2625,10 +2673,10 @@ const DECO={
 };
 function deco(ef){if(!S||!S.deco)return 0;let t=0;for(const k in DECO)for(const d of DECO[k]){const n=S.deco[d.id]||0;if(n&&d.ef===ef)t+=d.v[n-1]}return t}
 function decosHTML(k){const L=DECO[k];if(!L||!S.deco)return '';
-  return `<div class="decos">${L.filter(d=>S.deco[d.id]).map(d=>`<img class="n${S.deco[d.id]}" src="arte/deco/${d.id}.png" alt="" style="left:${d.x}%;bottom:${d.b}%;height:${(d.h/96*62).toFixed(1)}%">`).join('')}</div>`}
+  return `<div class="decos">${L.filter(d=>S.deco[d.id]).map(d=>`<img class="n${S.deco[d.id]}" src="arte/deco/${d.img||d.id}.png" alt="" style="left:${d.x}%;bottom:${d.b}%;height:${(d.h/96*62).toFixed(1)}%">`).join('')}</div>`}
 function decoModal(k){const L=DECO[k];if(!L)return '';const nm=L.filter(d=>S.deco[d.id]).length;
   return `<div class="secao" style="margin-top:14px">Decoração <span style="letter-spacing:0;text-transform:none;font-weight:600">· ${nm} de 3 móveis</span></div>${L.map(d=>{const n=S.deco[d.id]||0;const p=DECO_P[n];
-    return `<div class="dec-l"><div class="dec-i ${n?'n'+n:'falta'}"><img src="arte/deco/${d.id}.png" alt=""></div><div class="esp"><b>${d.nome}</b> <span class="niv">${[1,2,3].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span>
+    return `<div class="dec-l"><div class="dec-i ${n?'n'+n:'falta'}"><img src="arte/deco/${d.img||d.id}.png" alt=""></div><div class="esp"><b>${d.nome}</b> <span class="niv">${[1,2,3].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span>
       <div class="mut mini">${n?`Agora: ${DECO_TXT[d.ef](d.v[n-1])}${n<3?' · ':''}`:''}${n<3?`${n?'próximo':'dá'}: <b style="color:#4ade80">${DECO_TXT[d.ef](d.v[n])}</b>`:''}</div></div>
       ${n<3?`<button class="btn peq ${n?'roxo':'verde'}" ${S.grana<p?'disabled':''} onclick="compraDeco('${k}','${d.id}')">${n?'Melhorar':'Comprar'}<br>${fmt(p)}</button>`:'<span class="mut mini">máximo</span>'}</div>`}).join('')}
     <div class="mut mini" style="margin-top:6px">Os móveis aparecem no desenho do cômodo e nunca gastam. Na run nova, a casa começa vazia.</div>`}
@@ -2689,6 +2737,118 @@ function missHTML(){const L=missHoje();
   return `<div class="miss">${L.lista.map((m,i)=>{const ok=m.prog>=m.alvo;return `<div class="ms ${m.pego?'pego':''}"><div class="esp"><b>${MISS_T[m.t].txt(m.alvo)}</b><div class="lin2" style="margin-top:4px"><div class="barrinha"><i style="width:${m.prog/m.alvo*100}%;background:${ok?'#22c55e':'#a855f7'}"></i></div><span class="mini mut">${m.prog}/${m.alvo}</span></div></div>
     ${m.pego?'<span class="mini" style="color:#4ade80">pego</span>':`<button class="btn peq ${ok?'verde':''}" ${ok?'':'disabled'} onclick="pegaMiss(${i})">${m.cp} CP</button>`}</div>`}).join('')}</div>
     <div class="mut mini" style="margin-top:6px">${L.bonus?'Bônus das 3 já pego hoje.':'Pegue as 3 pra ganhar mais 50 CP.'} As missões trocam todo dia e contam em qualquer run.</div>`}
+
+/* ================= F11: 63 estrelas, CEO e setup ================= */
+const hueS=T=>T&&T.hue?` style="filter:hue-rotate(${T.hue}deg)"`:'';
+const AST={};for(const p of PROS)AST[p.id]=p;
+function estE(k){if(!S||!S.elenco)return 0;let t=0;for(const p of S.elenco){const A=p.astro&&AST[p.astro];if(A&&A.ef&&A.ef[k])t+=A.ef[k]}return t}
+const temAstro=id=>!!(S&&S.elenco&&S.elenco.some(p=>p.astro===id));
+const podeLesao=p=>!(estE('plantao')&&S.tit.includes(p.id));
+function cxComum(){if(Math.random()<estE('dado'))S.caixas.rara++;else S.caixas.comum++}
+const multaDe=p=>Math.round(p.ct.sal*Math.max(p.ct.meses,0)*(p.astro?1-ceoB('multa'):.5));
+function renovaPeneira(){S.merc.peneira=[];for(let i=0;i<6;i++)S.merc.peneira.push(gerarJogador(rnd(22,34),{idade:rint(16,20),joia:Math.random()<.1,segMax:300}));diario('A Peneira renovou no meio da semana (Fubá)')}
+function achadoExtra(){if(S.merc.achados.length>=6)return;const t=tierRank();const p=gerarJogador(22+t*6+rnd(-2,5),{idade:rint(16,23),joia:Math.random()<.12,segMax:300});
+  p.achado=true;p.vis=S.dono.olho;p.ate=absBloco()+21;const o=ovr(p),w=rint(0,6);p.ovrVis=[o-w,o+6-w];p.potVis=faixaPot(p);S.merc.achados.push(p);S.novosAchados++;diario(`Rato achou <b>${esc(p.nick)}</b> pro Mercado`)}
+/* ---- poderes na partida ---- */
+function estPartida(tit,j){
+  const T=new Set(tit.filter(p=>p.astro).map(p=>p.astro));const of=j.tipo!=='rank';
+  const fin=(j.tipo==='copa'&&j.fase===3)||(j.tipo==='liga'&&j.rod===7);const dec=fin||(j.tipo==='copa'&&j.id==='mundial');
+  const E={T,add:0,radd:0,mult:1,addP:{},gelo:T.has('p36'),txt:[]};
+  const tx=(id,t)=>E.txt.push(`${esc(AST[id].nick)}: ${t}`);
+  if(T.has('a1')&&of){E.add+=4;tx('a1','O Verdadeiro (+4 em tudo)')}
+  if(T.has('a3')&&of)E.add+=1.5;
+  if(T.has('p48'))E.add+=1.5;
+  if(T.has('p5')&&fin){E.add+=.5;tx('p5','chuva de granada na final')}
+  if(T.has('p9'))E.radd-=3;
+  if(T.has('p17')&&Math.random()<.25){E.radd-=4;tx('p17','deu o bote no melhor rival')}
+  if(T.has('p13')&&j.tipo==='copa'&&j.fase===3)E.mult*=1.025;
+  if(T.has('p15')&&dec){const nk=tit.find(p=>p.astro==='p15');const g=Math.random()<.5;E.addP[nk.id]=g?10:-5;tx('p15',g?'acertou o tiro (+10)':'errou o tiro (−5)')}
+  if(T.has('p18')&&new Set(tit.map(p=>p.funcao)).size>=5){E.mult*=1.02;tx('p18','formação completa')}
+  if(T.has('p20')){const a=forcaTime(tit),b=forcaTime(P.rival.jogadores,P.rival.skinB);E.mult*=a>=b?1.05:.985}
+  if(T.has('p26')&&S.cal.bloco===2){E.mult*=1.04;tx('p26','olho da noite')}
+  if(T.has('p44')&&of&&S.run&&S.run.cometa!==S.cal.mes){S.run.cometa=S.cal.mes;E.mult*=1.05;tx('p44','brilho do mês')}
+  if(T.has('p34')&&j.id==='online')E.mult*=1.05;
+  if(temAstro('a5')){const fixos=S.tit.map(id=>S.elenco.find(p=>p.id===id)).filter(p=>p&&!p.lesao);const med=fixos.length?fixos.reduce((a,p)=>a+baseP(p),0)/fixos.length:0;
+    for(const p of tit)if(!S.tit.includes(p.id)){E.addP[p.id]=(E.addP[p.id]||0)+Math.max(0,med-baseP(p))}}
+  return E;
+}
+function rodMult(){const E=P.est;if(!E)return 1;let m=1;
+  if(E.T.has('p1')&&P.rodada<=3)m*=1.05;
+  if(E.T.has('p16')&&P.ultPerdeu)m*=1.03;
+  if(E.T.has('a2'))m*=1+Math.min(.05,.01*(P.seq||0));
+  const aperto=(P.placar[0]>=5||P.placar[1]>=5)&&Math.abs(P.placar[0]-P.placar[1])<=1;
+  if(aperto){if(E.T.has('a4'))m*=1.06;if(E.T.has('p52'))m*=1.075}
+  return m}
+/* ---- CEO ---- */
+const CEO={
+  neg:{nome:'Negociador',ef:{salPed:.10,multa:.20},txt:'Salário pedido −10% · multa das estrelas −20%',cond:'desde o início',lib:()=>true,cor:'#4ade80'},
+  inf:{nome:'Influencer',ef:{seg:.20,patroc:.10},txt:'Seguidores da ORG +20% · patrocínio +10%',cond:'desde o início',lib:()=>true,cor:'#a855f7'},
+  expro:{nome:'Ex-pro',ef:{treino:.08,olho:1},txt:'Treino +8% · Olho pra talento +1',cond:'conquista "Campeão da Liga Regional"',lib:()=>!!M.conq.liga,cor:'#60a5fa'},
+  inv:{nome:'Investidor',ef:{grana:5000,aluguel:.15},txt:'Começa com +R$ 5.000 · aluguel −15%',cond:'conquista "Campeão da Copa Major"',lib:()=>!!M.conq.major,cor:'#fbbf24'},
+};
+function ceoB(k){const c=S&&S.run&&CEO[S.run.ceo];return c&&c.ef[k]||0}
+const aluguel=()=>Math.round((S.casa?casa().aluguel:0)*(1-ceoB('aluguel')));
+const ceoSVG=(cor,t)=>`<svg width="${t||54}" height="${t||54}" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="7" r="4" fill="#e9c9a8"/><path d="M5 22c0-5 3-8 7-8s7 3 7 8z" fill="#1f2433"/><path d="M12 14l-2 3 2 5 2-5z" fill="${cor||'#4ade80'}"/><path d="M10 14l2 2 2-2" stroke="#e7e9ef" stroke-width="1.2"/></svg>`;
+function escolheCeo(){
+  modal(`<h3>Perfil do CEO</h3><p class="mut mini">O CEO é você. O perfil dá um bônus pra ORG a run inteira.</p><div class="lista">${Object.entries(CEO).map(([k,c])=>{const ok=c.lib();
+    return `<button class="ceo-l ${M.ceo===k?'on':''}" ${ok?`onclick="M.ceo='${k}';salvaMeta();fechaModal(true);renderLobby()"`:'disabled'}>${ceoSVG(ok?c.cor:'#3a4050',40)}<div class="esp"><b style="color:${ok?c.cor:'#8a93a8'}">${c.nome}</b><div class="mini">${c.txt}</div><div class="mut mini">${ok?'liberado':'trava: '+c.cond}</div></div></button>`}).join('')}</div><div class="botoes"><button class="btn" onclick="fechaModal(true)">Fechar</button></div>`);
+}
+/* ---- estrelas no lobby e na run ---- */
+function escolheEstrela(i){
+  const out=(M.est||[])[1-i];const meus=PROS.filter(p=>M.col[p.id]&&p.id!==out).sort((a,b)=>b.rar-a.rar);
+  modal(`<h3>Estrela ${i+1} da run</h3><p class="mut mini">Leve até 2. Cada estrela já entra no time, com contrato de 12 meses e um poder que vale enquanto ela estiver na ORG. Dispensar estrela custa o salário inteiro que falta.</p><div class="pick">${meus.map(p=>`<button onclick="M.est[${i}]='${p.id}';salvaMeta();fechaModal(true);renderLobby()">${itemCard(p.id,`<small style="color:#4ade80">${esc(p.txt)}</small>`)}</button>`).join('')||'<div class="mut mini">Nenhum pro ainda. Tente o gacha.</div>'}</div><div class="botoes"><button class="btn" onclick="M.est[${i}]=null;salvaMeta();fechaModal(true);renderLobby()">Deixar vazio</button><button class="btn" onclick="fechaModal(true)">Fechar</button></div>`);
+}
+function estSlotsHTML(){const c=CEO[M.ceo]||CEO.neg;
+  return `<button class="craque" onclick="escolheCeo()"><div class="f" style="border-color:${c.cor};background:${c.cor}14;align-items:center">${ceoSVG(c.cor,64)}</div><b>CEO · ${c.nome}</b></button>`
+   +[0,1].map(i=>{const id=(M.est||[])[i];const T=id&&M.col[id]?ITENS[id]:null;
+    return `<button class="craque" onclick="escolheEstrela(${i})"><div class="f ${T&&T.rar===4?'lend':''}">${T?imgItem(T):'<span style="font-size:28px;color:#8a93a8">+</span>'}</div><b>${T?esc(T.nome)+` <span style="color:${RAR_COR[T.rar]}">${'★'.repeat(T.rar)}</span>`:'Estrela '+(i+1)}</b></button>`}).join('')}
+function addCraque(){
+  const L=S.run&&S.run.est;if(!L||!L.length)return;
+  for(const C of L){const D=ITENS[C.id];if(!D)continue;
+    const IDF={a1:33,p35:62,a3:17};const p=gerarJogador(22+Math.min(3,D.rar)*5+C.nv*2+rnd(0,3)+(D.id==='a1'?8:0),{funcao:D.funcao,idade:IDF[D.id]||rint(18,22),semTraco:true});
+    p.traco=D.traco;p.nick=D.nick;p.look=D.look;if(D.hue)p.hue=D.hue;p.astro=C.id;p[D.forte]=Math.min(99,p[D.forte]+D.rar*3+C.nv);
+    p.pot=clamp(Math.round(ovr(p)+16+D.rar*6),ovr(p),99);p.desejo=geraDesejo(p);
+    p.ct={sal:Math.max(200,Math.round(p.desejo.sal*.7/50)*50),meses:12,prem:10,horas:Math.min(p.desejo.liveMax,10),liveOrg:20};p.moral=80;delete p.potVis;
+    S.elenco.push(p);if(S.tit.length<5)S.tit.push(p.id);diario(`<b>${esc(p.nick)}</b> chegou como estrela da ORG · ${esc(D.golpe)}: ${esc(D.txt)}`)}
+}
+/* ---- setup (periféricos) ---- */
+const PECAS={
+  mouse:{nome:'Mouse',img:'arte/set/mouse.png',b:{mira:[1,2,4]}},
+  teclado:{nome:'Teclado',img:'arte/set/teclado.png',b:{reflexo:[1,2,4]}},
+  headset:{nome:'Headset',img:'arte/deco/headset.png',b:{comunic:[1,2,4]}},
+  monitor:{nome:'Monitor',img:'arte/deco/monitor.png',b:{reflexo:[1,2,3],tatica:[1,2,3]}},
+  mousepad:{nome:'Mousepad',img:'arte/set/mousepad.png',b:{mira:[.5,1,2]}},
+  cadeira:{nome:'Cadeira',img:'arte/deco/cadeira.png',b:{cansa:[.05,.10,.18]}},
+};
+const SET_P=[400,1500,5000],SET_N=['Básico','Gamer','Pro'],SET_COR=['#94a3b8','#4ade80','#a855f7'];
+const pecaDe=uid=>S.pecas&&S.pecas.find(x=>x.uid===uid);
+function sA(p,atr){if(!p.set)return 0;let t=0;for(const k in p.set){const pc=pecaDe(p.set[k]);const B=PECAS[k]&&PECAS[k].b[atr];if(pc&&B)t+=B[pc.nv-1]}return t}
+const setCansa=p=>1-sA(p,'cansa');
+function pecasLivres(k){const us=new Set();for(const p of S.elenco)if(p.set)for(const x in p.set)us.add(p.set[x]);return S.pecas.filter(x=>x.k===k&&!us.has(x.uid)).sort((a,b)=>b.nv-a.nv)}
+function bonusTxt(k,nv){const B=PECAS[k].b;return Object.entries(B).map(([a,v])=>a==='cansa'?`cansa ${Math.round(v[nv-1]*100)}% menos`:`+${fmtB(v[nv-1])} ${ATR_N[a]}`).join(' · ')}
+function compraPeca(pid,k,nv){const p=S.elenco.find(x=>x.id===pid);const v=SET_P[nv-1];if(!p)return;if(S.grana<v){toast('Sem dinheiro');return}
+  S.grana-=v;S.mes.desp.obra+=v;const pc={uid:S.pecaUid++,k,nv};S.pecas.push(pc);p.set=p.set||{};p.set[k]=pc.uid;missao('deco');
+  diario(`${esc(p.nick)} ganhou ${PECAS[k].nome.toLowerCase()} ${SET_N[nv-1].toLowerCase()}`);salvar();setupModal(pid);renderTudo()}
+function usaPeca(pid,uid){const p=S.elenco.find(x=>x.id===pid);const pc=pecaDe(uid);if(!p||!pc)return;p.set=p.set||{};p.set[pc.k]=uid;salvar();setupModal(pid);renderTudo()}
+function tiraPeca(pid,k){const p=S.elenco.find(x=>x.id===pid);if(p&&p.set){delete p.set[k]}salvar();setupModal(pid);renderTudo()}
+function setMini(p){return `<span class="setm">${Object.keys(PECAS).map(k=>{const pc=p.set&&pecaDe(p.set[k]);return `<i style="background:${pc?SET_COR[pc.nv-1]:'#262b38'}"></i>`}).join('')}</span><span class="mut">setup</span>`}
+function setupModal(pid){
+  const p=S.elenco.find(x=>x.id===pid);if(!p)return;
+  modal(`<div class="lin2">${retrato(p)}<div class="esp"><div style="font-size:17px;font-weight:900">Setup de ${esc(p.nick)}</div><div class="mut mini">Peça comprada é da ORG. Se ele sair, a peça volta pro estoque e pode ir pra outro.</div></div></div>
+    <div class="setl">${Object.entries(PECAS).map(([k,D])=>{const pc=p.set&&pecaDe(p.set[k]);const nv=pc?pc.nv:0;const liv=pecasLivres(k).filter(x=>x.nv>nv);
+      return `<div class="set-r"><div class="set-i" style="border-color:${nv?SET_COR[nv-1]:'#2a3040'}"><img src="${D.img}" alt=""></div><div class="esp"><b>${D.nome}</b> ${nv?`<span style="color:${SET_COR[nv-1]};font-weight:800">${SET_N[nv-1]}</span>`:'<span class="mut">sem</span>'}
+        <div class="mut mini">${nv?bonusTxt(k,nv):'—'}${nv<3?` · Pro dá ${bonusTxt(k,3)}`:''}</div></div>
+        <div class="set-b">${liv.length?`<button class="btn peq" onclick="usaPeca(${pid},${liv[0].uid})">Do estoque<br>${SET_N[liv[0].nv-1]}</button>`:''}${[1,2,3].filter(n=>n>nv).map(n=>`<button class="btn peq ${n===3?'roxo':'verde'}" ${S.grana<SET_P[n-1]?'disabled':''} onclick="compraPeca(${pid},'${k}',${n})">${SET_N[n-1]}<br>${fmt(SET_P[n-1])}</button>`).join('')}${nv?`<button class="btn peq" onclick="tiraPeca(${pid},'${k}')">Tirar</button>`:''}</div></div>`}).join('')}</div>
+    <div class="mut mini" style="margin-top:8px">No estoque: ${S.pecas.length?Object.keys(PECAS).map(k=>{const n=pecasLivres(k).length;return n?`${n} ${PECAS[k].nome.toLowerCase()}`:''}).filter(Boolean).join(', ')||'nada sobrando':'nada ainda'}.</div>
+    <div class="botoes"><button class="btn" onclick="fechaModal()">Fechar</button></div>`);
+}
+/* ---- migração ---- */
+function migraF11(){
+  if(!S.pecas)S.pecas=[];if(!S.pecaUid)S.pecaUid=1;
+  for(const p of S.elenco||[])if(p.craque&&!p.astro){p.astro=p.craque;delete p.craque}
+  if(S.run&&!S.run.est){S.run.est=S.run.craque?[S.run.craque]:[];delete S.run.craque;S.run.ceo=S.run.ceo||'neg'}
+}
+function migraMetaF11(){if(!M.est){M.est=[M.craque||null,null];delete M.craque}if(!M.ceo)M.ceo='neg';if(M.pity4==null)M.pity4=0}
 
 /* ---- caixas ---- */
 const CAIXA_SVG=(c1,c2)=>`<svg viewBox="0 0 64 64"><path d="M8 22l24-10 24 10v24L32 56 8 46z" fill="${c1}"/><path d="M8 22l24 10 24-10" fill="none" stroke="#0008" stroke-width="2"/><path d="M32 32v24" stroke="#0008" stroke-width="2"/><path d="M8 22l24-10 24 10-24 10z" fill="${c2}" opacity=".85"/><path d="M20 17l24 10v8" stroke="#fff6" stroke-width="3" fill="none"/></svg>`;
@@ -2782,7 +2942,7 @@ function abreCaixaAbertura(){
       <div class="botoes"><button class="btn verde largo" onclick="vendeFaca()">VENDER A FACA E FUNDAR A ORG</button></div>`);
   }));
 }
-function vendeFaca(){S.grana=10000+colB('grana');S.mes.ini=S.grana;S.etapa='org';salvar();renderTopo();editorOrg(true)}
+function vendeFaca(){S.grana=10000+colB('grana')+ceoB('grana');S.mes.ini=S.grana;S.etapa='org';salvar();renderTopo();editorOrg(true)}
 function escolheCasa(){
   modal(`<h3>Onde o time vai morar?</h3><p class="mut" style="font-size:13px">Você tem <b style="color:#4ade80">${fmt(S.grana)}</b>. A gamehouse cobra uma entrada agora (caução + PCs) e o aluguel no fim de cada mês. O que sobrar paga os salários.</p>
     ${Object.entries(CASAS).filter(([id,c])=>!c.rep).map(([id,c])=>`<div class="casaop">${casaSVG(id)}<div><b>${c.nome}</b><div class="d">Entrada <b style="color:#fca5a5">${fmt(c.entrada)}</b> · aluguel ${fmt(c.aluguel)}/mês · ${c.vagas} vagas<br>${c.desc}</div><div class="mini">Sobra pra salários: <b style="color:#4ade80">${fmt(S.grana-c.entrada)}</b></div></div><button class="btn verde" onclick="alugar('${id}')">Alugar</button></div>`).join('')}`);
@@ -2857,6 +3017,7 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>vai(b.dataset.t
 document.querySelectorAll('[data-aba]').forEach(b=>b.onclick=()=>{abaMerc=b.dataset.aba;renderMercado()});
 document.addEventListener('click',e=>{
   const tb=e.target.closest('[data-tit]');if(tb){e.stopPropagation();alternaTitular(+tb.dataset.tit);return}
+  const se=e.target.closest('[data-set]');if(se){setupModal(+se.dataset.set);return}
   const sl=e.target.closest('[data-slot]');if(sl){trocarSkin(+sl.dataset.slot);return}
   const fi=e.target.closest('[data-ficha]');if(fi){ficha(+fi.dataset.ficha);return}
   const ab=e.target.closest('[data-abrir]');if(ab){abrirCaixa(ab.dataset.abrir);return}
@@ -2865,7 +3026,7 @@ document.addEventListener('click',e=>{
 function verAnuncio(){
   let n=3;
   modal(`<h3>Anúncio de teste</h3><div class="vazio" style="height:140px;background:#0f1218;border-radius:8px;flex-direction:column;gap:6px"><b style="font-size:28px" id="ad-n">3</b><span>Aqui entraria o anúncio do portal</span></div>`);
-  const iv=setInterval(()=>{n--;const el=$('#ad-n');if(el)el.textContent=n;if(n<=0){clearInterval(iv);S.boostAte=Math.max(Date.now(),S.boostAte)+10*60000;salvar();fechaModal();toast('Lives rendem x2 por 10 minutos!');renderTudo()}},1000);
+  const iv=setInterval(()=>{n--;const el=$('#ad-n');if(el)el.textContent=n;if(n<=0){clearInterval(iv);S.boostAte=Math.max(Date.now(),S.boostAte)+(10+estE('sabia'))*60000;salvar();fechaModal();toast(`Lives rendem x2 por ${10+estE('sabia')} minutos!`);renderTudo()}},1000);
 }
 function pedeReset(){modal(`<h3>Apagar todo o progresso?</h3><p class="mut" style="font-size:13px">A ORG, jogadores, skins e dinheiro voltam ao começo (volta pra cena da faca). Não tem volta.</p><div class="botoes"><button class="btn verm" onclick="apagarTudo()">Apagar</button><button class="btn" onclick="fechaModal()">Cancelar</button></div>`)}
 window.addEventListener('resize',ajustaCanvas);
