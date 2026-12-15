@@ -569,6 +569,9 @@ const REP_SEG=[0,1500,8000,40000,200000];
 const CASAS={
   apto:{nome:'Apartamento 2 quartos',entrada:3800,aluguel:1800,vagas:6,max:2,moral:-.5,int:0,ini:{},desc:'Apertado: a moral sobe devagar e os cômodos vão só até o nível 2. Tudo começa no nível 1.'},
   casa:{nome:'Casa no subúrbio',entrada:5000,aluguel:2800,vagas:8,max:3,moral:.3,int:4,ini:{treino:2,quartos:2,estudio:2},desc:'Já vem com PCs bons, quarto pra dois e câmera de live (nível 2). Cômodos até o nível 3.'},
+  quarto:{nome:'Quarto dos pais',entrada:0,aluguel:0,vagas:6,max:2,moral:-.3,int:0,ini:{},online:true,so:['dono'],
+    dono:{niv:['Quarto bagunçado','PC bom','Quarto gamer'],up:[0,800,2000],max:3},
+    desc:'O começo: sem aluguel, mas cada jogador treina da própria casa, online. Sai quando tiver dinheiro pra entrada de uma gamehouse.'},
   grande:{nome:'Casa grande',entrada:14000,aluguel:6000,vagas:10,max:3,moral:.6,int:8,rep:3,ini:{treino:2,estudio:2,quartos:3,cozinha:2,lazer:2,internet:2,dono:2},desc:'Tudo nível 2 e quarto individual. Cabe time reserva e, depois, a staff.'},
 };
 const CONTA_FIXA=400,CONTA_PESSOA=120;
@@ -658,6 +661,7 @@ const ICONE_P={
 };
 function icone(nome,cor){return `<svg viewBox="0 0 24 24" fill="none" stroke="${cor||'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONE_P[nome]||ICONE_P.mira}</svg>`}
 function casaSVG(id){
+  if(id==='quarto')return `<svg viewBox="0 0 72 60"><rect x="6" y="8" width="60" height="48" fill="#1c2130" stroke="#4a5266" stroke-width="2"/><rect x="10" y="38" width="26" height="12" rx="2" fill="#3b2a5a"/><rect x="10" y="34" width="9" height="6" rx="2" fill="#e5e7eb"/><rect x="42" y="34" width="20" height="3" fill="#4a5266"/><rect x="45" y="22" width="14" height="10" rx="1" fill="#0d1325" stroke="#8b3fe0" stroke-width="1.5"/><rect x="51" y="32" width="2" height="3" fill="#4a5266"/><rect x="44" y="37" width="2" height="13" fill="#4a5266"/><rect x="58" y="37" width="2" height="13" fill="#4a5266"/><rect x="14" y="14" width="14" height="12" fill="#0d1325" stroke="#4a5266"/></svg>`;
   if(id==='grande')return `<svg viewBox="0 0 72 60"><path d="M4 24L36 4L68 24" fill="none" stroke="#4a5266" stroke-width="3"/><rect x="8" y="23" width="56" height="35" fill="#1c2130" stroke="#4a5266" stroke-width="2"/>${[0,1,2,3].map(c=>`<rect x="${13+c*12}" y="29" width="8" height="7" fill="${c===1?'#a855f7':'#22c55e'}"/><rect x="${13+c*12}" y="42" width="8" height="7" fill="#2a3142"/>`).join('')}<rect x="58" y="8" width="6" height="12" fill="#4a5266"/></svg>`;
   if(id==='apto')return `<svg viewBox="0 0 72 60"><rect x="14" y="6" width="44" height="52" fill="#1c2130" stroke="#4a5266" stroke-width="2"/>${[0,1,2,3].map(r=>[0,1,2].map(c=>`<rect x="${20+c*12}" y="${12+r*11}" width="8" height="7" fill="${(r===2&&c===1)?'#a855f7':'#2a3142'}"/>`).join('')).join('')}<rect x="31" y="49" width="10" height="9" fill="#0f1218"/></svg>`;
   return `<svg viewBox="0 0 72 60"><path d="M8 28L36 8L64 28" fill="none" stroke="#4a5266" stroke-width="3"/><rect x="14" y="27" width="44" height="31" fill="#1c2130" stroke="#4a5266" stroke-width="2"/><rect x="20" y="33" width="10" height="8" fill="#22c55e"/><rect x="42" y="33" width="10" height="8" fill="#a855f7"/><rect x="31" y="44" width="10" height="14" fill="#0f1218"/><rect x="50" y="12" width="6" height="10" fill="#2a3142"/></svg>`;
@@ -783,6 +787,9 @@ const boostAtivo=()=>Date.now()<S.boostAte;
 const tierRank=()=>Math.min(TIERS.length-1,Math.floor(S.rank.pts/100));
 const folha=()=>S.elenco.reduce((a,p)=>a+p.ct.sal,0);
 const casa=()=>CASAS[S.casa]||CASAS.apto;
+const online=()=>!!(S&&S.casa&&casa().online);          // etapa A: time jogando cada um da sua casa
+const cmds=()=>casa().so||Object.keys(COMODOS);          // cômodos que existem na casa atual
+const temC=k=>cmds().includes(k);
 const vagas=()=>casa().vagas;
 const contasMes=()=>Math.round((CONTA_FIXA+(S.comodos?NET_CONTA[S.comodos.internet.n-1]:0)+(CONTA_PESSOA+(S.comodos?COZ_PESSOA[S.comodos.cozinha.n-1]:0))*S.elenco.length)*(1-.03*qStaff('gerente')));
 const gastoMes=()=>folha()+folhaStaff()+investMes()+folhaArena()+aluguel()+contasMes()+(S.emp?S.emp.parcela:0);
@@ -1846,12 +1853,12 @@ function casaCena(){
   return `<div class="casa2 ${noite?'noite':''}"><div class="telhado"><svg viewBox="0 0 300 30" preserveAspectRatio="none"><path d="M3 30L150 3L297 30Z" fill="#1a1530" stroke="#4a5266" stroke-width="2"/></svg>
     <span class="${noite?'lua':'sol'}"></span>
     <div class="net" style="--bc:${corCons(ci.c)}" onclick="comodo('internet')"><svg viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.4" stroke-linecap="round"><path d="M4 10a12 12 0 0 1 16 0M7.5 13.5a7 7 0 0 1 9 0"/><circle cx="12" cy="18" r="1.6" fill="#60a5fa"/></svg>Internet <span class="dots" style="display:flex;gap:2px">${[1,2,3].map(i=>`<i style="width:4px;height:4px;border-radius:50%;background:${i<=ci.n?'#c084fc':'#334155'}"></i>`).join('')}</span></div></div>
-    <div class="andar">${['quartos','estudio','dono'].map(sala).join('')}</div><div class="andar">${['treino','cozinha','lazer'].map(sala).join('')}</div>
+    ${online()?`<div class="andar">${['dono'].map(sala).join('')}</div>`:`<div class="andar">${['quartos','estudio','dono'].map(sala).join('')}</div><div class="andar">${['treino','cozinha','lazer'].map(sala).join('')}</div>`}
     ${fora?'<div class="fora">O time está no camp da capital. Só o dono ficou em casa.</div>':''}</div>`;
 }
 const corCons=c=>c>=50?'#4ade80':c>=20?'#fbbf24':'#ef4444';
 const custoConserto=k=>Math.round((100-S.comodos[k].c)*COMODOS[k].fix*S.comodos[k].n/10*(1-estE('conserto')))*10;
-function gasta(k,v){const c=S.comodos&&S.comodos[k];if(c)c.c=Math.max(0,c.c-v)}
+function gasta(k,v){const c=S.comodos&&S.comodos[k];if(c&&temC(k))c.c=Math.max(0,c.c-v)}
 function consertar(k,quieto){
   const v=custoConserto(k);if(v<=0)return;
   if(S.grana-v<-LIMITE){toast('Passou do limite do banco');return}
@@ -1859,9 +1866,9 @@ function consertar(k,quieto){
   if(!quieto){toast(`${COMODOS[k].nome} consertada: ${fmt(v)}`);salvar();comodo(k);renderTudo()}
 }
 function consertarTudo(){
-  const tot=Object.keys(COMODOS).reduce((a,k)=>a+custoConserto(k),0);if(!tot)return;
+  const tot=cmds().reduce((a,k)=>a+custoConserto(k),0);if(!tot)return;
   if(S.grana-tot<-LIMITE){toast('Passou do limite do banco');return}
-  for(const k in COMODOS)consertar(k,true);toast(`Tudo consertado: ${fmt(tot)}`);salvar();renderTudo();
+  for(const k of cmds())consertar(k,true);toast(`Tudo consertado: ${fmt(tot)}`);salvar();renderTudo();
 }
 function melhorar(k){
   const c=S.comodos[k],D=COMODOS[k];if(c.n>=casa().max){toast('Não cabe nessa casa. Mude pra uma maior.');return}
@@ -1902,8 +1909,8 @@ function casaCorteSVG(){
   return `<svg viewBox="0 0 300 152" class="corte"><path d="M4 36L150 4L300 36" fill="none" stroke="#4a5266" stroke-width="2"/><rect x="4" y="36" width="292" height="112" fill="#11141b" stroke="#4a5266" stroke-width="2"/><line x1="4" y1="89" x2="296" y2="89" stroke="#4a5266" stroke-width="2"/>${g}</svg>`;
 }
 function cardGamehouse(){
-  const C=casa();const tot=Object.keys(COMODOS).reduce((a,k)=>a+custoConserto(k),0);
-  const pior=Object.keys(COMODOS).filter(k=>S.comodos[k].c<50);
+  const C=casa();const tot=cmds().reduce((a,k)=>a+custoConserto(k),0);
+  const pior=cmds().filter(k=>S.comodos[k].c<50);
   return `<div class="card"><div class="tit">Gamehouse<span class="esp"></span><span class="dir">${C.nome} · ${S.elenco.length}/${vagas()} vagas</span></div>
     ${casaCena()}
     <div class="mut mini" style="margin-top:6px">Cada um aparece no cômodo do que está fazendo agora. Toque num cômodo pra consertar, melhorar ou decorar. Borda verde = conservado, amarela = abaixo de 50% (bônus pela metade), vermelha = quase quebrado.${pior.length?` <b style="color:#fde68a">Precisa de conserto: ${pior.map(k=>COMODOS[k].nome).join(', ')}.</b>`:''}</div>
@@ -1913,7 +1920,7 @@ function cardGamehouse(){
 function mudarCasa(){
   const at=S.casa;const rep=reputacao();
   modal(`<h3>Mudar de casa</h3><p class="mut" style="font-size:13px">Você paga a entrada da nova e recebe metade da entrada da atual de volta. PCs, estúdio e internet vão junto; o resto fica com a casa.</p>
-    ${Object.entries(CASAS).map(([id,c])=>{const custo=c.entrada-Math.round(casa().entrada/2);const bloq=c.rep&&rep<c.rep;
+    ${Object.entries(CASAS).filter(([id,c])=>!c.online).map(([id,c])=>{const custo=c.entrada-Math.round(casa().entrada/2);const bloq=c.rep&&rep<c.rep;
       return `<div class="casaop">${casaSVG(id)}<div><b>${c.nome}</b>${id===at?' <span class="mut mini">(atual)</span>':''}<div class="d">Aluguel ${fmt(c.aluguel)}/mês · ${c.vagas} vagas · cômodos até nível ${c.max}<br>${c.desc}</div>${id===at?'':`<div class="mini">Mudança: <b style="color:#fca5a5">${fmt(custo)}</b>${bloq?` · <b style="color:#fde68a">precisa de reputação ${c.rep} estrelas</b>`:''}</div>`}</div>${id===at?'':`<button class="btn verde" ${bloq||S.grana<custo||S.elenco.length>c.vagas?'disabled':''} onclick="fazMudanca('${id}')">Mudar</button>`}</div>`}).join('')}
     <div class="botoes"><button class="btn" onclick="fechaModal()">Fechar</button></div>`);
 }
@@ -2085,7 +2092,7 @@ function olheiroAcha(){
 }
 function gerenteConserta(){
   if(!qStaff('gerente'))return;let tot=0;
-  for(const k in COMODOS)if(S.comodos[k].c<40){const v=custoConserto(k);if(S.grana-v>500){consertar(k,true);tot+=v}}
+  for(const k of cmds())if(S.comodos[k].c<40){const v=custoConserto(k);if(S.grana-v>500){consertar(k,true);tot+=v}}
   if(tot)diario(`O gerente mandou consertar o que estava quebrando: ${fmt(tot)}`);
 }
 
@@ -2945,7 +2952,12 @@ function abreCaixaAbertura(){
 function vendeFaca(){S.grana=10000+colB('grana')+ceoB('grana');S.mes.ini=S.grana;S.etapa='org';salvar();renderTopo();editorOrg(true)}
 function escolheCasa(){
   modal(`<h3>Onde o time vai morar?</h3><p class="mut" style="font-size:13px">Você tem <b style="color:#4ade80">${fmt(S.grana)}</b>. A gamehouse cobra uma entrada agora (caução + PCs) e o aluguel no fim de cada mês. O que sobrar paga os salários.</p>
-    ${Object.entries(CASAS).filter(([id,c])=>!c.rep).map(([id,c])=>`<div class="casaop">${casaSVG(id)}<div><b>${c.nome}</b><div class="d">Entrada <b style="color:#fca5a5">${fmt(c.entrada)}</b> · aluguel ${fmt(c.aluguel)}/mês · ${c.vagas} vagas<br>${c.desc}</div><div class="mini">Sobra pra salários: <b style="color:#4ade80">${fmt(S.grana-c.entrada)}</b></div></div><button class="btn verde" onclick="alugar('${id}')">Alugar</button></div>`).join('')}`);
+    ${Object.entries(CASAS).filter(([id,c])=>!c.rep&&!c.online).map(([id,c])=>`<div class="casaop">${casaSVG(id)}<div><b>${c.nome}</b><div class="d">Entrada <b style="color:#fca5a5">${fmt(c.entrada)}</b> · aluguel ${fmt(c.aluguel)}/mês · ${c.vagas} vagas<br>${c.desc}</div><div class="mini">Sobra pra salários: <b style="color:#4ade80">${fmt(S.grana-c.entrada)}</b></div></div><button class="btn verde" onclick="alugar('${id}')">Alugar</button></div>`).join('')}`);
+}
+function entraQuarto(){
+  S.casa='quarto';S.comodos=novosComodos('quarto');S.etapa='contratar';
+  geraMercado(true);addCraque();salvar();fechaModal(true);renderTopo();vai('mercado');
+  toast('A ORG nasceu no seu quarto. Contrate o time: cada um joga da própria casa.');
 }
 function alugar(id){
   const c=CASAS[id];S.casa=id;S.comodos=novosComodos(id);S.grana-=c.entrada;S.mes.desp.montagem=c.entrada;S.etapa='contratar';
@@ -2990,7 +3002,7 @@ function edSalvar(primeiro){
   ED.sigla=(ED.sigla||siglaDe(ED.nome)).slice(0,3)||siglaDe(ED.nome);
   const dn=($('#ed-dono').value||'').trim().slice(0,14);S.dono.nick=dn||S.dono.nick;delete ED.dono;
   S.org={...ED};ED=null;
-  if(primeiro){S.etapa='casa';salvar();renderTopo();escolheCasa()}
+  if(primeiro){entraQuarto()}
   else{salvar();fechaModal();renderTudo()}
 }
 
