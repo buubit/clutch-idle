@@ -1867,7 +1867,7 @@ function genteNaCasa(){
     else if(tipo==='descanso')[k,c]=folga();
     else if(S.blocoJogo&&!tit.has(p.id)){k='lazer';c='anda'}
     else{k='treino';c='joga'}
-    r[k].push({img:`arte/jog/j${lookDe(p)}.png`,c,nick:p.nick});
+    r[k].push({img:`arte/jog/j${lookDe(p)}.png`,c,nick:p.nick,look:lookDe(p)});
   }
   const D=S.dono;let m=D.modo;if(m!=='descanso'&&D.en<15)m='descanso';
   const [kd,cd]=m==='live'?['estudio','live']:m==='descanso'?folga():['dono','joga'];
@@ -1946,30 +1946,37 @@ function cardGamehouse(){
   const pior=cmds().filter(k=>S.comodos[k].c<50);
   return `<div class="card"><div class="tit">Gamehouse<span class="esp"></span><span class="dir">${C.nome} · ${S.elenco.length}/${vagas()} vagas</span></div>
     ${usa3D()?'<div id="slot3d"></div>':casaCena()}
-    ${online()?`<div class="mut mini" style="margin-top:6px">${usa3D()?'Clique no PC (Mercado), na porta (Mudar de casa), na estante (Troféus), no mural (Agenda) ou na cama (seu quarto). Arraste pra girar.':'Seu quarto: toque nele pra melhorar ou decorar.'} O time joga online, cada um da própria casa.</div>`:`<div class="mut mini" style="margin-top:6px">Cada um aparece no cômodo do que está fazendo agora. Toque num cômodo pra consertar, melhorar ou decorar. Borda verde = conservado, amarela = abaixo de 50% (bônus pela metade), vermelha = quase quebrado.${pior.length?` <b style="color:#fde68a">Precisa de conserto: ${pior.map(k=>COMODOS[k].nome).join(', ')}.</b>`:''}</div>`}
+    ${online()?`<div class="mut mini" style="margin-top:6px">${usa3D()?'Clique no PC (Mercado), na porta (Mudar de casa), na estante (Troféus), no mural (Agenda) ou na cama (seu quarto). Arraste pra girar.':'Seu quarto: toque nele pra melhorar ou decorar.'} O time joga online, cada um da própria casa.</div>`:`<div class="mut mini" style="margin-top:6px">Cada um aparece no cômodo do que está fazendo agora. ${usa3D()?'Clique num cômodo pra consertar, melhorar ou decorar. Na Sala do CEO: PC (Mercado), porta (Mudar de casa), estante (Troféus) e mural (Agenda). Arraste pra girar.':'Toque num cômodo pra consertar, melhorar ou decorar. Borda verde = conservado, amarela = abaixo de 50% (bônus pela metade), vermelha = quase quebrado.'}${pior.length?` <b style="color:#fde68a">Precisa de conserto: ${pior.map(k=>COMODOS[k].nome).join(', ')}.</b>`:''}</div>`}
     <div class="lin2" style="margin-top:8px"><span class="mut mini">Química do time</span>${barra(S.quim,'#22c55e')}<b style="font-size:12px">${Math.round(S.quim)}</b></div>
-    <div class="botoes"><button class="btn verde" ${tot?'':'disabled'} onclick="consertarTudo()">${tot?'Consertar tudo · '+fmt(tot):'Tudo conservado'}</button><button class="btn" onclick="mudarCasa()">Mudar de casa</button>${online()&&tem3D()&&!falhou3D?`<button class="btn" onclick="troca3D()">${usa3D()?'Ver em 2D':'Ver em 3D'}</button>`:''}</div></div>`;
+    <div class="botoes"><button class="btn verde" ${tot?'':'disabled'} onclick="consertarTudo()">${tot?'Consertar tudo · '+fmt(tot):'Tudo conservado'}</button><button class="btn" onclick="mudarCasa()">Mudar de casa</button>${casaTem3D()&&tem3D()&&!falhou3D?`<button class="btn" onclick="troca3D()">${usa3D()?'Ver em 2D':'Ver em 3D'}</button>`:''}</div></div>`;
 }
 /* ---- Sede 3D (etapa A): sede3d.js só é carregado quando a Sede abre no quarto ---- */
 let S3D=null,el3d=null,falhou3D=false,carregando3D=false;
 function tem3D(){if(window.__sem3D||innerWidth<900)return false;if(tem3D.v==null){try{tem3D.v=!!document.createElement('canvas').getContext('webgl2')}catch(e){tem3D.v=false}}return tem3D.v}
-const usa3D=()=>online()&&!!M&&M.casa3d!==false&&tem3D()&&!falhou3D;
-function estado3D(){const t=S.st.titulos;return {nivel:S.comodos.dono.n,corCamiseta:(CEO[S.run&&S.run.ceo]||CEO.neg).cor,noite:S.cal.bloco===2,
-  trofeus:Object.values(t).reduce((a,b)=>a+b,0),podeMudar:S.grana>=CASAS.apto.entrada}}
+const casaTem3D=()=>!!S&&(S.casa==='quarto'||S.casa==='apto');          // etapa A + B; subúrbio e Gamehouse na etapa D
+const usa3D=()=>casaTem3D()&&!!M&&M.casa3d!==false&&tem3D()&&!falhou3D;
+function estado3D(){const t=S.st.titulos;const quarto=S.casa==='quarto';
+  const prox=quarto?CASAS.apto.entrada:CASAS.casa.entrada-Math.round(casa().entrada/2);
+  const niveis={};for(const k of cmds())if(S.comodos[k])niveis[k]=S.comodos[k].n;
+  const {r}=genteNaCasa();const gente=[];
+  for(const k in r)for(const x of r[k]){const ceo=/dono/.test(x.c);if(quarto&&!ceo)continue;gente.push({k,c:x.c,look:x.look,ceo})}
+  return {niveis,nomes:Object.fromEntries(cmds().map(k=>[k,defC(k).nome])),gente,corOrg:S.org&&S.org.c1,
+    corCamiseta:(CEO[S.run&&S.run.ceo]||CEO.neg).cor,noite:S.cal.bloco===2,trofeus:Object.values(t).reduce((a,b)=>a+b,0),podeMudar:S.grana>=prox,
+    deco:{ar:!!(S.deco&&S.deco.cadeira),quadro:!!(S.deco&&S.deco.monitor)}}}
 function encaixa3D(){
   const slot=$('#slot3d');
   if(!slot){if(S3D&&S3D.montado()&&(!usa3D()||!S.comodos)){S3D.desmonta();el3d=null}return}
   if(!el3d){el3d=document.createElement('div');el3d.className='casa3d'}
   if(el3d.parentNode!==slot)slot.appendChild(el3d);
-  if(S3D&&S3D.montado()){S3D.atualiza(estado3D());return}
+  if(S3D&&S3D.montado()){if(!S3D.casaMontada||S3D.casaMontada()===S.casa){S3D.atualiza(estado3D());return}S3D.desmonta()}
   if(carregando3D)return;carregando3D=true;
-  import('./sede3d.js?v=a1').then(m=>{S3D=m;return m.monta(el3d,{aoClicar:clica3D,ativo:()=>telaAtual==='sede'&&!!el3d&&el3d.isConnected&&!document.hidden})})
-    .then(()=>{carregando3D=false;if(S.comodos&&online())S3D.atualiza(estado3D())})
+  import('./sede3d.js?v=b3').then(m=>{S3D=m;return m.monta(el3d,{casa:S.casa,aoClicar:clica3D,ativo:()=>telaAtual==='sede'&&!!el3d&&el3d.isConnected&&!document.hidden})})
+    .then(()=>{carregando3D=false;if(S.comodos&&casaTem3D()){if(S3D.casaMontada&&S3D.casaMontada()!==S.casa)encaixa3D();else S3D.atualiza(estado3D())}})
     .catch(e=>{carregando3D=false;falhou3D=true;console.warn('Sede 3D desligada, usando o 2D:',e);if(telaAtual==='sede')renderSede()});
 }
 function clica3D(a){
   if(modalAberto())return;
-  if(a==='pc')vai('mercado');else if(a==='porta')mudarCasa();else if(a==='estante')verTrofeus();else if(a==='quadro')vai('agenda');else comodo('dono');
+  if(a==='pc')vai('mercado');else if(a==='porta')mudarCasa();else if(a==='estante')verTrofeus();else if(a==='quadro')vai('agenda');else if(a.startsWith('comodo:')&&cmds().includes(a.slice(7)))comodo(a.slice(7));else comodo('dono');
 }
 function verTrofeus(){modal(`<h3>Troféus da ORG</h3>${trofeusHTML()||'<p class="mut" style="font-size:13px">Nenhum troféu ainda. Ganhe uma copa e ele aparece na estante do quarto.</p>'}<div class="botoes"><button class="btn" onclick="fechaModal()">Fechar</button></div>`)}
 function troca3D(){M.casa3d=M.casa3d===false;salvaMeta();renderTudo()}
