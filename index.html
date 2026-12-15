@@ -575,6 +575,8 @@ const CASAS={
   grande:{nome:'Casa grande',entrada:14000,aluguel:6000,vagas:10,max:3,moral:.6,int:8,rep:3,ini:{treino:2,estudio:2,quartos:3,cozinha:2,lazer:2,internet:2,dono:2},desc:'Tudo nível 2 e quarto individual. Cabe time reserva e, depois, a staff.'},
 };
 const CONTA_FIXA=400,CONTA_PESSOA=120;
+// etapa A: time jogando online, cada um da sua casa (quarto dos pais). Números ajustados pela simulação.
+const ONLINE={treino:.75,live:.75,sono:1,net:.03,quimDia:-.12,conta:200};
 const LIMITE=1500;           // dá pra pagar inscrição até R$ 1.500 no vermelho
 const STAFF=[
   ['Treinador','Sala do dono nível 1 + R$ 2.500/mês','monta a rotina sozinho, +evolução'],
@@ -791,7 +793,7 @@ const online=()=>!!(S&&S.casa&&casa().online);          // etapa A: time jogando
 const cmds=()=>casa().so||Object.keys(COMODOS);          // cômodos que existem na casa atual
 const temC=k=>cmds().includes(k);
 const vagas=()=>casa().vagas;
-const contasMes=()=>Math.round((CONTA_FIXA+(S.comodos?NET_CONTA[S.comodos.internet.n-1]:0)+(CONTA_PESSOA+(S.comodos?COZ_PESSOA[S.comodos.cozinha.n-1]:0))*S.elenco.length)*(1-.03*qStaff('gerente')));
+const contasMes=()=>online()?Math.round(ONLINE.conta*(1-.03*qStaff('gerente'))):Math.round((CONTA_FIXA+(S.comodos?NET_CONTA[S.comodos.internet.n-1]:0)+(CONTA_PESSOA+(S.comodos?COZ_PESSOA[S.comodos.cozinha.n-1]:0))*S.elenco.length)*(1-.03*qStaff('gerente')));
 const gastoMes=()=>folha()+folhaStaff()+investMes()+folhaArena()+aluguel()+contasMes()+(S.emp?S.emp.parcela:0);
 const folego=()=>{const g=gastoMes();return g>0?Math.floor(Math.max(0,S.grana)/(g/DIAS_MES)):99};
 const diasProPagamento=()=>DIAS_MES-S.cal.dia;
@@ -920,7 +922,7 @@ function fimDia(){
   S.imagem+=(60+deco('imagem')+estE('imagem')-S.imagem)*(.02+.012*qStaff('social'));
   S.dono.en=clamp(S.dono.en+30+deco('donoEn')+Math.max(0,efC('dono'))*1.25,0,100);
   const tox=S.elenco.filter(p=>p.traco==='Tóxico').length;const cp=campNoDia(S.cal.dia);
-  S.quim=clamp(S.quim+(35-S.quim)*.02+Math.max(0,efC('lazer'))*.2-tox*.25+(cp?cp.quim:0)+deco('quim')+estE('quimDia'),0,100);if(estE('quimMin'))S.quim=Math.max(S.quim,50);if(estE('hype'))S.hype=Math.max(S.hype,30);if(estE('peneira')&&S.cal.dia%7===3)renovaPeneira();
+  S.quim=clamp(S.quim+(35-S.quim)*.02+Math.max(0,efC('lazer'))*.2-tox*.25+(cp?cp.quim:0)+deco('quim')+estE('quimDia')+(online()?ONLINE.quimDia:0),0,100);if(estE('quimMin'))S.quim=Math.max(S.quim,50);if(estE('hype'))S.hype=Math.max(S.hype,30);if(estE('peneira')&&S.cal.dia%7===3)renovaPeneira();
   for(const k in GASTO)if(k!=='treino'&&k!=='estudio')gasta(k,GASTO[k]);
   if(cp&&cp.i===cp.dias-1){S.hype=Math.min(100,S.hype+cp.hype);diario(`Fim do ${cp.nome}`);S.camp=null}
   if(S.cal.dia<DIAS_MES-1)sorteiaEvento();
@@ -1310,7 +1312,7 @@ function cardDinheiro(){
   const sobra=S.grana-g;
   return `<div class="card"><div class="tit">Dinheiro<span class="esp"></span><span class="dir">pagamento no dia ${DIAS_MES} (faltam ${dpp} dias)</span></div>
     <div class="fin"><div><b style="color:${S.grana<0?'#ef4444':'#4ade80'}">${fmt(S.grana)}</b><span>caixa</span></div><div><b style="color:#fca5a5">${fmt(g)}</b><span>conta do mês</span></div><div><b class="folego" style="color:${f>=dpp?'#4ade80':f>=10?'#fbbf24':'#ef4444'};font-size:22px">${f}</b><span>dias de fôlego</span></div></div>
-    <div class="mut mini" style="margin-top:8px">Conta do mês = salários ${fmt(folha())} + aluguel ${fmt(aluguel())} + contas ${fmt(contasMes())} (luz, internet e comida)${folhaStaff()?` + staff ${fmt(folhaStaff())}`:''}${folhaArena()?` + ARENA ${fmt(folhaArena())}`:''}${investMes()?` + investimentos ${fmt(investMes())}`:''}${S.emp?` + parcela ${fmt(S.emp.parcela)} (faltam ${S.emp.restam})`:''}. Se pagasse hoje, sobraria <b style="color:${sobra<0?'#ef4444':'#4ade80'}">${fmt(sobra)}</b>.</div>
+    <div class="mut mini" style="margin-top:8px">Conta do mês = salários ${fmt(folha())} + aluguel ${fmt(aluguel())} + contas ${fmt(contasMes())} (${online()?'internet e luz do PC; o time come em casa':'luz, internet e comida'})${folhaStaff()?` + staff ${fmt(folhaStaff())}`:''}${folhaArena()?` + ARENA ${fmt(folhaArena())}`:''}${investMes()?` + investimentos ${fmt(investMes())}`:''}${S.emp?` + parcela ${fmt(S.emp.parcela)} (faltam ${S.emp.restam})`:''}. Se pagasse hoje, sobraria <b style="color:${sobra<0?'#ef4444':'#4ade80'}">${fmt(sobra)}</b>.</div>
     <div class="mut mini" style="margin-top:4px">Este mês entrou <b style="color:#4ade80">${fmt(rec)}</b> (prêmios ${fmt(m.rec.premios)} · lives ${fmt(m.rec.lives)}${m.rec.skins?' · skins '+fmt(m.rec.skins):''}).</div>
     ${!S.emp&&S.etapa==='jogo'&&S.grana<2000?`<button class="btn peq" style="margin-top:8px" onclick="pedeEmprestimo()">Pedir empréstimo de ${fmt(EMP.valor)}</button>`:''}${S.cal.mes===1?`<div class="resp" style="margin-top:8px">Meta do mês 1: chegar no dia ${DIAS_MES} e pagar tudo sem ficar negativo. Prêmio: 1 caixa rara.</div>`:''}</div>`;
 }
@@ -1543,7 +1545,7 @@ function atualizaNeg(){
   for(const [k,f] of [['sal',v=>fmt(v)],['prem',v=>v+'%'],['horas',v=>v+' h'],['liveOrg',v=>v+'%']]){const el=$('#nv-'+k);if(el)el.textContent=f(of[k])}
   const s=interesse(p,of);const bar=$('#int-bar');if(bar){bar.style.width=clamp(s,2,100)+'%';bar.style.background=corInter(s)}
   const t=$('#nv-int');if(t){t.textContent=s>=50?'vai assinar':s>=30?'pensando':'nem pensar';t.style.color=corInter(s)}
-  const c=$('#neg-custo');if(c){const novaConta=gastoMes()-(NG.origem==='renova'?p.ct.sal:0)+of.sal+(NG.origem==='renova'?0:CONTA_PESSOA);const luvas=NG.origem==='livres'?of.sal:0;
+  const c=$('#neg-custo');if(c){const novaConta=gastoMes()-(NG.origem==='renova'?p.ct.sal:0)+of.sal+(NG.origem==='renova'||online()?0:CONTA_PESSOA);const luvas=NG.origem==='livres'?of.sal:0;
     c.innerHTML=`Conta do mês vai pra <b style="color:#fca5a5">${fmt(novaConta)}</b>${luvas?` · luvas agora: <b>${fmt(luvas)}</b>`:''}${NG.origem==='estrelas'?` · multa agora: <b>${fmt(p.multa)}</b>`:''} · live dele deve render ~${fmt(liveBruto(p)*Math.min(of.horas,p.desejo.liveMax)/HORAS_LIVE*of.liveOrg/100*4)}/mês pra ORG.`}
 }
 function contraproposta(p,of){
@@ -1808,6 +1810,8 @@ const GASTO={treino:.55,estudio:.35,quartos:.3,cozinha:.35,lazer:.2,internet:.15
 function novosComodos(id){const ini=CASAS[id].ini;const o={};for(const k in COMODOS)o[k]={n:ini[k]||1,c:100};return o}
 function efC(k){
   if(!S.comodos)return COMODOS[k].val[0];
+  if(online()&&k!=='dono'){const b=COMODOS[k].val[0];
+    return k==='treino'?b*ONLINE.treino:k==='estudio'?b*ONLINE.live:k==='quartos'?ONLINE.sono:k==='internet'?b+ONLINE.net:0}
   const c=S.comodos[k],D=COMODOS[k],b=D.val[0],v=D.val[Math.min(D.val.length,c.n+(k==='cozinha'?estE('coz'):k==='quartos'?estE('quarto'):0))-1];
   if(k==='internet')return v+(c.c<50?.02:0)+(c.c<20?.05:0);
   let x=c.c>=50?v:b+(v-b)/2;
