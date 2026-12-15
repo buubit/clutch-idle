@@ -7,3 +7,5 @@
 !arte/*.png
 !arte/jog/
 !arte/jog/*.png
+!arte/deco/
+!arte/deco/*.png

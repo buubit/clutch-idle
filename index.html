@@ -379,6 +379,23 @@ svg.arma .brilho{mix-blend-mode:screen}
   .res{grid-template-columns:repeat(10,1fr)}
   body.lobby #app{max-width:1280px}
 }
+
+/* ===== F10 ===== */
+.decos{position:absolute;inset:0;pointer-events:none}
+.decos img{position:absolute;transform:translateX(-50%);image-rendering:pixelated;width:auto!important;aspect-ratio:auto!important;border:0!important;border-radius:0!important;object-fit:contain;display:block}
+.decos img.n2{filter:drop-shadow(0 0 2px #a855f7)}.decos img.n3{filter:drop-shadow(0 0 2px #4ade80) drop-shadow(0 0 5px #4ade8088)}
+.dw{position:relative}
+.dec-l{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #ffffff10}
+.dec-i{width:46px;height:46px;border-radius:8px;background:var(--panel2);display:grid;place-items:center;flex-shrink:0}
+.dec-i img{max-width:40px;max-height:40px;image-rendering:pixelated}
+.dec-i.falta img{opacity:.45;filter:grayscale(1)}.dec-i.n2{box-shadow:inset 0 0 0 1.5px #a855f7}.dec-i.n3{box-shadow:inset 0 0 0 1.5px #22c55e,0 0 8px #22c55e55}
+.dec-l .btn{line-height:1.25;text-align:center;flex-shrink:0}
+.cols{display:flex;flex-direction:column;gap:5px}
+.col-l{display:flex;gap:8px;align-items:center;background:var(--panel2);border-radius:8px;padding:5px 8px;font-size:12px;border:1px solid transparent}
+.col-l.on{border-color:#22c55e66;background:linear-gradient(90deg,#22c55e14,var(--panel2))}
+.col-m{display:flex;gap:2px;flex-shrink:0}.col-m img{width:28px;height:28px;object-fit:contain;image-rendering:pixelated}.col-m img.falta{filter:brightness(0) opacity(.35)}
+.miss{display:flex;flex-direction:column;gap:6px}
+.ms{display:flex;gap:10px;align-items:center;background:var(--panel2);border-radius:8px;padding:7px 9px;font-size:12px}.ms.pego{opacity:.55}
 /* ===== PC (navegador) ===== */
 @media (min-width:900px){
   #app{max-width:1440px;padding:0 28px 32px 236px}
@@ -721,7 +738,7 @@ let S=null;
 const novoMes=(ini)=>({ini:ini||0,horasLive:0,copas:0,segIni:S&&S.seg||0,vitIni:S&&S.st?S.st.vit:0,rec:{premios:0,lives:0,skins:0,vendas:0,patroc:0,emprestimo:0,liga:0},desp:{salarios:0,aluguel:0,contas:0,inscr:0,multas:0,luvas:0,montagem:0,skins:0,conserto:0,obra:0,camp:0,emprestimo:0,staff:0,invest:0,transf:0,arena:0}});
 const copaVazia=()=>({ins:false,fase:0,elim:false,adv:[]});
 function novoEstado(){
-  S={v:'f1',etapa:'lobby',run:null,org:null,casa:null,grana:0,seg:0,hype:0,uid:1,pid:1,boostAte:0,ultimo:Date.now(),vel:2,pausa:false,travado:false,
+  S={v:'f1',etapa:'lobby',run:null,deco:{},org:null,casa:null,grana:0,seg:0,hype:0,uid:1,pid:1,boostAte:0,ultimo:Date.now(),vel:2,pausa:false,travado:false,
     elenco:[],tit:[],inv:[],caixas:{comum:0,rara:0},
     cal:{mes:1,dia:0,bloco:0,t:0,faltas:[],subst:null},blocoJogo:false,
     agenda:PRESETS.equilibrado.g.map(d=>d.slice()),
@@ -828,9 +845,9 @@ function iniciaBloco(){
 }
 function aplicaAtividade(tipo){
   const A=ATIV[tipo];const cp=campNoDia(S.cal.dia);const MM=mentorMult(tipo);
-  const TM=MM*(cp&&cp.tipo==='capital'?1.45:efC('treino'))*(cp?cp.mult:1)*(1+.06*qStaff('treinador'))*(S.invest&&S.invest.ct?1.25:1);const PF=(1-.05*qStaff('preparador'))*(S.invest&&S.invest.ct?.9:1);
+  const TM=MM*(1+deco('treino')+colB('treino'))*(cp&&cp.tipo==='capital'?1.45:efC('treino'))*(cp?cp.mult:1)*(1+.06*qStaff('treinador'))*(S.invest&&S.invest.ct?1.25:1);const PF=(1-deco('treinoEn'))*(1-.05*qStaff('preparador'))*(S.invest&&S.invest.ct?.9:1);
   if((A.attrs||tipo==='scrim')&&!(cp&&cp.tipo==='capital'))gasta('treino',A.attrs?GASTO.treino:.25);
-  if(A.attrs){
+  if(A.attrs){missao('treino');
     for(const p of S.elenco){
       if(p.lesao)continue;
       const gr=p.traco==='Grinder'?1.3:1;
@@ -838,7 +855,7 @@ function aplicaAtividade(tipo){
       for(const k of A.attrs)cresce(p,k,g*(PESOS[p.funcao][k]>=.2?1.1:1));
       p.energia=clamp(p.energia+A.en*gr*PF,0,100);p.treinou=true;
     }
-  }else if(tipo==='scrim'){
+  }else if(tipo==='scrim'){missao('treino');
     const tit=titulares();let res='';
     if(tit.length>=5){const t=tierRank();const riv=rivalTime(27+t*7+(cp&&cp.tipo==='capital'?5:0),t);const ch=chancePartida(chanceRodada(forcaTime(tit),forcaTime(riv.jogadores,riv.skinB)),0,0);const v=Math.random()<ch;res=v?'venceu':'perdeu';
       for(const p of tit)p.moral=clamp(p.moral+(v?1.5:-1),0,100);diario(`Scrim contra ${esc(riv.nome)}: ${res}`);S.quim=Math.min(100,S.quim+.6)}
@@ -851,11 +868,11 @@ function aplicaAtividade(tipo){
       if(p.lesao)continue;
       if(S.cal.faltas.includes(p.id)){faltou.push(p.nick);p.energia=clamp(p.energia+5,0,100);continue}
       const b=liveBruto(p)*(boostAtivo()?2:1);const org=b*p.ct.liveOrg/100;tot+=org;
-      const sg=ganhoSegLive(p)*(1+.08*qStaff('social'));p.seg+=sg;S.seg+=sg*.15;
+      const sg=ganhoSegLive(p)*(1+.08*qStaff('social'))*(1+deco('seg'));p.seg+=sg;S.seg+=sg*.15;
       p.liveSem+=HORAS_LIVE;S.mes.horasLive+=HORAS_LIVE;p.energia=clamp(p.energia+A.en,0,100);
       if(p.traco==='Tóxico'&&Math.random()<.04){const perda=Math.round(p.seg*.08);p.seg-=perda;S.hype=Math.max(0,S.hype-8);mudaImagem(-6);diario(`Polêmica na live de ${esc(p.nick)}: −${fmtN(perda)} seguidores`)}
     }
-    tot*=MM;S.grana+=tot;S.mes.rec.lives+=tot;
+    tot*=MM*(1+deco('live'));missao('live');S.grana+=tot;S.mes.rec.lives+=tot;
     diario(`Lives renderam ${fmt(tot)} pra ORG${faltou.length?' · faltou: '+faltou.map(esc).join(', '):''}`);
   }else if(tipo==='descanso'){
     for(const p of S.elenco){p.energia=clamp(p.energia+A.en*MM,0,100);p.moral=clamp(p.moral+2*MM,0,100)}
@@ -879,15 +896,15 @@ function fimDia(){
   for(const p of S.elenco){
     if(p.lesao){p.lesao--;if(p.lesao<=0){delete p.lesao;diario(`${esc(p.nick)} voltou a jogar`)}}
     const coz=efC('cozinha'),laz=efC('lazer');
-    p.energia=clamp(p.energia+SONO*efC('quartos')+coz*3,0,100);
-    p.moral=clamp(p.moral+(60-p.moral)*.08+C.moral+coz*.5+laz*.6,0,100);
+    p.energia=clamp(p.energia+SONO*efC('quartos')+coz*3+deco('sono')+deco('diaEn'),0,100);
+    p.moral=clamp(p.moral+(60-p.moral)*.08+C.moral+coz*.5+laz*.6+deco('diaMoral'),0,100);
     if(qStaff('psicologo'))p.moral=Math.max(p.moral,8+qStaff('psicologo')*6);
   }
   S.hype*=.93;
-  S.imagem+=(60-S.imagem)*(.02+.012*qStaff('social'));
-  S.dono.en=clamp(S.dono.en+30+Math.max(0,efC('dono'))*1.25,0,100);
+  S.imagem+=(60+deco('imagem')-S.imagem)*(.02+.012*qStaff('social'));
+  S.dono.en=clamp(S.dono.en+30+deco('donoEn')+Math.max(0,efC('dono'))*1.25,0,100);
   const tox=S.elenco.filter(p=>p.traco==='Tóxico').length;const cp=campNoDia(S.cal.dia);
-  S.quim=clamp(S.quim+(35-S.quim)*.02+Math.max(0,efC('lazer'))*.2-tox*.25+(cp?cp.quim:0),0,100);
+  S.quim=clamp(S.quim+(35-S.quim)*.02+Math.max(0,efC('lazer'))*.2-tox*.25+(cp?cp.quim:0)+deco('quim'),0,100);
   for(const k in GASTO)if(k!=='treino'&&k!=='estudio')gasta(k,GASTO[k]);
   if(cp&&cp.i===cp.dias-1){S.hype=Math.min(100,S.hype+cp.hype);diario(`Fim do ${cp.nome}`);S.camp=null}
   if(S.cal.dia<DIAS_MES-1)sorteiaEvento();
@@ -1139,7 +1156,7 @@ function posPausa(){
   if(P.fase==='fimPartida'){P.fase='parada';fimBloco()}
 }
 function fimPartida(){
-  const venceu=P.placar[0]>P.placar[1];const j=P.jogo;const tit=titulares();
+  const venceu=P.placar[0]>P.placar[1];const j=P.jogo;if(venceu)missao('vit');const tit=titulares();
   let premio=0,segOrg=0;const extras=[];let titulo;
   if(j.tipo==='rank'){
     const t=tierRank();
@@ -1164,11 +1181,12 @@ function fimPartida(){
     }
     if(j.id==='major'&&j.fase===3){S.liga.mundial=S.cal.mes+1;extras.push('convite pro Mundial');diario('<b>Convite pro MUNDIAL!</b> É na sexta da última semana do mês que vem.')}
     if(j.id==='mundial'&&j.fase===3&&venceu){diario('<b>CAMPEÕES DO MUNDO!</b> A ORG que começou com uma faca de R$ 10 mil chegou no topo.');setTimeout(()=>{if(S.org&&S.etapa==='jogo'&&!(S.run&&S.run.fimPend))modal(`<h3 style="text-align:center;color:#fbbf24">CAMPEÕES DO MUNDO</h3><div style="text-align:center">${escudoSVG(S.org,96)}</div><p style="text-align:center;font-size:14px">A ${esc(S.org.nome)} começou com uma faca de R$ 10 mil e um apartamento apertado. Agora é a melhor ORG do mundo.</p><div class="botoes"><button class="btn verde largo" onclick="fechaModal(true)">Continuar a run</button></div>`)},400)}
+    if(venceu&&j.fase===3)missao('copa');
     if(j.id==='mundial'&&S.run){if(venceu&&j.fase===3){S.run.mundSeg++;S.run.mundMes=S.cal.mes;if(S.run.mundSeg>=5)S.run.fimPend='lenda'}else if(!venceu)S.run.fimPend='mundial'}
     titulo=venceu&&j.fase===3?(j.id==='mundial'?'CAMPEÃO DO MUNDO!':'CAMPEÃO!'):venceu?'CLASSIFICADO':'ELIMINADO';
   }
   let parteOrg=0;
-  if(premio){const parteJog=tit.reduce((a,p)=>a+premio/5*p.ct.prem/100,0);parteOrg=premio-parteJog;S.grana+=parteOrg;S.mes.rec.premios+=parteOrg}
+  if(premio){const parteJog=tit.reduce((a,p)=>a+premio/5*p.ct.prem/100,0);parteOrg=(premio-parteJog)*(1+colB('premio'));S.grana+=parteOrg;S.mes.rec.premios+=parteOrg}
   S.seg+=segOrg;
   if(venceu)S.st.vit++;else S.st.der++;
   for(const p of tit){
@@ -1480,7 +1498,7 @@ function interesse(p,of){
   s+=of.horas>d.liveMax?-(of.horas-d.liveMax)*3:Math.min(d.liveMax-of.horas,10)*.3;
   s+=of.liveOrg>d.liveOrgMax?-(of.liveOrg-d.liveOrgMax)*1:(d.liveOrgMax-of.liveOrg)*.2;
   s-=Math.abs(DURS.indexOf(of.meses)-DURS.indexOf(d.dur))*4;
-  s+=(reputacao()-1)*3+(casa().int||0)+Math.max(0,efC('dono'))+2;
+  s+=(reputacao()-1)*3+(casa().int||0)+Math.max(0,efC('dono'))+2+deco('neg');
   if(p.achado)s+=5;if(p.testado)s+=8;if(NG&&NG.origem==='estrelas')s-=8+Math.max(0,4-reputacao())*4-(naLiga()?6:0);
   if(NG&&NG.origem==='renova')s+=(p.moral-60)*.3;
   return s;
@@ -1543,7 +1561,7 @@ function assina(p,of){
     if(NG.origem==='estrelas'){S.grana-=p.multa;S.mes.desp.transf+=p.multa;diario(`Multa de ${fmt(p.multa)} paga pra ${esc(p.orgAtual)}`);delete p.multa;delete p.orgAtual}
     delete p.base;
     p.ct={...of};p.moral=70;delete p.potVis;delete p.vis;delete p.ovrVis;delete p.ate;if(S.teste&&S.teste.pid===p.id)S.teste=null;
-    S.elenco.push(p);S.merc[NG.origem]=S.merc[NG.origem].filter(x=>x!==p);
+    missao('contrata');S.elenco.push(p);S.merc[NG.origem]=S.merc[NG.origem].filter(x=>x!==p);
     if(S.tit.length<5)S.tit.push(p.id);
     toast(`<b>${esc(p.nick)}</b> assinou! Potencial real: ${p.pot}`);if(p.achado)S.dono.contratou=(S.dono.contratou||0)+1;diario(`${esc(p.nick)} assinou: ${fmt(of.sal)}/mês por ${of.meses} meses`);
   }
@@ -1813,7 +1831,7 @@ function casaCena(){
   const sala=k=>{const c=S.comodos[k];const g=r[k];const mx=k==='treino'||k==='quartos'?6:4;
     const lst=g.slice(0,mx).map((x,i)=>`<span class="pz ${x.c}" title="${esc(x.nick)}" style="animation-delay:-${(i*2.3+k.length).toFixed(1)}s"><img src="${x.img}" alt="" style="animation-delay:-${(i*.41).toFixed(2)}s"></span>`).join('')+(g.length>mx?`<span class="mais">+${g.length-mx}</span>`:'');
     return `<div class="sala ${c.c<20?'quebrada':c.c<50?'gasta':''} ${artC(k,c.n).cls}" style="--bc:${corCons(c.c)}" onclick="comodo('${k}')"><div class="bg" style="background-image:url(${artC(k,c.n).src})"></div>
-      <div class="gente">${lst}</div>${k==='estudio'&&g.some(x=>x.c.includes('live'))?'<span class="aovivo">AO VIVO</span>':''}
+      ${decosHTML(k)}<div class="gente">${lst}</div>${k==='estudio'&&g.some(x=>x.c.includes('live'))?'<span class="aovivo">AO VIVO</span>':''}
       <div class="rl">${ROT_C[k]}<span class="dots">${[1,2,3].map(i=>`<i class="${i<=c.n?'on':''}"></i>`).join('')}</span></div></div>`};
   const ci=S.comodos.internet;
   return `<div class="casa2 ${noite?'noite':''}"><div class="telhado"><svg viewBox="0 0 300 30" preserveAspectRatio="none"><path d="M3 30L150 3L297 30Z" fill="#1a1530" stroke="#4a5266" stroke-width="2"/></svg>
@@ -1847,11 +1865,12 @@ function comodo(k){
   const prox=c.n<3?D.val[c.n]:null;
   modal(`<h3>${D.nome}</h3>
     <div class="lin2"><span class="niv">${[1,2,3].map(i=>`<i class="${i<=c.n?'on':''}"></i>`).join('')}</span><b>${D.niv[c.n-1]}</b><span class="esp"></span><span class="mut mini">nível ${c.n}/${max}</span></div>
-    ${ARTE_C[k]?`<div class="cm-arte"><figure><img src="${artC(k,c.n).src}" alt=""><figcaption>Agora: ${D.niv[c.n-1]}</figcaption></figure>${c.n<3?`<figure class="prx"><img src="${artC(k,c.n+1).src}" alt=""><figcaption>Próximo: ${D.niv[c.n]}</figcaption></figure>`:''}</div>`:''}
+    ${ARTE_C[k]?`<div class="cm-arte"><figure><div class="dw"><img src="${artC(k,c.n).src}" alt="">${decosHTML(k)}</div><figcaption>Agora: ${D.niv[c.n-1]}</figcaption></figure>${c.n<3?`<figure class="prx"><div class="dw"><img src="${artC(k,c.n+1).src}" alt="">${decosHTML(k)}</div><figcaption>Próximo: ${D.niv[c.n]}</figcaption></figure>`:''}</div>`:''}
     <div class="lin2" style="margin-top:8px"><span class="mut mini" style="width:86px">Conservação</span>${barra(c.c,corCons(c.c))}<b style="color:${corCons(c.c)}">${Math.round(c.c)}%</b></div>
     <div class="resp" style="margin-top:10px">Agora: ${D.txt(efC(k))}.${c.c<50&&c.n>1?' <b style="color:#fbbf24">Abaixo de 50%: o bônus do nível cai pela metade.</b>':''}${c.c<20?' <b style="color:#ef4444">Quase quebrado.</b>':''}</div>
     <div class="mut mini" style="margin-top:6px">Dá ${D.efeito}. Gasta com o uso; conserto deixa em 100%.</div>
     ${prox!==null?`<div class="mut mini" style="margin-top:6px">Próximo nível: <b style="color:#e7e9ef">${D.niv[c.n]}</b> (${D.txt(prox)}) · obra de ${fmt(D.up[c.n])}${c.n>=max?' · <b style="color:#fde68a">não cabe nessa casa</b>':''}</div>`:''}
+    ${decoModal(k)}
     <div class="botoes">${fix>0?`<button class="btn verde" onclick="consertar('${k}')">Consertar · ${fmt(fix)}</button>`:''}${prox!==null&&c.n<max?`<button class="btn roxo" ${S.grana<D.up[c.n]?'disabled':''} onclick="melhorar('${k}')">Melhorar · ${fmt(D.up[c.n])}</button>`:''}<button class="btn" onclick="fechaModal()">Fechar</button></div>`);
 }
 /* corte lateral da casa: cada cômodo é um retângulo (vira sprite na F4) */
@@ -1878,7 +1897,7 @@ function cardGamehouse(){
   const pior=Object.keys(COMODOS).filter(k=>S.comodos[k].c<50);
   return `<div class="card"><div class="tit">Gamehouse<span class="esp"></span><span class="dir">${C.nome} · ${S.elenco.length}/${vagas()} vagas</span></div>
     ${casaCena()}
-    <div class="mut mini" style="margin-top:6px">Cada um aparece no cômodo do que está fazendo agora. Toque num cômodo pra consertar ou melhorar. Borda verde = conservado, amarela = abaixo de 50% (bônus pela metade), vermelha = quase quebrado.${pior.length?` <b style="color:#fde68a">Precisa de conserto: ${pior.map(k=>COMODOS[k].nome).join(', ')}.</b>`:''}</div>
+    <div class="mut mini" style="margin-top:6px">Cada um aparece no cômodo do que está fazendo agora. Toque num cômodo pra consertar, melhorar ou decorar. Borda verde = conservado, amarela = abaixo de 50% (bônus pela metade), vermelha = quase quebrado.${pior.length?` <b style="color:#fde68a">Precisa de conserto: ${pior.map(k=>COMODOS[k].nome).join(', ')}.</b>`:''}</div>
     <div class="lin2" style="margin-top:8px"><span class="mut mini">Química do time</span>${barra(S.quim,'#22c55e')}<b style="font-size:12px">${Math.round(S.quim)}</b></div>
     <div class="botoes"><button class="btn verde" ${tot?'':'disabled'} onclick="consertarTudo()">${tot?'Consertar tudo · '+fmt(tot):'Tudo conservado'}</button><button class="btn" onclick="mudarCasa()">Mudar de casa</button></div></div>`;
 }
@@ -2398,12 +2417,13 @@ function salvaMeta(){if(apagando)return;try{localStorage.setItem(META_KEY,JSON.s
 function runNova(){M.run++;const deck=M.deck.filter(id=>id&&M.col[id]).map(id=>({id,nv:M.col[id].nv}));
   return {n:M.run,deck,craque:M.craque&&M.col[M.craque]?{id:M.craque,nv:M.col[M.craque].nv}:null,lenda:M.lenda!=null&&M.lendas[M.lenda]?M.lendas[M.lenda]:null,conq:{},cp:0,mundSeg:0,verm:0,fimPend:null,amiz:{},oferta:null}}
 function migraF9(){
+  if(!S.deco)S.deco={};
   if(S.etapa==='abertura'&&!S.org){S.etapa='lobby';S.run=null;return}
   if(S.run===undefined){S.run=S.etapa==='lobby'?null:runNova();salvaMeta()}
 }
 /* ---- mentores dentro da run ---- */
 function mentorMult(tipo){
-  if(!S.run||!S.run.deck.length)return 1;let m=1;
+  let m=1+colB('ment',tipo);if(!S.run||!S.run.deck.length)return m;
   for(const d of S.run.deck){const T=ITENS[d.id];if(!T||T.tipo!==tipo||Math.random()>.75)continue;
     const am=S.run.amiz[d.id]||0;m+=bonusMent(T.rar,d.nv)*(am>=100?2:1);
     if(am<100){S.run.amiz[d.id]=Math.min(100,am+4);if(S.run.amiz[d.id]>=100)diario(`<b>Amizade cheia com ${esc(T.nome)}!</b> Agora é treino em dupla: o bônus dele dobra.`)}}
@@ -2500,7 +2520,7 @@ function cardRun(){
   if(!S.run)return '';const R=S.run;const nc=Object.keys(R.conq).length;
   return `<div class="card run-card"><div class="tit">Run ${R.n}<span class="esp"></span><span class="dir" style="color:#d8b4fe;font-weight:800">+${R.cp} CP nesta run</span></div>
     <div class="mini" style="display:flex;gap:14px;flex-wrap:wrap"><span>Conquistas <b>${nc}/${CONQ.length}</b></span><span>Mundiais seguidos <b style="color:#fbbf24">${R.mundSeg}/5</b></span>${R.verm?`<span style="color:#ef4444"><b>${R.verm}</b> mês(es) no vermelho · com 3 a ORG fecha</span>`:''}</div>
-    <div class="mut mini" style="margin-top:6px">A run acaba se a ORG falir (caixa abaixo de ${fmt(-20000)} no fechamento ou 3 meses seguidos no vermelho), se você vender a ORG, se perder um Mundial ou com 5 Mundiais seguidos.</div></div>`;
+    <div class="mut mini" style="margin-top:6px">A run acaba se a ORG falir (caixa abaixo de ${fmt(-20000)} no fechamento ou 3 meses seguidos no vermelho), se você vender a ORG, se perder um Mundial ou com 5 Mundiais seguidos.</div><div class="secao" style="margin:12px 0 6px">Missões do dia</div>${missHTML()}</div>`;
 }
 /* ---- gacha ---- */
 function semanaBanner(){const w=Math.floor(Date.now()/604800000);const tres=Object.values(ITENS).filter(x=>x.rar===3);return [tres[w%tres.length].id,tres[(w+3)%tres.length].id]}
@@ -2558,11 +2578,12 @@ function renderLobby(){
       <button class="lb-big" onclick="novaRun()">COMEÇAR RUN ${M.run+1}</button>
       ${M.boas?`<div class="resp" style="border-left-color:#a855f7;margin-top:10px"><b>Presente de boas-vindas:</b> 1.000 CP pra você fazer 10 tiros no Gacha antes da primeira run.</div>`:''}
       ${ult?`<div class="card" style="margin-top:12px"><div class="tit">Última run</div><div class="mini">Run ${ult.n} · <b>${esc(ult.org)}</b> · ${ult.meses} meses · ${ult.tit} títulos · melhor: <b>${esc(ult.melhor)}</b> · <b style="color:#d8b4fe">+${ult.cp} CP</b></div></div>`:''}
+      <div class="card" style="margin-top:12px"><div class="tit">Missões do dia<span class="esp"></span><span class="dir">valem nas runs</span></div>${missHTML()}</div>
     </div><div>
       <div class="card"><div class="tit">Mural de lendas<span class="esp"></span><span class="dir">${M.lendas.length}</span></div>${M.lendas.length?`<div class="lendas">${M.lendas.map(l=>`<div class="lenda2"><img src="arte/jog/r${l.look}.png" alt=""><b>${esc(l.nick)}</b><small>Run ${l.run} · ${esc(l.feito)}</small></div>`).join('')}</div>`:'<div class="mut mini">O melhor jogador de cada run vira lenda aqui.</div>'}</div>
       <div class="card"><div class="tit">Estante<span class="esp"></span><span class="dir">${Object.keys(M.col).length} de ${Object.keys(ITENS).length}</span></div>
         <div class="estante">${Object.values(ITENS).filter(t=>t.tipoI==='pro').map(t=>`<div class="boneco ${M.col[t.id]?'':'falta'}" title="${esc(t.nome)}"><img src="arte/jog/j${t.look}.png" alt=""></div>`).join('')}</div>
-        <div class="mentores-mini">${MENTORES.map(t=>`<img class="${M.col[t.id]?'':'falta'}" src="arte/jog/r${t.look}.png" title="${esc(t.nome)}" alt="">`).join('')}</div></div>
+        <div class="mentores-mini">${MENTORES.map(t=>`<img class="${M.col[t.id]?'':'falta'}" src="arte/jog/r${t.look}.png" title="${esc(t.nome)}" alt="">`).join('')}</div><div class="secao" style="margin:12px 0 6px">Coleções · bônus em toda run</div>${colecoesHTML()}</div>
     </div></div>`;
   }else if(abaLobby==='gacha'){
     const dest=semanaBanner();
@@ -2587,6 +2608,87 @@ function renderLobby(){
   }
   el.innerHTML=abas+h;
 }
+
+/* ================= F10: DECORAÇÃO, COLEÇÕES, MISSÕES ================= */
+const DECO_P=[1200,3500,9000];
+const pctS=v=>Math.round(v*100);
+const DECO_TXT={treino:v=>`treino +${pctS(v)}%`,treinoEn:v=>`treino cansa ${pctS(v)}% menos`,live:v=>`live rende +${pctS(v)}%`,seg:v=>`+${pctS(v)}% de seguidores na live`,
+  sono:v=>`sono +${v} de energia`,diaEn:v=>`+${v} de energia por dia`,diaMoral:v=>`+${fmtB(v)} de moral por dia`,quim:v=>`+${fmtB(v)} de química por dia`,
+  imagem:v=>`+${v} na imagem da ORG`,donoEn:v=>`dono descansa +${v}`,neg:v=>`+${v} de interesse nas propostas`};
+const DECO={
+  treino:[{id:'cadeira',nome:'Cadeira gamer',ef:'treinoEn',v:[.05,.10,.15],x:10,b:3,h:50},{id:'monitor',nome:'Monitor 240 Hz',ef:'treino',v:[.03,.06,.10],x:88,b:3,h:41},{id:'headset',nome:'Headset de torneio',ef:'treino',v:[.02,.04,.07],x:50,b:40,h:32}],
+  estudio:[{id:'ringlight',nome:'Ring light',ef:'live',v:[.04,.08,.12],x:90,b:3,h:47},{id:'microfone',nome:'Microfone de estúdio',ef:'seg',v:[.05,.10,.15],x:62,b:3,h:45},{id:'neon',nome:'Painel de neon',ef:'live',v:[.03,.06,.09],x:22,b:60,h:40}],
+  quartos:[{id:'cama',nome:'Cama boa',ef:'sono',v:[2,4,6],x:50,b:3,h:31},{id:'cortina',nome:'Cortina blackout',ef:'sono',v:[1,2,4],x:50,b:56,h:31},{id:'arcond',nome:'Ar-condicionado',ef:'sono',v:[1,3,5],x:84,b:72,h:22}],
+  cozinha:[{id:'microondas',nome:'Micro-ondas',ef:'diaEn',v:[1,2,3],x:74,b:40,h:30},{id:'fruteira',nome:'Fruteira cheia',ef:'diaMoral',v:[.3,.6,1],x:40,b:33,h:21},{id:'geladeira',nome:'Geladeira nova',ef:'diaEn',v:[1,2,4],x:88,b:3,h:44}],
+  lazer:[{id:'tv',nome:'TV com videogame',ef:'diaMoral',v:[.3,.6,1],x:12,b:3,h:26},{id:'sinuca',nome:'Mesa de sinuca',ef:'quim',v:[.1,.2,.35],x:68,b:3,h:23},{id:'pufe',nome:'Pufe',ef:'diaMoral',v:[.2,.4,.7],x:32,b:3,h:26}],
+  dono:[{id:'trofeus',nome:'Estante de troféus',ef:'imagem',v:[2,4,7],x:82,b:42,h:26},{id:'planta',nome:'Planta grande',ef:'donoEn',v:[3,6,10],x:8,b:3,h:34},{id:'luminaria',nome:'Luminária',ef:'neg',v:[1,2,3],x:52,b:36,h:45}],
+};
+function deco(ef){if(!S||!S.deco)return 0;let t=0;for(const k in DECO)for(const d of DECO[k]){const n=S.deco[d.id]||0;if(n&&d.ef===ef)t+=d.v[n-1]}return t}
+function decosHTML(k){const L=DECO[k];if(!L||!S.deco)return '';
+  return `<div class="decos">${L.filter(d=>S.deco[d.id]).map(d=>`<img class="n${S.deco[d.id]}" src="arte/deco/${d.id}.png" alt="" style="left:${d.x}%;bottom:${d.b}%;height:${(d.h/96*62).toFixed(1)}%">`).join('')}</div>`}
+function decoModal(k){const L=DECO[k];if(!L)return '';const nm=L.filter(d=>S.deco[d.id]).length;
+  return `<div class="secao" style="margin-top:14px">Decoração <span style="letter-spacing:0;text-transform:none;font-weight:600">· ${nm} de 3 móveis</span></div>${L.map(d=>{const n=S.deco[d.id]||0;const p=DECO_P[n];
+    return `<div class="dec-l"><div class="dec-i ${n?'n'+n:'falta'}"><img src="arte/deco/${d.id}.png" alt=""></div><div class="esp"><b>${d.nome}</b> <span class="niv">${[1,2,3].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span>
+      <div class="mut mini">${n?`Agora: ${DECO_TXT[d.ef](d.v[n-1])}${n<3?' · ':''}`:''}${n<3?`${n?'próximo':'dá'}: <b style="color:#4ade80">${DECO_TXT[d.ef](d.v[n])}</b>`:''}</div></div>
+      ${n<3?`<button class="btn peq ${n?'roxo':'verde'}" ${S.grana<p?'disabled':''} onclick="compraDeco('${k}','${d.id}')">${n?'Melhorar':'Comprar'}<br>${fmt(p)}</button>`:'<span class="mut mini">máximo</span>'}</div>`}).join('')}
+    <div class="mut mini" style="margin-top:6px">Os móveis aparecem no desenho do cômodo e nunca gastam. Na run nova, a casa começa vazia.</div>`}
+function compraDeco(k,id){
+  const d=DECO[k].find(x=>x.id===id);const n=S.deco[id]||0;if(n>=3)return;const p=DECO_P[n];
+  if(S.grana<p){toast('Sem dinheiro');return}
+  S.grana-=p;S.mes.desp.obra+=p;S.deco[id]=n+1;missao('deco');
+  diario(`Decoração: <b>${d.nome}</b>${n?' nível '+(n+1):''} na ${COMODOS[k].nome.toLowerCase()}`);toast(`${d.nome}${n?' nível '+(n+1):''}!`);
+  salvar();comodo(k);renderTudo();
+}
+/* ---- coleções da estante ---- */
+const COLS=[
+  {id:'c_ent',nome:'Linha de frente',itens:['p1','p6','p11'],ef:'grana',v:2000,txt:'+R$ 2.000 pra começar a run'},
+  {id:'c_sni',nome:'Olho de águia',itens:['p4','p10','p15'],ef:'treino',v:.03,txt:'todo treino +3%'},
+  {id:'c_cap',nome:'Voz de comando',itens:['p3','p7','p12'],ef:'quim',v:10,txt:'química começa +10'},
+  {id:'c_sup',nome:'Time de apoio',itens:['p5','p9','p14'],ef:'hype',v:15,txt:'hype começa +15'},
+  {id:'c_lur',nome:'Sombras',itens:['p2','p8','p13'],ef:'premio',v:.05,txt:'prêmios das Copas +5% pra ORG'},
+  {id:'c_mira',nome:'Escola de mira',itens:['m2','m7','m11'],ef:'ment',tipo:'mira',v:.04,txt:'treino de mira +4%'},
+  {id:'c_tat',nome:'Prancheta',itens:['m1','m9','m13'],ef:'ment',tipo:'tatico',v:.04,txt:'treino tático +4%'},
+  {id:'c_scr',nome:'Sala de scrim',itens:['m3','m10','m16'],ef:'ment',tipo:'scrim',v:.04,txt:'scrim +4%'},
+  {id:'c_live',nome:'Chat lotado',itens:['m4','m8','m15'],ef:'ment',tipo:'live',v:.04,txt:'live +4%'},
+  {id:'c_des',nome:'Pé na areia',itens:['m5','m12','m17'],ef:'ment',tipo:'descanso',v:.04,txt:'descanso +4%'},
+  {id:'c_com',nome:'Rádio aberto',itens:['m6','m14','m18'],ef:'ment',tipo:'comunic',v:.04,txt:'treino de comunicação +4%'},
+];
+const colOk=c=>M&&c.itens.every(id=>M.col[id]);
+function colB(ef,tipo){let t=0;for(const c of COLS)if(c.ef===ef&&(!tipo||c.tipo===tipo)&&colOk(c))t+=c.v;return t}
+function colecoesHTML(){
+  return `<div class="cols">${COLS.map(c=>{const tem=c.itens.filter(id=>M.col[id]).length;const ok=tem===3;
+    return `<div class="col-l ${ok?'on':''}"><div class="col-m">${c.itens.map(id=>{const T=ITENS[id];return `<img class="${M.col[id]?'':'falta'}" src="arte/jog/${T.tipoI==='pro'?'j':'r'}${T.look}.png" alt="" title="${esc(T.nome)}">`}).join('')}</div>
+      <div class="esp"><b>${c.nome}</b><div class="mini" style="color:${ok?'#4ade80':'var(--mut)'}">${c.txt}${ok?' · ativo':` · ${tem}/3`}</div></div></div>`}).join('')}</div>`}
+/* ---- missões do dia ---- */
+const MISS_T={
+  vit:{txt:n=>`Vença ${n} partidas`,alvo:[3,5,8],cp:[30,45,60]},
+  live:{txt:n=>`Faça ${n} lives`,alvo:[4,6,9],cp:[25,35,50]},
+  treino:{txt:n=>`Faça ${n} treinos ou scrims`,alvo:[5,8,12],cp:[25,35,50]},
+  copa:{txt:n=>n>1?`Ganhe ${n} Copas`:'Ganhe uma Copa',alvo:[1,1,2],cp:[50,50,80]},
+  caixa:{txt:n=>n>1?`Abra ${n} caixas`:'Abra uma caixa',alvo:[1,2,3],cp:[20,30,40]},
+  contrata:{txt:n=>n>1?`Contrate ${n} jogadores`:'Contrate um jogador',alvo:[1,1,2],cp:[30,30,50]},
+  deco:{txt:n=>n>1?`Compre ${n} móveis`:'Compre um móvel',alvo:[1,2,3],cp:[25,35,50]},
+};
+const hojeStr=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+function missHoje(){
+  const h=hojeStr();if(M.miss&&M.miss.dia===h)return M.miss;
+  let sd=hashS(h);const rn=()=>{sd=(sd*1103515245+12345)>>>0;return sd/4294967296};
+  const tipos=Object.keys(MISS_T).sort(()=>rn()-.5).slice(0,3);
+  M.miss={dia:h,bonus:false,lista:tipos.map((t,i)=>{const k=Math.min(2,Math.floor(rn()*3));return {t,alvo:MISS_T[t].alvo[k],cp:MISS_T[t].cp[k],prog:0,pego:false}})};
+  salvaMeta();return M.miss;
+}
+function missao(t,n){
+  if(!M||!S||(S.etapa!=='jogo'&&S.etapa!=='contratar'))return;const L=missHoje();
+  for(const m of L.lista)if(m.t===t&&m.prog<m.alvo){m.prog=Math.min(m.alvo,m.prog+(n||1));if(m.prog>=m.alvo){diario(`<b style="color:#d8b4fe">Missão do dia feita:</b> ${MISS_T[t].txt(m.alvo)} · pegue os ${m.cp} CP`);toast(`Missão feita: ${MISS_T[t].txt(m.alvo)}`)}}
+  salvaMeta();
+}
+function pegaMiss(i){const L=missHoje();const m=L.lista[i];if(!m||m.pego||m.prog<m.alvo)return;m.pego=true;M.cp+=m.cp;if(S.run)S.run.cp+=m.cp;
+  let txt=`+${m.cp} CP`;if(!L.bonus&&L.lista.every(x=>x.pego)){L.bonus=true;M.cp+=50;if(S.run)S.run.cp+=50;txt+=' · bônus das 3: +50 CP'}
+  salvaMeta();toast(txt);renderTudo()}
+function missHTML(){const L=missHoje();
+  return `<div class="miss">${L.lista.map((m,i)=>{const ok=m.prog>=m.alvo;return `<div class="ms ${m.pego?'pego':''}"><div class="esp"><b>${MISS_T[m.t].txt(m.alvo)}</b><div class="lin2" style="margin-top:4px"><div class="barrinha"><i style="width:${m.prog/m.alvo*100}%;background:${ok?'#22c55e':'#a855f7'}"></i></div><span class="mini mut">${m.prog}/${m.alvo}</span></div></div>
+    ${m.pego?'<span class="mini" style="color:#4ade80">pego</span>':`<button class="btn peq ${ok?'verde':''}" ${ok?'':'disabled'} onclick="pegaMiss(${i})">${m.cp} CP</button>`}</div>`}).join('')}</div>
+    <div class="mut mini" style="margin-top:6px">${L.bonus?'Bônus das 3 já pego hoje.':'Pegue as 3 pra ganhar mais 50 CP.'} As missões trocam todo dia e contam em qualquer run.</div>`}
 
 /* ---- caixas ---- */
 const CAIXA_SVG=(c1,c2)=>`<svg viewBox="0 0 64 64"><path d="M8 22l24-10 24 10v24L32 56 8 46z" fill="${c1}"/><path d="M8 22l24 10 24-10" fill="none" stroke="#0008" stroke-width="2"/><path d="M32 32v24" stroke="#0008" stroke-width="2"/><path d="M8 22l24-10 24 10-24 10z" fill="${c2}" opacity=".85"/><path d="M20 17l24 10v8" stroke="#fff6" stroke-width="3" fill="none"/></svg>`;
@@ -2631,7 +2733,7 @@ function girar(fx,ganho,pesos,cb){
 }
 function abrirCaixa(tipo){
   if(girando||S.caixas[tipo]<1)return;
-  girando=true;S.caixas[tipo]--;S.st.cx++;
+  girando=true;S.caixas[tipo]--;S.st.cx++;missao('caixa');
   const ganho=sorteiaItem(tipo);S.inv.push(ganho);if(SKINS[ganho.s].r===5)S.st.facas++;
   salvar();renderCaixas();renderTopo();
   girar($('#faixa'),ganho,[50,28,13,6,2.4,.6],()=>{girando=false;revela(ganho);renderCaixas()});
@@ -2680,7 +2782,7 @@ function abreCaixaAbertura(){
       <div class="botoes"><button class="btn verde largo" onclick="vendeFaca()">VENDER A FACA E FUNDAR A ORG</button></div>`);
   }));
 }
-function vendeFaca(){S.grana=10000;S.mes.ini=10000;S.etapa='org';salvar();renderTopo();editorOrg(true)}
+function vendeFaca(){S.grana=10000+colB('grana');S.mes.ini=S.grana;S.etapa='org';salvar();renderTopo();editorOrg(true)}
 function escolheCasa(){
   modal(`<h3>Onde o time vai morar?</h3><p class="mut" style="font-size:13px">Você tem <b style="color:#4ade80">${fmt(S.grana)}</b>. A gamehouse cobra uma entrada agora (caução + PCs) e o aluguel no fim de cada mês. O que sobrar paga os salários.</p>
     ${Object.entries(CASAS).filter(([id,c])=>!c.rep).map(([id,c])=>`<div class="casaop">${casaSVG(id)}<div><b>${c.nome}</b><div class="d">Entrada <b style="color:#fca5a5">${fmt(c.entrada)}</b> · aluguel ${fmt(c.aluguel)}/mês · ${c.vagas} vagas<br>${c.desc}</div><div class="mini">Sobra pra salários: <b style="color:#4ade80">${fmt(S.grana-c.entrada)}</b></div></div><button class="btn verde" onclick="alugar('${id}')">Alugar</button></div>`).join('')}`);
@@ -2696,7 +2798,7 @@ function comecaJogo(){
   S.copas={online:copaVazia(),aberta:copaVazia(),quali:copaVazia(),major:copaVazia(),mundial:copaVazia()};
   S.mes.segIni=S.seg;S.mes.vitIni=S.st.vit;
   for(const id in COPAS)if(S.autoInscr[id])inscrever(id,true);
-  aplicaFaisca();diario(`${esc(S.org.nome)} começou o mês 1`);
+  aplicaFaisca();S.quim=Math.min(100,S.quim+colB('quim'));S.hype=Math.min(100,S.hype+colB('hype'));diario(`${esc(S.org.nome)} começou o mês 1`);
   iniciaBloco();salvar();vai('sede');
   toast('Mês 1 começou! A rotina roda sozinha. Ajuste na Agenda.');
 }
