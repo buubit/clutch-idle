@@ -272,6 +272,7 @@ svg.arma .brilho{mix-blend-mode:screen}
 .casa2 .lua{position:absolute;left:14px;top:5px;width:12px;height:12px;border-radius:50%;box-shadow:4px -2px 0 0 #fde68a;opacity:.85}
 .casa2 .sol{position:absolute;left:14px;top:6px;width:12px;height:12px;border-radius:50%;background:#fbbf24;box-shadow:0 0 10px #fbbf24aa}
 .andar{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:0 3px 3px}
+.casa2.so1 .andar{grid-template-columns:1fr;padding:3px}
 .sala{position:relative;aspect-ratio:5/3;border:2px solid var(--bc);border-radius:5px;overflow:hidden;cursor:pointer;background:#1c2130}
 .sala .bg{position:absolute;inset:0;background-size:cover;background-position:center;image-rendering:pixelated}
 .casa2.noite .sala .bg{filter:brightness(.72) saturate(.9)}
@@ -431,7 +432,16 @@ body.lobby nav{display:none}
 .setl{display:flex;flex-direction:column;gap:6px;margin-top:10px}.set-r{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:6px 8px}
 .set-i{width:52px;height:44px;border:2px solid;border-radius:8px;display:flex;align-items:center;justify-content:center;background:#0c0e13;flex:none}.set-i img{max-width:44px;max-height:36px;image-rendering:pixelated}
 .set-b{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:240px}.set-b .btn{font-size:10.5px;line-height:1.2;padding:5px 7px}.astro{font-size:11px;letter-spacing:-1px}
+.casa3d{position:relative;border-radius:10px;overflow:hidden;border:1px solid #2a2338;background:#14111c;min-height:120px}
+.cena3d{display:block;cursor:grab;touch-action:none}
+.dica3d{position:absolute;pointer-events:none;background:#1f1a2bee;border:1px solid #8b3fe0;color:#e9e4f5;font-size:12px;padding:3px 8px;border-radius:6px;opacity:0;transition:opacity .12s;white-space:nowrap}
 </style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+} }
+</script>
 </head>
 <body>
 <div id="app">
@@ -1373,6 +1383,7 @@ function renderSede(){
       <div class="mut mini" style="margin-top:6px">Vitória +25 · derrota −18 · 3 vitórias = 1 caixa comum (${S.rank.vc}/3). Marque Ranqueada na Agenda.</div></div></div></div>`
     +`<div class="card anuncio">${icone('live','#fbbf24').replace('<svg','<svg width="28" height="28"')}<div class="esp"><b>Lives x2 por 10 min</b><div class="mut" style="font-size:11px">Anúncio de teste (simulado no protótipo)</div></div><button class="btn roxo peq" onclick="verAnuncio()">Assistir</button></div>`
     +`<div style="text-align:center;margin:16px 0"><button class="btn peq" style="color:var(--mut)" onclick="pedeReset()">Apagar progresso</button></div>`+'</div></div>';
+  encaixa3D();
 }
 
 /* ---- agenda ---- */
@@ -1858,6 +1869,7 @@ function casaCena(){
       ${decosHTML(k)}<div class="gente">${lst}</div>${k==='estudio'&&g.some(x=>x.c.includes('live'))?'<span class="aovivo">AO VIVO</span>':''}
       <div class="rl">${online()&&k==='dono'?'Seu quarto':ROT_C[k]}<span class="dots">${[1,2,3].map(i=>`<i class="${i<=c.n?'on':''}"></i>`).join('')}</span></div></div>`};
   const ci=S.comodos.internet;
+  if(online())return `<div class="casa2 so1 ${noite?'noite':''}"><div class="andar">${sala('dono')}</div></div>`;
   return `<div class="casa2 ${noite?'noite':''}"><div class="telhado"><svg viewBox="0 0 300 30" preserveAspectRatio="none"><path d="M3 30L150 3L297 30Z" fill="#1a1530" stroke="#4a5266" stroke-width="2"/></svg>
     <span class="${noite?'lua':'sol'}"></span>
     <div class="net" style="--bc:${corCons(ci.c)}" onclick="comodo('internet')"><svg viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.4" stroke-linecap="round"><path d="M4 10a12 12 0 0 1 16 0M7.5 13.5a7 7 0 0 1 9 0"/><circle cx="12" cy="18" r="1.6" fill="#60a5fa"/></svg>Internet <span class="dots" style="display:flex;gap:2px">${[1,2,3].map(i=>`<i style="width:4px;height:4px;border-radius:50%;background:${i<=ci.n?'#c084fc':'#334155'}"></i>`).join('')}</span></div></div>
@@ -1920,11 +1932,34 @@ function cardGamehouse(){
   const C=casa();const tot=cmds().reduce((a,k)=>a+custoConserto(k),0);
   const pior=cmds().filter(k=>S.comodos[k].c<50);
   return `<div class="card"><div class="tit">Gamehouse<span class="esp"></span><span class="dir">${C.nome} · ${S.elenco.length}/${vagas()} vagas</span></div>
-    ${casaCena()}
-    <div class="mut mini" style="margin-top:6px">Cada um aparece no cômodo do que está fazendo agora. Toque num cômodo pra consertar, melhorar ou decorar. Borda verde = conservado, amarela = abaixo de 50% (bônus pela metade), vermelha = quase quebrado.${pior.length?` <b style="color:#fde68a">Precisa de conserto: ${pior.map(k=>COMODOS[k].nome).join(', ')}.</b>`:''}</div>
+    ${usa3D()?'<div id="slot3d"></div>':casaCena()}
+    ${online()?`<div class="mut mini" style="margin-top:6px">${usa3D()?'Clique no PC (Mercado), na porta (Mudar de casa), na estante (Troféus), no mural (Agenda) ou na cama (seu quarto). Arraste pra girar.':'Seu quarto: toque nele pra melhorar ou decorar.'} O time joga online, cada um da própria casa.</div>`:`<div class="mut mini" style="margin-top:6px">Cada um aparece no cômodo do que está fazendo agora. Toque num cômodo pra consertar, melhorar ou decorar. Borda verde = conservado, amarela = abaixo de 50% (bônus pela metade), vermelha = quase quebrado.${pior.length?` <b style="color:#fde68a">Precisa de conserto: ${pior.map(k=>COMODOS[k].nome).join(', ')}.</b>`:''}</div>`}
     <div class="lin2" style="margin-top:8px"><span class="mut mini">Química do time</span>${barra(S.quim,'#22c55e')}<b style="font-size:12px">${Math.round(S.quim)}</b></div>
-    <div class="botoes"><button class="btn verde" ${tot?'':'disabled'} onclick="consertarTudo()">${tot?'Consertar tudo · '+fmt(tot):'Tudo conservado'}</button><button class="btn" onclick="mudarCasa()">Mudar de casa</button></div></div>`;
+    <div class="botoes"><button class="btn verde" ${tot?'':'disabled'} onclick="consertarTudo()">${tot?'Consertar tudo · '+fmt(tot):'Tudo conservado'}</button><button class="btn" onclick="mudarCasa()">Mudar de casa</button>${online()&&tem3D()?`<button class="btn" onclick="troca3D()">${usa3D()?'Ver em 2D':'Ver em 3D'}</button>`:''}</div></div>`;
 }
+/* ---- Sede 3D (etapa A): sede3d.js só é carregado quando a Sede abre no quarto ---- */
+let S3D=null,el3d=null,falhou3D=false,carregando3D=false;
+function tem3D(){if(window.__sem3D||innerWidth<900)return false;if(tem3D.v==null){try{tem3D.v=!!document.createElement('canvas').getContext('webgl2')}catch(e){tem3D.v=false}}return tem3D.v}
+const usa3D=()=>online()&&!!M&&M.casa3d!==false&&tem3D()&&!falhou3D;
+function estado3D(){const t=S.st.titulos;return {nivel:S.comodos.dono.n,corCamiseta:(CEO[S.run&&S.run.ceo]||CEO.neg).cor,noite:S.cal.bloco===2,
+  trofeus:Object.values(t).reduce((a,b)=>a+b,0),podeMudar:S.grana>=CASAS.apto.entrada}}
+function encaixa3D(){
+  const slot=$('#slot3d');
+  if(!slot){if(S3D&&S3D.montado()&&(!usa3D()||!S.comodos)){S3D.desmonta();el3d=null}return}
+  if(!el3d){el3d=document.createElement('div');el3d.className='casa3d'}
+  if(el3d.parentNode!==slot)slot.appendChild(el3d);
+  if(S3D&&S3D.montado()){S3D.atualiza(estado3D());return}
+  if(carregando3D)return;carregando3D=true;
+  import('./sede3d.js?v=a1').then(m=>{S3D=m;return m.monta(el3d,{aoClicar:clica3D,ativo:()=>telaAtual==='sede'&&!!el3d&&el3d.isConnected&&!document.hidden})})
+    .then(()=>{carregando3D=false;if(S.comodos&&online())S3D.atualiza(estado3D())})
+    .catch(e=>{carregando3D=false;falhou3D=true;console.warn('Sede 3D desligada, usando o 2D:',e);if(telaAtual==='sede')renderSede()});
+}
+function clica3D(a){
+  if(modalAberto())return;
+  if(a==='pc')vai('mercado');else if(a==='porta')mudarCasa();else if(a==='estante')verTrofeus();else if(a==='quadro')vai('agenda');else comodo('dono');
+}
+function verTrofeus(){modal(`<h3>Troféus da ORG</h3>${trofeusHTML()||'<p class="mut" style="font-size:13px">Nenhum troféu ainda. Ganhe uma copa e ele aparece na estante do quarto.</p>'}<div class="botoes"><button class="btn" onclick="fechaModal()">Fechar</button></div>`)}
+function troca3D(){M.casa3d=M.casa3d===false;salvaMeta();renderTudo()}
 function mudarCasa(){
   const at=S.casa;const rep=reputacao();
   modal(`<h3>Mudar de casa</h3><p class="mut" style="font-size:13px">Você paga a entrada da nova e recebe metade da entrada da atual de volta. PCs, estúdio e internet vão junto; o resto fica com a casa.</p>

@@ -11,3 +11,9 @@
 !arte/deco/*.png
 !arte/set/
 !arte/set/*.png
+!sede3d.js
+!arte/3d/
+!arte/3d/ceo.glb
+!arte/3d/cadeira.glb
+!arte/3d/mesa.glb
+!arte/3d/kit.glb
