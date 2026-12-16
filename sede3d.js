@@ -349,8 +349,9 @@ function textura(r, tipo) {
 }
 
 // ---------------------------------------------------------------- peças
-const PECAS_CASA = ['piscina', 'espreguicadeira', 'arvore', 'cerca', 'esteira', 'supino', 'halteres', 'balcao', 'vaso', 'pedestal', 'telao', 'softbox', 'ilha'];
-// peça aprovada das casas grandes, já em tamanho final; entra no pai na posição/giro dados
+const PECAS_CASA = ['piscina', 'espreguicadeira', 'arvore', 'cerca', 'esteira', 'supino', 'halteres', 'balcao', 'vaso', 'pedestal', 'telao', 'softbox', 'ilha',
+  'beliche', 'guardaroupa', 'colchao', 'ringlight', 'roteador', 'poltrona', 'banco', 'bancada', 'geladeira', 'mesajantar', 'cadeirajantar', 'sofa', 'racktv', 'pufe', 'mesinha', 'mural', 'trofeu'];
+// peça aprovada das casas (D.1-D.13) e do apartamento (E.1-E.17), já em tamanho final; entra no pai na posição/giro dados
 function peca(r, nome, pai, x = 0, y = 0, z = 0, rot = 0, esc = 1) {
   const o = clonaGlb(r.glbCasa[nome]); o.position.set(x, y, z); o.rotation.y = rot; o.scale.setScalar(esc); pai.add(o); return o;
 }
@@ -425,10 +426,8 @@ const CONTEUDO = {
     est.add(clonaGlb(r.glb.estante));
     r.trofeus = [];
     [0xf2c94c, 0xa855f7, 0x22c55e, 0xd9d9e0, 0xf2c94c, 0xa855f7].forEach((c, i) => {
-      const t = new THREE.Group();
-      caixa(0.1, 0.04, 0.1, 0x2a2338, 0, 0.02, 0, t);
-      caixa(0.05, 0.14, 0.05, c, 0, 0.11, 0, t, { rough: 0.3, mat: { metalness: 0.6 } });
-      caixa(0.1, 0.05, 0.1, c, 0, 0.2, 0, t, { rough: 0.3, mat: { metalness: 0.6 } });
+      const t = new THREE.Group(), cor = new THREE.MeshStandardMaterial({ color: c, metalness: 0.7, roughness: 0.3 });
+      peca(r, 'trofeu', t).traverse(o => { if (o.isMesh && o.material.name === 'Trofeu_Cor') o.material = cor; });
       t.position.set(0.02, i < 3 ? 0.4675 : 0.8975, -0.3 + (i % 3) * 0.3); t.visible = false; est.add(t); r.trofeus.push(t);
     });
     // porta na parede do fundo + brilho verde quando dá pra pagar a próxima casa
@@ -447,8 +446,7 @@ const CONTEUDO = {
     pos.add(clonaGlb(r.glb.poster));
     // mural de cortiça (Agenda) na parede do lado, acima da estante
     const mur = alvo(r, 'quadro', grupo(g, -L / 2 + 0.03, -1.15)); mur.position.y = 1.95;
-    caixa(0.04, 0.6, 0.85, 0xb98b5a, 0, 0, 0, mur);
-    [[0xfde68a, -0.08, -0.2], [0xa5f3fc, 0.1, 0.05], [0xfbcfe8, -0.1, 0.25], [0xbbf7d0, 0.12, -0.25]].forEach(([c, y, z]) => caixa(0.01, 0.13, 0.13, c, 0.025, y, z, mur));
+    peca(r, 'mural', mur, 0.02, 0, 0, Math.PI / 2);
     // bagunça do nível 1: roupa no chão e latinha
     const bag = grupo(g, 0, 0); m.soNivel = [[1, bag]];
     caixa(0.4, 0.05, 0.3, 0x4b5563, -0.35, 0.025, 0.9, bag).rotation.y = 0.4;
@@ -464,18 +462,14 @@ const CONTEUDO = {
   quartos(r, m) {
     for (const x of MOD >= 5.2 ? [-1.6, -0.4, 0.8] : [-1.15, 0.05]) {
       const b = grupo(m.g, x, -MOD / 2 + 1.12);
-      const mad = 0x6b4a30;
-      for (const [px, pz] of [[-0.5, -1.05], [0.5, -1.05], [-0.5, 1.05], [0.5, 1.05]]) caixa(0.07, 2.0, 0.07, mad, px, 1.0, pz, b);
-      for (const y of [0.3, 1.4]) { caixa(1.06, 0.1, 2.16, mad, 0, y, 0, b); caixa(0.96, 0.16, 2.06, 0xeeeef2, 0, y + 0.13, 0, b); caixa(0.6, 0.1, 0.3, 0xf6f6fa, 0, y + 0.26, -0.82, b); }
-      caixa(1.06, 0.25, 0.05, mad, 0, 1.75, -1.07, b); caixa(0.05, 0.25, 1.4, mad, 0.52, 1.75, 0.2, b);  // grade de cima
-      for (let i = 0; i < 4; i++) caixa(0.04, 0.04, 0.3, 0x8a6a48, 0.56, 0.5 + i * 0.32, 0.75, b);      // escadinha
+      peca(r, 'beliche', b);
       lugarCama(m, b, 0, 0.42, 0); lugarCama(m, b, 0, 1.52, 0);
     }
-    caixa(0.9, 2.1, 0.55, 0x8c6b4b, Math.max(1.3, MOD / 2 - 0.55), 1.05, -MOD / 2 + 0.3, grupo(m.g, 0, 0));  // guarda-roupa
+    peca(r, 'guardaroupa', m.g, Math.max(1.3, MOD / 2 - 0.55), 0, -MOD / 2 + 0.3);                          // guarda-roupa
     const chao = grupo(m.g, 0, 0); (m.ateNivel ??= []).push([2, chao]);
     for (const x of [-0.9, 0.9]) {                                                                       // colchões no chão (até o nível 2)
       const c = grupo(chao, x, MOD / 2 - 1.05, Math.PI / 2);
-      caixa(0.8, 0.14, 1.65, 0xd9d4e8, 0, 0.07, 0, c); caixa(0.5, 0.08, 0.28, 0xf6f6fa, 0, 0.18, -0.6, c);
+      peca(r, 'colchao', c);
       lugarCama(m, c, 0, 0.12, 0).max = 2;
     }
     nivel3(m, g3 => {                                                                    // Quarto individual: divisórias + criado-mudo com abajur
@@ -492,8 +486,7 @@ const CONTEUDO = {
   estudio(r, m) {
     for (const x of [-Math.max(0.86, MOD / 2 - 1.0), Math.max(0.86, MOD / 2 - 1.0)]) {
       estacao(r, m, x, zContraFundo(), Math.PI);
-      const rl = grupo(m.g, x, -MOD / 2 + 0.06); rl.position.y = 1.85;
-      const aro = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.035, 10, 32), new THREE.MeshBasicMaterial({ color: 0xfff6e0 })); rl.add(aro);
+      peca(r, 'ringlight', m.g, x, 0, -MOD / 2 + 0.2);                                   // ring light no tripé, atrás do monitor
     }
     const neon = grupo(m.g, 0, -MOD / 2 + 0.05); neon.position.y = 2.45;
     const cvn = document.createElement('canvas'); cvn.width = 128; cvn.height = 40; const c = cvn.getContext('2d');
@@ -508,11 +501,9 @@ const CONTEUDO = {
     });
     // roteador = Internet
     const rot = alvo(r, 'comodo:internet', grupo(m.g, 1.45, -MOD / 2 + 0.12)); rot.position.y = 2.1;
-    caixa(0.34, 0.07, 0.2, 0x1f1c2a, 0, 0, 0, rot);
-    for (const x of [-0.12, 0.12]) caixa(0.025, 0.22, 0.025, 0x1f1c2a, x, 0.14, -0.05, rot);
-    caixa(0.03, 0.02, 0.01, 0x22e07a, 0.1, 0.01, 0.105, rot, { mat: { emissive: 0x22e07a } });
+    peca(r, 'roteador', rot);
     for (const [x, z, rot] of [[-1.2, 0.75, 0.5], [-0.4, 1.15, 0.2], [0.4, 1.15, -0.2], [1.2, 0.75, -0.5]])  // poltronas: live pelo celular
-      assento(m, x, z, rot, 0x4b3a6e, { tipo: 'pc' });
+      peca(r, 'poltrona', assento(m, x, z, rot, 0, { tipo: 'pc', semBanco: true }));
   },
 
   // Escritório das divisões (fase 5): 4 PCs, banco de espera e uma placa por divisão aberta na parede do fundo
@@ -520,7 +511,7 @@ const CONTEUDO = {
     const z1 = zContraFundo() + 0.35;
     const cx = Math.max(0.86, MOD / 2 - 1.0), passo = MOD > 4 ? 2.0 : 1.78;
     for (const z of [z1, z1 + passo]) for (const x of [-cx, cx]) estacao(r, m, x, z, Math.PI);
-    for (const x of [-cx, cx]) assento(m, x, MOD / 2 - 0.12, Math.PI, 0x3a3546, { tipo: 'sofa', encosto: false });
+    for (const x of [-cx, cx]) peca(r, 'banco', assento(m, x, MOD / 2 - 0.12, Math.PI, 0, { tipo: 'sofa', semBanco: true }));
     m.placas = [];
     for (let i = 0; i < 5; i++) {
       const cv = document.createElement('canvas'); cv.width = 256; cv.height = 96;
@@ -538,7 +529,7 @@ const CONTEUDO = {
     const cx = Math.max(0.86, MOD / 2 - 1.0), passo = MOD > 4 ? 2.0 : 1.78;  // cômodo maior: estações mais espaçadas
     const filas = MOD >= 5.2 ? [z1, z1 + passo, z1 + 2 * passo] : [z1, z1 + passo];
     for (const z of filas) for (const x of [-cx, cx]) estacao(r, m, x, z, Math.PI);
-    if (filas.length < 3) for (const x of [-cx, cx]) assento(m, x, MOD / 2 - 0.12, Math.PI, 0x3a3546, { tipo: 'pc', encosto: false }); // banco: espera a vez
+    if (filas.length < 3) for (const x of [-cx, cx]) peca(r, 'banco', assento(m, x, MOD / 2 - 0.12, Math.PI, 0, { tipo: 'pc', semBanco: true })); // banco: espera a vez
     nivel3(m, g3 => {                                                                    // Setup pro: telão no fundo + LED verde no alto
       peca(r, 'telao', g3, 0, 2.1, -MOD / 2 + 0.07);
       ledAlto(m, g3, 0x22e07a);
@@ -551,15 +542,11 @@ const CONTEUDO = {
   // Cozinha: bancada, geladeira, mesa com 4 lugares
   cozinha(r, m) {
     const g = grupo(m.g, 0, 0);
-    caixa(2.5, 0.9, 0.62, 0xe9e4da, -0.45, 0.45, -MOD / 2 + 0.33, g);
-    caixa(2.52, 0.04, 0.64, 0x3a3546, -0.45, 0.92, -MOD / 2 + 0.33, g);
-    caixa(0.5, 0.02, 0.4, 0x9ca3af, -1.1, 0.95, -MOD / 2 + 0.33, g, { rough: 0.2, mat: { metalness: 0.8 } }); // pia
-    for (const x of [0.1, 0.4]) caixa(0.22, 0.02, 0.22, 0x111111, x, 0.95, -MOD / 2 + 0.33, g);        // fogão
-    caixa(0.75, 1.85, 0.7, 0xf4f4f6, 1.35, 0.925, -MOD / 2 + 0.37, g, { rough: 0.4 });                   // geladeira
+    peca(r, 'bancada', g, -0.45, 0, -MOD / 2 + 0.33);                                                   // pia + fogão
+    peca(r, 'geladeira', g, 1.35, 0, -MOD / 2 + 0.37);
     const mz = 0.45;
-    caixa(1.3, 0.05, 0.85, 0x8a6544, 0, 0.88, mz, g);
-    for (const [x, z] of [[-0.55, -0.32], [0.55, -0.32], [-0.55, 0.32], [0.55, 0.32]]) caixa(0.05, 0.86, 0.05, 0x5e4330, x, 0.43, mz + z, g);
-    for (const x of [-0.35, 0.35]) { assento(m, x, mz - 0.75, 0, 0x7c5a3a); assento(m, x, mz + 0.75, Math.PI, 0x7c5a3a); }
+    peca(r, 'mesajantar', g, 0, 0, mz);
+    for (const x of [-0.35, 0.35]) for (const [z, rot] of [[mz - 0.75, 0], [mz + 0.75, Math.PI]]) peca(r, 'cadeirajantar', assento(m, x, z, rot, 0, { semBanco: true }));
     const fr = grupo(m.g, 0, 0); m.porNivel.push([2, fr]);                                              // fruteira (nível 2)
     caixa(0.3, 0.08, 0.3, 0xd9d4c8, 0, 0.95, mz, fr);
     for (const [c, x] of [[0xef4444, -0.06], [0xf59e0b, 0.06], [0x22c55e, 0]]) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), new THREE.MeshStandardMaterial({ color: c })); f.position.set(x, 1.02, mz + (x ? 0 : 0.06)); fr.add(f); }
@@ -571,19 +558,12 @@ const CONTEUDO = {
   // (nível 3 da cozinha e piscina do lazer vêm em extras3())
   // Lazer: sofá de 3 lugares de frente pra câmera, TV e 2 pufes
   lazer(r, m) {
-    const sz = -MOD / 2 + 0.55, cor = 0x5b4a8a;
-    const sofa = grupo(m.g, 0, sz);
-    caixa(2.2, ASSENTO - 0.1, 0.75, cor, 0, (ASSENTO - 0.1) / 2, EST.cadeiraZ, sofa);
-    caixa(2.2, 0.55, 0.2, cor, 0, ASSENTO + 0.17, EST.cadeiraZ - 0.3, sofa);
-    for (const x of [-1.15, 1.15]) caixa(0.16, 0.7, 0.75, cor, x, 0.35, EST.cadeiraZ, sofa);
-    for (const x of [-0.7, 0, 0.7]) assento(m, x, sz, 0, cor, { semBanco: true });
-    const mc = grupo(m.g, 0, 0.35); caixa(1.0, 0.4, 0.55, 0x3a3546, 0, 0.2, 0, mc);                      // mesinha
-    const tv = grupo(m.g, 0, 1.5, Math.PI);
-    caixa(1.4, 0.5, 0.4, 0x2a2338, 0, 0.25, 0, tv); caixa(1.3, 0.75, 0.06, 0x111111, 0, 0.95, 0.05, tv);
-    const vg = grupo(m.g, 0, 1.5, Math.PI); m.porNivel.push([2, vg]); caixa(0.3, 0.06, 0.2, 0xf4f4f6, 0.4, 0.53, 0, vg); // videogame (nível 2)
-    for (const [x, rot] of [[-1.35, Math.PI / 2], [1.35, -Math.PI / 2]]) {
-      assento(m, x, 0.35, rot, 0x22c55e, { encosto: false });
-    }
+    const sz = -MOD / 2 + 0.55;
+    peca(r, 'sofa', grupo(m.g, 0, sz));
+    for (const x of [-0.7, 0, 0.7]) assento(m, x, sz, 0, 0, { semBanco: true });
+    peca(r, 'mesinha', m.g, 0, 0, 0.35);
+    peca(r, 'racktv', m.g, 0, 0, 1.5, Math.PI);                                                        // rack com TV e videogame
+    for (const [x, rot] of [[-1.35, Math.PI / 2], [1.35, -Math.PI / 2]]) peca(r, 'pufe', assento(m, x, 0.35, rot, 0, { semBanco: true }), 0, 0, 0, 0, 1.1);
     const tap = caixa(2.4, 0.015, 1.6, 0x3b2463, 0, 0.008, 0.3, grupo(m.g, 0, 0)); m.porNivel.push([2, tap]);
     if (r.quintal) nivel3(m, g3 => {                                                     // Piscina: no quintal, na frente da sala
       const pz = MOD / 2 + 1.9;
@@ -605,7 +585,7 @@ const CONTEUDO = {
     const g = grupo(m.g, 0, 0);
     peca(r, 'balcao', g, 0, 0, -0.6);
     for (const [x, z] of [[-MOD / 2 + 0.5, -MOD / 2 + 0.5], [MOD / 2 - 0.5, -MOD / 2 + 0.5]]) peca(r, 'vaso', g, x, 0, z, x > 0 ? 1.2 : 0.3);   // vasos
-    for (const x of [-0.9, 0, 0.9]) assento(m, x, MOD / 2 - 0.7, Math.PI, 0x5b4a8a);                    // sofá de espera
+    for (const x of [-0.9, 0, 0.9]) peca(r, 'poltrona', assento(m, x, MOD / 2 - 0.7, Math.PI, 0, { semBanco: true }));  // poltronas de espera
     peca(r, 'pedestal', grupo(m.g, -MOD / 2 + 0.6, 0.9), 0, 0, 0, 0.4);                                   // pedestal com taça
   },
 
