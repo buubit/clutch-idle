@@ -1537,9 +1537,11 @@ function fazResumo(){
   const al=alertas().filter(a=>a.g==='r')[0]||alertas()[0];
   S.resumo={q:`${DIAS[S.cal.dia%7]}`,g:Math.round(S.grana-I.g),seg:Math.round(S.seg-I.seg),lin:lin.slice(0,5),prob:al?al.txt:'',dec:sorteiaDecisao(),visto:false};
 }
+function fechaResumo(){if(S.resumo)S.resumo.fechado=true;renderTudo()}
+function abreResumo(){if(S.resumo)S.resumo.fechado=false;renderTudo();setTimeout(()=>rolaPara('c-res'),50)}
 function resumoHTML(){
   const R=S.resumo;if(!R||R.fechado)return '';const t=R.dec?txtDecisao(R.dec):null;const m=R.lin[0];
-  return `<div class="card sv-res" id="c-res"><div class="tit">Resumo de ${R.q}<span class="esp"></span><button class="btn peq" onclick="S.resumo.fechado=true;renderTudo()">Fechar</button></div>
+  return `<div class="card sv-res" id="c-res"><div class="tit">Resumo de ${R.q}<span class="esp"></span><button class="btn peq" onclick="fechaResumo()">Fechar</button></div>
     <div class="sv-num"><div>Dinheiro<b style="color:${R.g>=0?'#4ade80':'#fca5a5'}">${R.g>=0?'+':''}${fmt(R.g)}</b></div><div>Seguidores<b>+${fmtN(Math.max(0,R.seg))}</b></div><div>Melhor do dia<b>${m&&m.d>0?esc(m.nick):'ninguém'}</b></div></div>
     ${R.lin.filter(x=>x.d>0).map(x=>`<div class="sv-rl"><span>${esc(x.nick)}</span>${barra(Math.min(100,x.d*40),'#22c55e')}<b>+${x.d.toFixed(1)}</b></div>`).join('')||'<div class="mut mini">Ninguém evoluiu ontem.</div>'}
     ${R.prob?`<div class="sv-prob">Problema do dia: <b>${R.prob}</b></div>`:''}
@@ -1594,7 +1596,7 @@ function alertas(){
   if(S.comodos)for(const k of cmds()){const c=S.comodos[k];if(c&&c.c<20)a.push({g:'a',ic:'alerta',txt:`${defC(k).nome} quebrando`,fn:`comodo('${k}')`})}
   if(S.dono&&S.dono.en<15)a.push({g:'a',ic:'alerta',txt:'Você está sem energia',fn:"rolaPara('c-dono')"});
   if(!focoHoje())a.unshift({g:'a',ic:'alerta',txt:'Escolha o foco de hoje',fn:"rolaPara('c-dia')"});
-  if(S.resumo&&S.resumo.dec&&S.resumo.dec.feito===undefined&&txtDecisao(S.resumo.dec))a.unshift({g:'a',ic:'contrato',txt:'Uma decisão espera você',fn:"S.resumo.fechado=false;renderTudo();setTimeout(()=>rolaPara('c-res'),50)"});
+  if(S.resumo&&S.resumo.dec&&S.resumo.dec.feito===undefined&&txtDecisao(S.resumo.dec))a.unshift({g:'a',ic:'contrato',txt:'Uma decisão espera você',fn:"abreResumo()"});
   return a;
 }
 const IC_AL={
