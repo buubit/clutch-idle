@@ -2463,7 +2463,7 @@ function cardGamehouse(viva){
 /* ---- Sede 3D (etapa A): sede3d.js só é carregado quando a Sede abre no quarto ---- */
 let S3D=null,el3d=null,falhou3D=false,carregando3D=false;
 function tem3D(){if(window.__sem3D||innerWidth<900)return false;if(tem3D.v==null){try{tem3D.v=!!document.createElement('canvas').getContext('webgl2')}catch(e){tem3D.v=false}}return tem3D.v}
-const casaTem3D=()=>!!S&&(S.casa==='quarto'||S.casa==='apto');          // etapa A + B; subúrbio e Gamehouse na etapa D
+const casaTem3D=()=>!!S&&!!S.casa;          // etapas A, B e D: todas as casas em 3D
 const usa3D=()=>casaTem3D()&&!!M&&M.casa3d!==false&&tem3D()&&!falhou3D;
 function estado3D(){const t=S.st.titulos;const quarto=S.casa==='quarto';
   const prox=quarto?CASAS.apto.entrada:CASAS.casa.entrada-Math.round(casa().entrada/2);
@@ -2471,7 +2471,7 @@ function estado3D(){const t=S.st.titulos;const quarto=S.casa==='quarto';
   const {r}=genteNaCasa();const gente=[];
   for(const k in r)for(const x of r[k]){const ceo=/dono/.test(x.c);if(quarto&&!ceo)continue;gente.push({k,c:x.c,look:x.look,ceo,nick:x.nick,hum:x.hum||'v',div:x.div,cor:x.cor})}
   if(!quarto&&divsAbertas().length){niveis.escritorio=2}
-  return {niveis,divs:divsAbertas().map(k=>({nome:DIVS[k].nome,cor:DIVS[k].cor})),nomes:Object.assign(Object.fromEntries(cmds().map(k=>[k,defC(k).nome])),{escritorio:'Escritório · Divisões'}),gente,corOrg:S.org&&S.org.c1,
+  return {niveis,divs:divsAbertas().map(k=>({nome:DIVS[k].nome,cor:DIVS[k].cor})),nomes:Object.assign(Object.fromEntries(cmds().map(k=>[k,defC(k).nome])),{escritorio:'Escritório · Divisões',recepcao:'Recepção · Troféus',academia:'Academia'}),org:S.org&&{nome:S.org.nome,cor:S.org.c1},gente,corOrg:S.org&&S.org.c1,
     corCamiseta:(CEO[S.run&&S.run.ceo]||CEO.neg).cor,noite:S.cal.bloco===2,trofeus:Object.values(t).reduce((a,b)=>a+b,0),podeMudar:S.grana>=prox,
     deco:{ar:!!(S.deco&&S.deco.cadeira),quadro:!!(S.deco&&S.deco.monitor)}}}
 function encaixa3D(){
@@ -2481,16 +2481,18 @@ function encaixa3D(){
   el3d.dataset.alto=slot.dataset.alto==='1'?'1':'0';
   if(!el3d.dataset.solta){el3d.dataset.solta='1';el3d.addEventListener('dragover',e=>{e.preventDefault();e.dataTransfer.dropEffect='move'});el3d.addEventListener('drop',soltaNa3D)}
   if(el3d.parentNode!==slot)slot.appendChild(el3d);
-  const querEscr=S.casa==='apto'&&divsAbertas().length>0;
+  const querEscr=S.casa!=='quarto'&&divsAbertas().length>0;
   if(S3D&&S3D.montado()){if((!S3D.casaMontada||S3D.casaMontada()===S.casa)&&(!S3D.escritorioMontado||S3D.escritorioMontado()===querEscr)){S3D.atualiza(estado3D());return}S3D.desmonta()}
   if(carregando3D)return;carregando3D=true;
-  import('./sede3d.js?v=v9').then(m=>{S3D=m;return m.monta(el3d,{casa:S.casa,escritorio:querEscr,aoClicar:clica3D,ativo:()=>telaAtual==='sede'&&!!el3d&&el3d.isConnected&&!document.hidden})})
-    .then(()=>{carregando3D=false;if(S.comodos&&casaTem3D()){if((S3D.casaMontada&&S3D.casaMontada()!==S.casa)||(S3D.escritorioMontado&&S3D.escritorioMontado()!==(S.casa==='apto'&&divsAbertas().length>0)))encaixa3D();else S3D.atualiza(estado3D())}})
+  import('./sede3d.js?v=v10').then(m=>{S3D=m;return m.monta(el3d,{casa:S.casa,escritorio:querEscr,aoClicar:clica3D,ativo:()=>telaAtual==='sede'&&!!el3d&&el3d.isConnected&&!document.hidden})})
+    .then(()=>{carregando3D=false;if(S.comodos&&casaTem3D()){if((S3D.casaMontada&&S3D.casaMontada()!==S.casa)||(S3D.escritorioMontado&&S3D.escritorioMontado()!==(S.casa!=='quarto'&&divsAbertas().length>0)))encaixa3D();else S3D.atualiza(estado3D())}})
     .catch(e=>{carregando3D=false;falhou3D=true;console.warn('Sede 3D desligada, usando o 2D:',e);if(telaAtual==='sede')renderSede()});
 }
 function clica3D(a){
   if(modalAberto())return;
   if(a==='comodo:escritorio'){divVer=null;vai('divs');return}
+  if(a==='comodo:recepcao'){verTrofeus();return}
+  if(a==='comodo:academia'){comodo('lazer');return}
   if(a==='pc')vai('mercado');else if(a==='porta')mudarCasa();else if(a==='estante')verTrofeus();else if(a==='quadro')vai('agenda');else if(a.startsWith('comodo:')&&cmds().includes(a.slice(7)))comodo(a.slice(7));else comodo('dono');
 }
 function verTrofeus(){modal(`<h3>Troféus da ORG</h3>${trofeusHTML()||'<p class="mut" style="font-size:13px">Nenhum troféu ainda. Ganhe uma copa e ele aparece na estante do quarto.</p>'}<div class="botoes"><button class="btn" onclick="fechaModal()">Fechar</button></div>`)}
