@@ -627,10 +627,12 @@ function pessoa(r) {
   r.gente.push(p); return p;
 }
 const corDe = s => new THREE.Color(s || '#7c3aed').getHex();
+// look pode ser número (bonecos comuns) ou 'L3'/'S16' (Lendas e estrelas com desenho próprio)
+const numLook = v => Math.abs(parseInt(String(v ?? 0).replace(/\D/g, ''), 10) || 0);
 function pinta(p, pe, e) {
   for (const k in p.base) p.mats[k].color.setHex(p.base[k]);
   if (pe.ceo) { if (e.corCamiseta) p.mats.Camiseta?.color.set(e.corCamiseta); return; }
-  const l = Math.abs(pe.look | 0);
+  const l = numLook(pe.look);
   p.mats.Camiseta?.color.setHex(corDe(pe.cor || e.corOrg));
   p.mats.Pele?.color.setHex(PELES[l % PELES.length]);
   p.mats.Cabelo?.color.setHex(CABELOS[(l * 3 + 1) % CABELOS.length]);
@@ -657,7 +659,7 @@ function poeGente(r, gente, e) {
     v.ocupada = true;
     if (pe.nick) r.porNick[pe.nick] = v.tipo === 'cama' ? { obj: v.cob, off: new THREE.Vector3(0, 0.45, -0.55) } : null;
     if (v.tipo === 'cama') {
-      const l = Math.abs(pe.look | 0);
+      const l = numLook(pe.look);
       v.mat.color.set(pe.ceo ? (e.corCamiseta || '#7c3aed') : (e.corOrg || '#7c3aed'));
       v.pele.color.setHex(pe.ceo ? (r.gente[0]?.base.Pele ?? PELES[0]) : PELES[l % PELES.length]);
       v.cabelo.color.setHex(pe.ceo ? (r.gente[0]?.base.Cabelo ?? CABELOS[0]) : CABELOS[(l * 3 + 1) % CABELOS.length]);
