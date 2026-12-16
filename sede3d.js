@@ -67,7 +67,7 @@ export async function monta(el, opc) {
   // modelos aprovados primeiro (as estações e o time dependem deles)
   const loader = new GLTFLoader();
   const carrega = arq => new Promise((ok, erro) => loader.load('arte/3d/' + arq, ok, undefined, erro));
-  const nomesGlb = ['ceo', 'cadeira', 'mesa', 'kit', 'ar', 'quadro'];
+  const nomesGlb = ['ceo', 'cadeira', 'mesa', 'kit', 'ar', 'quadro', 'cama', 'estante', 'porta', 'janela', 'poster'];
   const glbs = await Promise.all(nomesGlb.map(n => carrega(n + '.glb')));
   if (!r.vivo) return;                              // desmontaram enquanto carregava
   r.glb = Object.fromEntries(nomesGlb.map((n, i) => [n, glbs[i]]));
@@ -325,57 +325,35 @@ const CONTEUDO = {
     const luz = new THREE.PointLight(0x5cff9e, 2, 5, 1.5); luz.position.set(-0.6, ALTA - 0.4, -0.9); ledAlto.add(luz);
     const tapete = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.015, 40), new THREE.MeshStandardMaterial({ color: 0x3b2463, roughness: 1 }));
     tapete.position.set(0.2, 0.008, 0.45); tapete.receiveShadow = true; g.add(tapete); m.porNivel.push([3, tapete]);
-    // A.1 cama de solteiro (1,0 x 2,3 m), encostada na parede do lado
-    const cama = alvo(r, 'cama', grupo(g, -L / 2 + 0.52, 0.55));
-    caixa(1.0, 0.3, 2.3, 0x7a5638, 0, 0.15, 0, cama);
-    caixa(0.94, 0.22, 2.2, 0xeeeef2, 0, 0.41, 0, cama);
-    caixa(0.6, 0.12, 0.35, 0xf6f6fa, 0, 0.57, -0.88, cama);
-    const cob = caixa(0.98, 0.08, 1.3, 0x55506a, 0.03, 0.55, 0.42, cama); cob.rotation.z = 0.05;
-    caixa(0.06, 0.7, 1.0, 0x6b4a30, 0, 0.35, -1.13, cama).rotation.y = Math.PI / 2;
+    // A.1 a A.5: modelos aprovados (tools3d/blender_quarto.py), já em tamanho final e virados certo
+    const cama = alvo(r, 'cama', grupo(g, -L / 2 + 0.52, 0.55, 0, false));
+    cama.add(clonaGlb(r.glb.cama));
     lugarCama(m, cama, 0, 0.52, 0, { soCeo: true });
-    // A.2 estante baixa (1,1 x 1,3 x 0,4) com troféus que aparecem conforme a ORG ganha
-    const est = alvo(r, 'estante', grupo(g, -L / 2 + 0.22, -1.15));
-    const mad = 0x6b4a30;
-    caixa(0.4, 1.3, 0.04, mad, 0, 0.65, -0.53, est); caixa(0.4, 1.3, 0.04, mad, 0, 0.65, 0.53, est);
-    caixa(0.04, 1.3, 1.1, 0x5a3e28, -0.18, 0.65, 0, est);
-    for (const y of [0.02, 0.45, 0.88, 1.28]) caixa(0.4, 0.04, 1.06, mad, 0, y, 0, est);
+    // estante: troféus aparecem conforme a ORG ganha (prateleiras em 0,45 e 0,88)
+    const est = alvo(r, 'estante', grupo(g, -L / 2 + 0.22, -1.15, 0, false));
+    est.add(clonaGlb(r.glb.estante));
     r.trofeus = [];
     [0xf2c94c, 0xa855f7, 0x22c55e, 0xd9d9e0, 0xf2c94c, 0xa855f7].forEach((c, i) => {
       const t = new THREE.Group();
       caixa(0.1, 0.04, 0.1, 0x2a2338, 0, 0.02, 0, t);
       caixa(0.05, 0.14, 0.05, c, 0, 0.11, 0, t, { rough: 0.3, mat: { metalness: 0.6 } });
       caixa(0.1, 0.05, 0.1, c, 0, 0.2, 0, t, { rough: 0.3, mat: { metalness: 0.6 } });
-      t.position.set(0, i < 3 ? 0.47 : 0.9, -0.3 + (i % 3) * 0.3); t.visible = false; est.add(t); r.trofeus.push(t);
+      t.position.set(0.02, i < 3 ? 0.4675 : 0.8975, -0.3 + (i % 3) * 0.3); t.visible = false; est.add(t); r.trofeus.push(t);
     });
-    caixa(0.28, 0.2, 0.22, 0x3b82f6, 0, 1.4, -0.3, est); caixa(0.26, 0.16, 0.2, 0x22c55e, 0, 1.38, 0.05, est); // caixas de jogo
-    // A.3 porta (0,9 x 2,4) na parede do fundo + brilho verde quando dá pra pagar a próxima casa
-    const porta = alvo(r, 'porta', grupo(g, -0.95, -F / 2 + 0.03));
-    caixa(1.04, 2.5, 0.06, 0xe7e2d6, 0, 1.25, 0, porta);
-    caixa(0.9, 2.4, 0.05, 0xc49a6c, 0, 1.2, 0.04, porta);
-    caixa(0.06, 0.06, 0.06, 0xd9d9e0, 0.34, 1.05, 0.09, porta, { rough: 0.3, mat: { metalness: 0.8 } });
-    caixa(0.3, 0.42, 0.06, 0x2f2b3a, -0.05, 1.75, 0.08, porta);          // moletom no gancho
+    // porta na parede do fundo + brilho verde quando dá pra pagar a próxima casa
+    const porta = alvo(r, 'porta', grupo(g, -0.95, -F / 2 + 0.03, 0, false));
+    porta.add(clonaGlb(r.glb.porta));
     r.portaBrilho = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.56, 0.02), new THREE.MeshBasicMaterial({ color: 0x22e07a, transparent: true, opacity: 0.35 }));
     r.portaBrilho.position.set(0, 1.28, -0.01); r.portaBrilho.visible = false; porta.add(r.portaBrilho);
-    // A.4 janela com cortina roxa, acima da cama (vidro muda de dia pra noite)
-    const jan = grupo(g, -L / 2 + 0.03, 0.55); jan.position.y = 1.65;
-    caixa(0.06, 1.1, 1.2, 0xf4f4f6, 0, 0, 0, jan);
+    // janela acima da cama (o vidro muda de dia pra noite)
+    const jan = grupo(g, -L / 2 + 0.03, 0.55, 0, false); jan.position.y = 1.65;
     r.vidro = new THREE.MeshStandardMaterial({ color: 0xa8d4ff, emissive: 0x3a5a80, roughness: 0.2 });
-    const vid = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.96, 1.06), r.vidro); vid.position.x = 0.03; jan.add(vid);
-    caixa(0.04, 0.96, 0.03, 0xf4f4f6, 0.05, 0, 0, jan);
-    caixa(0.08, 1.15, 0.22, 0x7c3aed, 0.07, 0.03, -0.66, jan); caixa(0.08, 1.15, 0.22, 0x7c3aed, 0.07, 0.03, 0.66, jan);
-    caixa(0.14, 0.16, 0.14, 0x22c55e, 0.1, -0.47, 0.35, jan);
-    // A.5 pôster de jogo (arte própria, sem marca) acima da mesa
-    const cvp = document.createElement('canvas'); cvp.width = 96; cvp.height = 136; const c2 = cvp.getContext('2d');
-    const gr = c2.createLinearGradient(0, 0, 96, 136); gr.addColorStop(0, '#3b1d6e'); gr.addColorStop(1, '#0f5132');
-    c2.fillStyle = gr; c2.fillRect(0, 0, 96, 136);
-    c2.fillStyle = '#a855f7'; c2.beginPath(); c2.arc(48, 52, 26, 0, 7); c2.fill();
-    c2.fillStyle = '#14111c'; c2.beginPath(); c2.arc(48, 46, 12, 0, 7); c2.fill(); c2.fillRect(30, 60, 36, 40);
-    c2.strokeStyle = '#22e07a'; c2.lineWidth = 4; c2.beginPath(); c2.arc(48, 46, 15, Math.PI, 0); c2.stroke();
-    const tp = new THREE.CanvasTexture(cvp); tp.colorSpace = THREE.SRGBColorSpace;
-    const pos = grupo(g, 0.95, -F / 2 + 0.02); pos.position.y = 1.95;
-    caixa(0.64, 0.89, 0.02, 0x14111c, 0, 0, 0, pos);
-    const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.85), new THREE.MeshStandardMaterial({ map: tp, roughness: 0.6 }));
-    pl.position.z = 0.012; pos.add(pl);
+    const janM = clonaGlb(r.glb.janela);
+    janM.traverse(o => { if (o.isMesh && o.material.name === 'Janela_Vidro') { o.material = r.vidro; o.castShadow = false; } });
+    jan.add(janM);
+    // pôster acima da mesa
+    const pos = grupo(g, 0.95, -F / 2 + 0.02, 0, false); pos.position.y = 1.95;
+    pos.add(clonaGlb(r.glb.poster));
     // mural de cortiça (Agenda) na parede do lado, acima da estante
     const mur = alvo(r, 'quadro', grupo(g, -L / 2 + 0.03, -1.15)); mur.position.y = 1.95;
     caixa(0.04, 0.6, 0.85, 0xb98b5a, 0, 0, 0, mur);
