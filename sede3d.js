@@ -104,6 +104,7 @@ export async function monta(el, opc) {
     if (parado) { const a = acha(e); if (a) clica(a); }
   });
   cv.addEventListener('pointerleave', () => marca(r, null));
+  r.acha = acha;
 
   const timer = r.timer = new THREE.Timer(); timer.connect(document);
   renderer.setAnimationLoop(() => {
@@ -201,6 +202,8 @@ export function focaPessoa(nick) {
   if (pe) focaEm(R, pe.ceo && /dorme|lesao/.test(pe.c) ? 'dono' : pe.k, 4);
 }
 export function foca(k) { if (R) focaEm(R, k, 4); }
+// em qual cômodo/objeto cai um ponto da tela (pra soltar um jogador arrastado do painel)
+export function alvoEm(x, y) { return R && R.acha ? R.acha({ clientX: x, clientY: y }) : null; }
 export const montado = () => !!R;
 export const casaMontada = () => R ? R.casa : null;
 // foto grande da cena (só pra conferir): {ang, raio, alt, alvo:[x,y,z]} opcionais; devolve dataURL
