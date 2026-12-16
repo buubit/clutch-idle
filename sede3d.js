@@ -9,23 +9,25 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as clonaEsqueleto } from 'three/addons/utils/SkeletonUtils.js';
 
 const ESC = 1.2;                                   // móveis 1,2x as fichas (escolha dele, 15/12)
-const MOD = 3.6, ALTA = 3.0, BAIXA = 0.9, ESP = 0.12;
+let MOD = 3.6;                                     // lado do cômodo: o quarto fica 3,6; o apartamento cresce (pedido dele, 15/12)
+const MOD_CASA = { quarto: 3.6, apto: 4.4 };
+const ALTA = 3.0, BAIXA = 0.9, ESP = 0.12;
 const EST = { cadeiraZ: 0.124, mesaZ: 0.563, profMesa: 0.7 * ESC, largMesa: 1.4 * ESC }; // tools3d/blender_ceo_sentado.py
 const ASSENTO = 0.58;                              // altura do assento da cadeira aprovada (1,2x)
 const NOMES = { pc: 'PC · Mercado', porta: 'Porta · Mudar de casa', estante: 'Estante · Troféus', quadro: 'Mural · Agenda', cama: 'Sua cama' };
 
-// planta de cada casa: módulos de 3,6 x 3,6 m. Parede "alta" = de fora; "baixa" = divisória (a câmera vê por cima)
+// planta de cada casa: módulos quadrados de MOD m. Parede "alta" = de fora; "baixa" = divisória (a câmera vê por cima)
 const PLANTAS = {
-  quarto: { mods: [{ k: 'dono', x: 0, z: 0, fundo: 'alta', esq: 'alta' }],
-    cam: { alvo: [-0.15, 0.95, -0.4], raio: 5.5, alt: 3.4, ang: 0.55 } },
-  apto: { mods: [
+  quarto: () => ({ mods: [{ k: 'dono', x: 0, z: 0, fundo: 'alta', esq: 'alta' }],
+    cam: { alvo: [-0.15, 0.95, -0.4], raio: 5.5, alt: 3.4, ang: 0.55 } }),
+  apto: () => ({ mods: [
       { k: 'dono', x: -MOD, z: -MOD / 2, fundo: 'alta', esq: 'alta' },
       { k: 'quartos', x: 0, z: -MOD / 2, fundo: 'alta', esq: 'baixa' },
       { k: 'estudio', x: MOD, z: -MOD / 2, fundo: 'alta', esq: 'baixa' },
       { k: 'treino', x: -MOD, z: MOD / 2, fundo: 'baixa', esq: 'alta' },
       { k: 'cozinha', x: 0, z: MOD / 2, fundo: 'baixa', esq: 'baixa' },
       { k: 'lazer', x: MOD, z: MOD / 2, fundo: 'baixa', esq: 'baixa' }],
-    cam: { alvo: [-0.7, 0.2, 0.4], raio: 15.5, alt: 10.2, ang: 0.5 } },
+    cam: { alvo: [-0.2, 0.2, 0.5], raio: 15.5 * MOD / 3.6, alt: 10.2 * MOD / 3.6, ang: 0.5 } }),
 };
 const PISO = { dono: 'madeira', quartos: 'madeira', estudio: 'carpete', treino: 'carpete', cozinha: 'azulejo', lazer: 'carpete' };
 const PAREDE = {                                   // cor da parede por nível 1/2/3
@@ -44,20 +46,23 @@ export function pode3D() {
 
 export async function monta(el, opc) {
   if (R) desmonta();
-  const casa = PLANTAS[opc.casa] ? opc.casa : 'quarto', P = PLANTAS[casa];
-  const r = R = { el, opc, casa, alvos: [], mods: {}, gente: [], nomes: {}, hover: null, vivo: true, pronto: false, ultimo: {}, tex: {} };
+  const casa = PLANTAS[opc.casa] ? opc.casa : 'quarto';
+  MOD = MOD_CASA[casa]; const P = PLANTAS[casa]();
+  const r = R = { el, opc, casa, alvos: [], mods: {}, gente: [], nomes: {}, hover: null, vivo: true, pronto: false, ultimo: {}, tex: {},
+    marcas: new Map(), baloes: [], porNick: {} };
   const renderer = r.renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.domElement.className = 'cena3d';
   el.appendChild(renderer.domElement);
   const dica = r.dica = document.createElement('div'); dica.className = 'dica3d'; el.appendChild(dica);
+  const camada = r.camada = document.createElement('div'); camada.className = 'camada3d'; el.appendChild(camada); // humor, CEO e balões por cima
   const scene = r.scene = new THREE.Scene(); scene.background = new THREE.Color(0x14111c);
   const camera = r.camera = new THREE.PerspectiveCamera(30, 16 / 9, 0.1, 80);
 
   // luz
   r.ceu = new THREE.HemisphereLight(0xe8e2ff, 0x2a2238, 1.1); scene.add(r.ceu);
   const sol = r.sol = new THREE.DirectionalLight(0xfff4e6, 2.0);
-  const grande = casa !== 'quarto', lado = grande ? 7.5 : 3.5;
+  const grande = casa !== 'quarto', lado = grande ? MOD * 2.1 : 3.5;
   sol.position.set(4, grande ? 10 : 7, 5); sol.castShadow = true; sol.shadow.mapSize.set(grande ? 2048 : 1024, grande ? 2048 : 1024);
   Object.assign(sol.shadow.camera, { left: -lado, right: lado, top: lado, bottom: -lado, near: 1, far: 30 });
   sol.shadow.bias = -0.0008; scene.add(sol);
@@ -123,9 +128,11 @@ export async function monta(el, opc) {
     const bal = Math.sin(r.tempoGiro * 0.12) * (r.casa === 'quarto' ? 0.4 : 0.3);
     let ang = r.angBase + bal + r.angManual;
     ang = Math.min(1.3, Math.max(-0.2, ang)); r.angManual = ang - r.angBase - bal;
-    camera.position.set(r.cam.alvo.x + Math.sin(ang) * r.cam.raio, r.cam.alt, r.cam.alvo.z + Math.cos(ang) * r.cam.raio);
+    const fa = foco ? 1 : (r.fatorAsp || 1);         // tela larga: chega mais perto; tela estreita: se afasta pra caber
+    camera.position.set(r.cam.alvo.x + Math.sin(ang) * r.cam.raio * fa, r.cam.alt * fa, r.cam.alvo.z + Math.cos(ang) * r.cam.raio * fa);
     camera.lookAt(r.cam.alvo);
     renderer.render(scene, camera);
+    desenhaCamada(r, t);
   });
   r.pronto = true;
   if (casa !== 'quarto') focaEm(r, 'treino', 2.5);  // chegou no apartamento: começa no treino e se afasta
@@ -169,18 +176,39 @@ export function desmonta() {
     if (o.material) for (const m of [].concat(o.material)) { m.map?.dispose(); m.dispose(); }
   });
   for (const p of r.gente) p.o.traverse(o => { if (o.material) for (const m of [].concat(o.material)) m.dispose(); });
+  r.camada?.remove();
   if (r.renderer) { r.renderer.dispose(); r.renderer.forceContextLoss(); r.renderer.domElement.remove(); }
   r.dica?.remove();
 }
 
 export function clica(alvo) { if (R && R.opc.aoClicar) R.opc.aoClicar(alvo); }
+// balão que sobe em cima de quem fez algo ("+2 Mira", "+R$ 312"). quem = apelido do jogador ou 'comodo:k'
+export function balao(quem, txt, tipo = 'v') {
+  if (!R || !R.pronto) return false;
+  const r = R; let pos = null;
+  if (quem.startsWith('comodo:')) { const m = r.mods[quem.slice(7)]; if (m) pos = new THREE.Vector3(m.g.position.x, 1.6, m.g.position.z); }
+  else { const a = r.porNick[quem]; if (a) { pos = a.off.clone(); a.obj.localToWorld(pos); pos.y += 0.25; } }
+  if (!pos) return false;
+  const mesmo = r.baloes.filter(b => b.pos.distanceTo(pos) < 0.3).length;       // vários no mesmo lugar: empilha
+  const el = document.createElement('span'); el.className = 'bal3d ' + tipo; el.textContent = txt; r.camada.appendChild(el);
+  r.baloes.push({ el, pos, t0: r.t || 0, pilha: mesmo });
+  while (r.baloes.length > 18) r.baloes.shift().el.remove();
+  return true;
+}
+// a câmera vai até o cômodo de alguém (clique no painel do time)
+export function focaPessoa(nick) {
+  if (!R) return; const pe = (R.ultimo.gente || []).find(g => g.nick === nick);
+  if (pe) focaEm(R, pe.ceo && /dorme|lesao/.test(pe.c) ? 'dono' : pe.k, 4);
+}
+export function foca(k) { if (R) focaEm(R, k, 4); }
 export const montado = () => !!R;
 export const casaMontada = () => R ? R.casa : null;
 // foto grande da cena (só pra conferir): {ang, raio, alt, alvo:[x,y,z]} opcionais; devolve dataURL
 export function foto(w = 1280, h = 720, cam = {}) {
   if (!R || !R.pronto) return null;
   const r = R, c = r.camera, old = new THREE.Vector2(); r.renderer.getSize(old);
-  const alvo = cam.alvo ? new THREE.Vector3(...cam.alvo) : r.base.alvo, ang = cam.ang ?? r.angBase, raio = cam.raio ?? r.base.raio, alt = cam.alt ?? r.base.alt;
+  const fa = cam.raio ? 1 : fatorAsp(r, w / h);
+  const alvo = cam.alvo ? new THREE.Vector3(...cam.alvo) : r.base.alvo, ang = cam.ang ?? r.angBase, raio = (cam.raio ?? r.base.raio) * fa, alt = (cam.alt ?? r.base.alt) * fa;
   r.renderer.setSize(w, h, false); c.aspect = w / h; c.updateProjectionMatrix();
   c.position.set(alvo.x + Math.sin(ang) * raio, alt, alvo.z + Math.cos(ang) * raio); c.lookAt(alvo);
   for (const p of r.gente) if (p.o.parent) p.mixer.update(0.01);
@@ -391,7 +419,7 @@ const CONTEUDO = {
 
   // Estúdio de live: 2 PCs de live + ring lights + placa de neon + roteador (Internet)
   estudio(r, m) {
-    for (const x of [-0.86, 0.86]) {
+    for (const x of [-Math.max(0.86, MOD / 2 - 1.0), Math.max(0.86, MOD / 2 - 1.0)]) {
       estacao(r, m, x, zContraFundo(), Math.PI);
       const rl = grupo(m.g, x, -MOD / 2 + 0.06); rl.position.y = 1.85;
       const aro = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.035, 10, 32), new THREE.MeshBasicMaterial({ color: 0xfff6e0 })); rl.add(aro);
@@ -415,8 +443,9 @@ const CONTEUDO = {
   // Sala de treino: 4 PCs em 2 fileiras + ar-condicionado e quadro tático quando comprados (aprovados)
   treino(r, m) {
     const z1 = zContraFundo();
-    for (const z of [z1, z1 + 1.78]) for (const x of [-0.86, 0.86]) estacao(r, m, x, z, Math.PI);
-    for (const x of [-0.86, 0.86]) assento(m, x, 1.68, Math.PI, 0x3a3546, { tipo: 'pc', encosto: false }); // banco: espera a vez
+    const cx = Math.max(0.86, MOD / 2 - 1.0), passo = MOD > 4 ? 2.0 : 1.78;  // cômodo maior: estações mais espaçadas
+    for (const z of [z1, z1 + passo]) for (const x of [-cx, cx]) estacao(r, m, x, z, Math.PI);
+    for (const x of [-cx, cx]) assento(m, x, MOD / 2 - 0.12, Math.PI, 0x3a3546, { tipo: 'pc', encosto: false }); // banco: espera a vez
     const ar = r.decoAr = clonaGlb(r.glb.ar); ar.scale.setScalar(ESC); ar.rotation.y = Math.PI / 2; ar.position.set(-MOD / 2, 2.35, -0.2); m.g.add(ar); ar.visible = false;
     const qd = r.decoQuadro = clonaGlb(r.glb.quadro); qd.scale.setScalar(ESC); qd.rotation.y = -Math.PI / 4; qd.position.set(1.35, 0.28 * ESC, 1.3); m.g.add(qd); qd.visible = false;
     const luz = new THREE.PointLight(0x7aa2ff, 1.0, 4, 2); luz.position.set(0, 2.2, 0); m.g.add(luz); m.porNivel.push([2, luz]);
@@ -484,6 +513,7 @@ function poeGente(r, gente, e) {
   const chave = JSON.stringify([gente, e.corOrg, e.corCamiseta]); if (chave === r.chaveGente) return; r.chaveGente = chave;
   for (const m of Object.values(r.mods)) for (const v of m.vagas) { v.ocupada = false; if (v.cob) v.cob.visible = false; }
   for (const p of r.gente) { p.o.removeFromParent(); p.digita = false; }
+  r.porNick = {};
   let usados = 0;
   for (const pe of gente) {
     const tipo = /dorme|lesao/.test(pe.c) ? 'cama' : /joga|live/.test(pe.c) ? 'pc' : 'sofa';
@@ -494,6 +524,7 @@ function poeGente(r, gente, e) {
       || (pe.ceo && m.vagas.find(v => v.soCeo && !v.ocupada && v.tipo === 'pc'));
     if (!v) continue;
     v.ocupada = true;
+    if (pe.nick) r.porNick[pe.nick] = v.tipo === 'cama' ? { obj: v.cob, off: new THREE.Vector3(0, 0.45, -0.55) } : null;
     if (v.tipo === 'cama') {
       const l = Math.abs(pe.look | 0);
       v.mat.color.set(pe.ceo ? (e.corCamiseta || '#7c3aed') : (e.corOrg || '#7c3aed'));
@@ -504,6 +535,44 @@ function poeGente(r, gente, e) {
     if (usados >= MAX_GENTE) continue;
     const p = r.gente[usados] || pessoa(r); usados++;
     pinta(p, pe, e); p.digita = v.tipo === 'pc' && !v.semPc; v.obj.add(p.o);
+    if (pe.nick) r.porNick[pe.nick] = { obj: p.o, off: new THREE.Vector3(0, 1.5, 0) };
+  }
+  marcas(r, gente);
+}
+
+// ---------------------------------------------------------------- camada por cima: humor (losango), CEO e balões
+const HUM = { v: '#22c55e', a: '#fbbf24', r: '#ef4444' };
+function marcas(r, gente) {
+  const vivos = new Set();
+  for (const pe of gente) {
+    if (!pe.nick || !r.porNick[pe.nick]) continue;
+    vivos.add(pe.nick);
+    let el = r.marcas.get(pe.nick);
+    if (!el) { el = document.createElement('span'); r.camada.appendChild(el); r.marcas.set(pe.nick, el); }
+    el.className = pe.ceo ? 'mk3d ceo' : 'mk3d';
+    if (pe.ceo) el.textContent = 'CEO'; else { el.textContent = ''; el.style.background = HUM[pe.hum] || HUM.v; }
+    el.title = pe.nick;
+  }
+  for (const [n, el] of r.marcas) if (!vivos.has(n)) { el.remove(); r.marcas.delete(n); }
+}
+const _v = new THREE.Vector3();
+function tela(r, v) {                                  // posição no mundo -> pixel dentro da cena
+  v.project(r.camera);
+  const c = r.renderer.domElement; return [(v.x + 1) / 2 * c.clientWidth, (1 - v.y) / 2 * c.clientHeight, v.z < 1];
+}
+function desenhaCamada(r, t) {
+  for (const [n, el] of r.marcas) {
+    const a = r.porNick[n]; if (!a || !a.obj.parent || !a.obj.visible) { el.style.display = 'none'; continue; }
+    _v.copy(a.off); a.obj.localToWorld(_v); const [x, y, ok] = tela(r, _v);
+    el.style.display = ok ? '' : 'none'; el.style.transform = `translate(${x}px,${y}px)`;
+  }
+  for (let i = r.baloes.length - 1; i >= 0; i--) {
+    const b = r.baloes[i], idade = t - b.t0;
+    if (idade > 3.2) { b.el.remove(); r.baloes.splice(i, 1); continue; }
+    _v.copy(b.pos); const [x, y, ok] = tela(r, _v);
+    b.el.style.display = ok ? '' : 'none';
+    b.el.style.transform = `translate(${x}px,${y - idade * 18 - b.pilha * 22}px)`;
+    b.el.style.opacity = idade < 2.2 ? 1 : Math.max(0, 1 - (idade - 2.2));
   }
 }
 
@@ -538,9 +607,11 @@ function marca(r, nome, e) {
 }
 
 function redimensiona(r) {
-  const w = r.el.clientWidth || 600, h = Math.round(w * 0.56);
+  const w = r.el.clientWidth || 600, alto = r.el.dataset.alto === '1' ? r.el.clientHeight : 0, h = alto > 200 ? alto : Math.round(w * 0.56);
   r.renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   r.renderer.setSize(w, h, false);
   r.renderer.domElement.style.width = '100%'; r.renderer.domElement.style.height = h + 'px';
   r.camera.aspect = w / h; r.camera.updateProjectionMatrix();
+  r.fatorAsp = fatorAsp(r, w / h);
 }
+const fatorAsp = (r, asp) => r.casa === 'quarto' ? 1 : Math.min(1.7, Math.max(0.8, 1.8 / asp));
