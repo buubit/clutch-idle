@@ -111,11 +111,14 @@ export async function monta(el, opc) {
     timer.update();
     if (!r.opc.ativo || !r.opc.ativo()) return;     // só desenha com a Sede na tela
     const dt = Math.min(Math.max(timer.getDelta(), 0), 0.1); r.t += dt; const t = r.t;
+    if (r.casa !== 'quarto' && t > (r.proxPasseio ??= t + 8)) { r.proxPasseio = t + 7 + Math.random() * 6; passeia(r); }
     for (const p of r.gente) {
       if (!p.o.parent) continue;
       desmexe(p); p.mixer.update(dt);
+      if (p.anda) passoAnda(p, dt, t);
+      if (p.reage) passoReage(p, t); else if (!p.anda && p.o.position.y) p.o.position.y = 0;
       mexe(p, 'Spine02', Math.sin(t * 1.6 + p.fase) * 0.015, 0, 0);                   // respira
-      if (p.digita) {                                                                  // digita (cabeça parada)
+      if (p.digita && !p.anda) {                                                                  // digita (cabeça parada)
         mexe(p, 'L_Hand', Math.max(0, Math.sin(t * 14 + p.fase)) * 0.12, 0, 0);
         mexe(p, 'R_Hand', 0, 0, Math.sin(t * 3.1 + p.fase) * 0.08);
       }
@@ -498,7 +501,8 @@ function pessoa(r) {
     if (x.isBone) p.ossos[x.name] = x;
     if (x.isMesh) { x.raycast = () => {}; for (const m of [].concat(x.material)) if (m.name.startsWith('CEO_')) { p.mats[m.name.slice(4)] = m; p.base[m.name.slice(4)] = m.color.getHex(); } }
   });
-  const sent = r.glb.ceo.animations.find(c => c.name === 'Sentado'); if (sent) p.mixer.clipAction(sent).play();
+  const sent = r.glb.ceo.animations.find(c => c.name === 'Sentado'); if (sent) { p.aSent = p.mixer.clipAction(sent); p.aSent.play(); }
+  const par = r.glb.ceo.animations.find(c => c.name === 'Parado'); if (par) p.aPar = p.mixer.clipAction(par);
   r.gente.push(p); return p;
 }
 const corDe = s => new THREE.Color(s || '#7c3aed').getHex();
@@ -514,8 +518,10 @@ function pinta(p, pe, e) {
 // cada um vai pro lugar do que está fazendo: PC (joga/live), assento (folga) ou cama (dorme/lesão)
 function poeGente(r, gente, e) {
   const chave = JSON.stringify([gente, e.corOrg, e.corCamiseta]); if (chave === r.chaveGente) return; r.chaveGente = chave;
+  const antes = {};                                   // FASE 4: onde cada um estava, pra andar até o lugar novo
+  for (const nick in r.porNick) { const a = r.porNick[nick]; if (a && a.obj && a.obj.parent && a.obj.visible !== false) antes[nick] = a.obj.getWorldPosition(new THREE.Vector3()); }
   for (const m of Object.values(r.mods)) for (const v of m.vagas) { v.ocupada = false; if (v.cob) v.cob.visible = false; }
-  for (const p of r.gente) { p.o.removeFromParent(); p.digita = false; }
+  for (const p of r.gente) { p.o.removeFromParent(); p.digita = false; paraDeAndar(p); }
   r.porNick = {};
   let usados = 0;
   for (const pe of gente) {
@@ -537,10 +543,65 @@ function poeGente(r, gente, e) {
     }
     if (usados >= MAX_GENTE) continue;
     const p = r.gente[usados] || pessoa(r); usados++;
-    pinta(p, pe, e); p.digita = v.tipo === 'pc' && !v.semPc; v.obj.add(p.o);
+    pinta(p, pe, e); p.digita = v.tipo === 'pc' && !v.semPc; v.obj.add(p.o); p.o.position.set(0, 0, 0); p.o.rotation.set(0, 0, 0);
+    p.nick = pe.nick; p.c = pe.c; p.vaga = v; p.mod = m;
     if (pe.nick) r.porNick[pe.nick] = { obj: p.o, off: new THREE.Vector3(0, 1.5, 0) };
+    if (pe.nick && antes[pe.nick] && r.pronto) andaAte(r, p, antes[pe.nick]);
   }
   marcas(r, gente);
+}
+
+// ---------------------------------------------------------------- FASE 4: andar, passear e reagir
+const VEL_ANDA = 1.7;
+function modDoPonto(r, w) { for (const m of Object.values(r.mods)) { const g = m.g.position; if (Math.abs(w.x - g.x) <= MOD / 2 && Math.abs(w.z - g.z) <= MOD / 2) return m; } return null; }
+// o boneco continua preso na vaga nova; a posição local é que vai do ponto antigo até zero (escala e giro da vaga ficam certos)
+function andaAte(r, p, de) {
+  const ate = p.vaga.obj.getWorldPosition(new THREE.Vector3()); if (de.distanceTo(ate) < 0.6) return;
+  const ma = modDoPonto(r, de), mb = p.mod; const pts = [de.clone().setY(0)];
+  if (ma && ma !== mb) { pts.push(new THREE.Vector3(ma.g.position.x, 0, ma.g.position.z)); pts.push(new THREE.Vector3(mb.g.position.x, 0, mb.g.position.z)); }
+  else if (ma) pts.push(new THREE.Vector3((de.x + ate.x) / 2, 0, (de.z + ate.z) / 2));
+  pts.push(ate.clone().setY(0));
+  p.anda = { pts, i: 0, u: 0 };
+  if (p.aSent) p.aSent.stop(); if (p.aPar) p.aPar.play();
+  posAnda(p);
+}
+function paraDeAndar(p) { if (!p.anda) return; p.anda = null; if (p.aPar) p.aPar.stop(); if (p.aSent) p.aSent.play(); p.o.position.set(0, 0, 0); p.o.rotation.set(0, 0, 0); }
+const _w = new THREE.Vector3(), _w2 = new THREE.Vector3();
+function posAnda(p) {
+  const A = p.anda, a = A.pts[A.i], b = A.pts[A.i + 1];
+  _w.copy(a).lerp(b, A.u); const pai = p.o.parent; if (!pai) return;
+  const loc = pai.worldToLocal(_w.clone()); p.o.position.copy(loc);
+  // vira pra onde anda (no espaço da vaga)
+  const fim = pai.worldToLocal(_w2.copy(b)); const dx = fim.x - loc.x, dz = fim.z - loc.z;
+  if (dx * dx + dz * dz > 1e-5) p.o.rotation.set(0, Math.atan2(dx, dz), 0);
+}
+function passoAnda(p, dt, t) {
+  const A = p.anda; let resta = VEL_ANDA * dt;
+  while (resta > 0 && A.i < A.pts.length - 1) {
+    const seg = A.pts[A.i].distanceTo(A.pts[A.i + 1]) || 0.001; const falta = (1 - A.u) * seg;
+    if (resta >= falta) { resta -= falta; A.i++; A.u = 0; } else { A.u += resta / seg; resta = 0; }
+  }
+  if (A.i >= A.pts.length - 1) { paraDeAndar(p); return; }
+  posAnda(p);
+  const f = Math.sin(t * 9 + p.fase);                                                // passo: pernas e braços balançam
+  mexe(p, 'L_Thigh', f * 0.45, 0, 0); mexe(p, 'R_Thigh', -f * 0.45, 0, 0);
+  mexe(p, 'L_Upperarm', 0, -f * 0.3, 0); mexe(p, 'R_Upperarm', 0, -f * 0.3, 0);
+  p.o.position.y += Math.abs(f) * 0.03;
+}
+// quem está de folga às vezes troca de lugar (sala, cozinha)
+function passeia(r) {
+  const livres = r.gente.filter(p => p.o.parent && !p.anda && /anda/.test(p.c || '') && !/dono/.test(p.c || ''));
+  if (!livres.length) return; const p = livres[Math.floor(Math.random() * livres.length)];
+  const ops = []; for (const k of ['lazer', 'cozinha']) { const m = r.mods[k]; if (m) for (const v of m.vagas) if (v.tipo === 'sofa' && !v.ocupada) ops.push([m, v]); }
+  if (!ops.length) return; const [m, v] = ops[Math.floor(Math.random() * ops.length)];
+  const de = p.o.getWorldPosition(new THREE.Vector3()); p.vaga.ocupada = false; v.ocupada = true; p.vaga = v; p.mod = m;
+  v.obj.add(p.o); andaAte(r, p, de);
+}
+export function reage(nick, tipo) { if (!R) return; const p = R.gente.find(x => x.nick === nick && x.o.parent); if (p) p.reage = { tipo, t0: R.t }; }
+function passoReage(p, t) {
+  const g = p.reage, u = t - g.t0;
+  if (g.tipo === 'comemora') { if (u > 1.8) { p.reage = null; return; } const s = Math.abs(Math.sin(u * 7)); if (!p.anda) p.o.position.y = s * 0.16; mexe(p, 'L_Upperarm', 0, 0, -1.1 * Math.min(1, u * 4)); mexe(p, 'R_Upperarm', 0, 0, 1.1 * Math.min(1, u * 4)); }
+  else { if (u > 2.6) { p.reage = null; return; } mexe(p, 'Spine02', 0.32 * Math.min(1, u * 3, (2.6 - u) * 3), 0, 0); }
 }
 
 // ---------------------------------------------------------------- camada por cima: humor (losango), CEO e balões

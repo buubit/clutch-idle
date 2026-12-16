@@ -519,9 +519,11 @@ body.lobby nav{display:none}
 .sv-dica{font-size:12px;padding:6px 9px;border-radius:7px;background:#1e1b4b;border:1px solid #4338ca;color:#c7d2fe}
 .sv-nota{width:96px;height:96px;border-radius:50%;margin:6px auto 10px;display:grid;place-items:center;background:conic-gradient(#a855f7 var(--n),#2a2340 0)}
 .sv-nota b{width:76px;height:76px;border-radius:50%;background:var(--panel);display:grid;place-items:center;font:700 26px var(--fonte-titulo)}
+.sv-rel{font-size:11px;color:#c7d2fe;line-height:1.3;margin-top:2px;white-space:normal}
+.sv-hist{font-size:12px;margin:0 0 8px;padding:6px 9px;border-radius:7px;background:#1e1b4b;border:1px solid #4338ca;color:#e0e7ff}
 .camada3d{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.mk3d{position:absolute;left:0;top:0;width:11px;height:11px;margin:-6px 0 0 -6px;transform-origin:0 0;border:2px solid #0e0a18cc;rotate:45deg;box-shadow:0 1px 4px #0008}
-.mk3d.ceo{width:auto;height:auto;rotate:0deg;margin:-10px 0 0 -15px;background:#7c3aed;color:#fff;font:700 10px var(--fonte-titulo);padding:1px 5px;border-radius:5px;border:1px solid #c4b5fd;letter-spacing:.06em}
+.mk3d{position:absolute;left:0;top:0;width:13px;height:13px;margin:-7px 0 0 -7px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);filter:drop-shadow(0 1px 2px #000)}
+.mk3d.ceo{width:auto;height:auto;clip-path:none;margin:-10px 0 0 -15px;background:#7c3aed;color:#fff;font:700 10px var(--fonte-titulo);padding:1px 5px;border-radius:5px;border:1px solid #c4b5fd;letter-spacing:.06em}
 .bal3d{position:absolute;left:0;top:0;white-space:nowrap;font:700 12px var(--fonte-texto);padding:2px 8px;border-radius:999px;translate:-50% -100%;box-shadow:0 2px 8px #0009;background:#14532d;color:#bbf7d0;border:1px solid #22c55e}
 .bal3d.o{background:#422006;color:#fde68a;border-color:#fbbf24}
 .bal3d.r{background:#450a0a;color:#fecaca;border-color:#ef4444}
@@ -1035,7 +1037,8 @@ function fimBloco(){
     S.cal.bloco=0;fimDia();S.cal.dia++;
     if(S.cal.dia%7===0){fimSemana();if(S.cal.dia>=DIAS_MES)fimMes();iniciaSemana();if(S.travado)modalMes()}
   }
-  iniciaBloco();if(S.cal.bloco===0||!S.diaIni)S.diaIni=fotoDia();checaConq();salvar();
+  if(S.cal.bloco===0||!S.hist)agendaHistoria();
+  iniciaBloco();if(S.cal.bloco===0||!S.diaIni)S.diaIni=fotoDia();diretor();checaConq();salvar();
 }
 function fimDia(){
   const C=casa();
@@ -1053,7 +1056,6 @@ function fimDia(){
   S.quim=clamp(S.quim+(35-S.quim)*.02+Math.max(0,efC('lazer'))*.2-tox*.25+(cp?cp.quim:0)+deco('quim')+estE('quimDia')+(online()?ONLINE.quimDia:0),0,100);if(estE('quimMin'))S.quim=Math.max(S.quim,50);if(estE('hype'))S.hype=Math.max(S.hype,30);if(estE('peneira')&&S.cal.dia%7===3)renovaPeneira();
   for(const k in GASTO)if(k!=='treino'&&k!=='estudio')gasta(k,GASTO[k]);
   if(cp&&cp.i===cp.dias-1){S.hype=Math.min(100,S.hype+cp.hype);const N=notaCamp(cp);S.ultCamp=N;diario(`Fim do ${cp.nome}${N?`: nota ${N.nota.toFixed(1)}`:''}`);S.camp=null;if(N)setTimeout(()=>{if(!modalAberto()&&!S.travado)mostraNotaCamp(N)},400)}
-  if(S.cal.dia<DIAS_MES-1)sorteiaEvento();
   mudaMercadoSkin();
 }
 function fimSemana(){
@@ -1347,6 +1349,7 @@ function fimPartida(){const h0=S.hype;
   }
   for(const p of reservas())p.energia=clamp(p.energia+10,0,100);
   try{S.ultRes=analisaPartida(venceu)}catch(e){S.ultRes=null}
+  reacaoPartida(venceu);
   P.banner={txt:titulo,sub:`${P.placar[0]} a ${P.placar[1]}${parteOrg?' · +'+fmt(parteOrg):''}`,cor:venceu?'#4ade80':'#ef4444',grande:true};
   addFeed(`<span class="ev">${titulo} ${P.placar[0]}-${P.placar[1]}</span><span class="x">${parteOrg?'+'+fmt(parteOrg)+' pra ORG':''}${extras.length?' · '+extras.join(' · '):''}</span>`);
   P.fase='fimPartida';P.espera=3.2*S.vel;
@@ -1485,6 +1488,52 @@ function cardCopa(id){
   return `<div class="copa ${cs.ins?'ins':''}"><div class="cab">${icone('copa','#fbbf24').replace('<svg','<svg width="18" height="18"')}<b>${C.nome}</b><span class="mut mini">${C.diaMes!==undefined?'último domingo do mês':'todo '+DIAS_LONGO[C.dia].toLowerCase()}</span><span class="esp"></span><span class="mut mini">${S.st.titulos[id]} título(s)</span></div>
     <div class="info"><span>Campeão <b>${fmt(C.premio[0])}</b> + ${C.cx>1?C.cx+' caixas raras':'caixa rara'}${id==='quali'?' + vaga na Liga':''}</span><span>Vice <b>${fmt(C.premio[1])}</b></span><span>Semi <b>${fmt(C.premio[2])}</b></span></div>${corpo}
     ${C.convite?`<div class="mut mini" style="margin-top:6px">${id==='mundial'?'Convite pelos 2 finalistas da Supercopa. Sexta da última semana.':'Convite pelos 2 primeiros da Liga.'} Inscrição de graça.</div>`:`<label class="chk"><input type="checkbox" ${S.autoInscr[id]?'checked':''} onchange="S.autoInscr['${id}']=this.checked;salvar()"> Inscrever sozinho ${C.diaMes!==undefined?'todo começo de mês':'toda segunda'}</label>`}</div>`;
+}
+/* ================= FASE 4: casa viva (ESTUDO-TELA-VIVA.md) =================
+   Relatórios da staff, diretor de histórias (1 por dia, num bloco sorteado), reações no 3D. */
+function relatorioStaff(k){
+  const tit=titulares(),res=reservas().filter(p=>!p.lesao);const pior=tit.slice().sort((a,b)=>ovr(a)-ovr(b))[0];
+  if(k==='treinador'){const pronto=res.filter(p=>pior&&ovr(p)>ovr(pior)).sort((a,b)=>ovr(b)-ovr(a))[0];
+    if(pronto)return `${esc(pronto.nick)} está pronto pra ser titular (força ${ovr(pronto)} contra ${ovr(pior)} do ${esc(pior.nick)})`;
+    const fr=pontoFraco(AREAS.map(([k,n])=>({k,n,d:media(tit,p=>valArea(p,k))})));return `Ponto fraco do time: ${fr.n} (${Math.round(fr.d)}). Treino certo: ${ATIV[AREA_TREINO[fr.k]].nome}`}
+  if(k==='preparador'){const c=S.elenco.filter(p=>!p.lesao).sort((a,b)=>a.energia-b.energia)[0];return c&&c.energia<40?`${esc(c.nick)} precisa descansar (energia ${Math.round(c.energia)})`:'Todo mundo com energia boa'}
+  if(k==='psicologo'){const c=S.elenco.slice().sort((a,b)=>a.moral-b.moral)[0];return c&&c.moral<45?`${esc(c.nick)} está pra baixo (moral ${Math.round(c.moral)})`:`Clima bom na casa (química ${Math.round(S.quim)})`}
+  if(k==='social'){const c=S.elenco.slice().sort((a,b)=>liveBruto(b)-liveBruto(a))[0];return c?`${esc(c.nick)} é quem mais rende na live (${fmtN(Math.round(c.seg))} seguidores)`:''}
+  if(k==='analista'){if(S.ultRes)return `Última partida: ${S.ultRes.dica}`;return 'Sem partida pra analisar ainda'}
+  if(k==='olheiro'){const n=(S.merc&&S.merc.achados||[]).length;return n?`Achou ${n} jogador${n>1?'es':''}: veja no Mercado`:'Procurando talentos pra segunda'}
+  if(k==='gerente'){const c=cmds().filter(x=>S.comodos[x]).sort((a,b)=>S.comodos[a].c-S.comodos[b].c)[0];return c&&S.comodos[c].c<60?`${defC(c).nome} está em ${Math.round(S.comodos[c].c)}%: conserto logo`:'Casa em ordem'}
+  return '';
+}
+// histórias da casa: curtas, quase sempre boas ou neutras (o diretor garante 1 por dia)
+const VIDA={
+  resenha:{k:'lazer',f:(p,q)=>{S.quim=Math.min(100,S.quim+2);return `${esc(p.nick)} e ${esc(q.nick)} ficaram rindo na sala depois do treino (química +2)`},bal:'Kkkkk'},
+  macarrao:{k:'cozinha',f:p=>{for(const x of S.elenco)x.moral=clamp(x.moral+3,0,100);return `${esc(p.nick)} fez macarrão pra todo mundo (moral +3)`},bal:'Janta!'},
+  madrugada:{k:'treino',f:p=>{cresce(p,'mira',.4);p.energia=clamp(p.energia-8,0,100);return `${esc(p.nick)} ficou treinando mira de madrugada (mira sobe, energia cai)`},bal:'+Mira'},
+  clipe:{k:'estudio',f:p=>{const g=Math.round(30+p.seg*.03);p.seg+=g;S.seg+=Math.round(g*.3);return `${esc(p.nick)} postou um clipe bom: +${fmtN(g)} seguidores`},bal:'Clipe!'},
+  familia:{k:'quartos',f:p=>{p.moral=clamp(p.moral-5,0,100);return `${esc(p.nick)} ligou pra família e ficou com saudade (moral −5)`},bal:'Saudade...'},
+  faxina:{k:'cozinha',f:p=>{for(const c of cmds())if(S.comodos[c])S.comodos[c].c=Math.min(100,S.comodos[c].c+4);return `${esc(p.nick)} arrumou a casa toda (conservação +4)`},bal:'Faxina'},
+};
+function historiaVida(){
+  const el=S.elenco.filter(p=>!p.lesao);if(!el.length)return false;const ks=Object.keys(VIDA).filter(k=>VIDA[k].k==='quartos'||online()||cmds().includes(VIDA[k].k));
+  const id=pick(ks);const V=VIDA[id];const p=pick(el);const q=pick(el.filter(x=>x!==p))||p;
+  const txt=V.f(p,q);diario(txt);S.histHoje={txt,k:V.k,dia:absDia()};
+  balao(p.nick,V.bal,id==='familia'?'r':'v');toast(txt);
+  try{if(S3D&&S3D.montado&&S3D.montado()&&!online())S3D.foca(V.k)}catch(e){}
+  return true;
+}
+// diretor: sorteia o bloco da história de amanhã; no bloco, roda um evento (os de escolha pausam) ou uma história da casa
+function agendaHistoria(){S.hist={d:absDia(),b:rint(0,2)}}
+function diretor(){
+  const H=S.hist;if(H&&S.blocoJogo&&H.d===absDia()&&H.b===S.cal.bloco&&H.b<2)H.b++;   // partida no bloco: a história fica pro próximo
+  if(S.etapa!=='jogo'||S.travado||S.evento||S.blocoJogo||!S.elenco.length)return;if(!H||H.d!==absDia()||H.b!==S.cal.bloco||H.feito)return;H.feito=true;
+  if(S.cal.dia>=DIAS_MES-1){historiaVida();return}
+  if(Math.random()<.4){const antes=S.diario.length&&S.diario[0];sorteiaEvento(true);
+    if(S.evento||(S.diario[0]&&S.diario[0]!==antes)){if(!S.evento)S.histHoje={txt:S.diario[0].txt,dia:absDia()};else S.histHoje={txt:'Uma decisão chegou (o jogo pausou)',dia:absDia()};return}}
+  historiaVida();
+}
+function reacaoPartida(venceu){
+  for(const p of titulares()){balao(p.nick,venceu?pick(['GG!','É NOSSO!','Amassou!']):pick(['Que fase...','Faltou pouco','Bora treinar']),venceu?'v':'r');
+    try{if(S3D&&S3D.montado&&S3D.montado()&&S3D.reage)S3D.reage(p.nick,venceu?'comemora':'triste')}catch(e){}}
 }
 /* ================= FASE 3: partida e camp (ESTUDO-TELA-VIVA.md) =================
    Vestiário antes do jogo, pausa tática (1 por metade), resultado com o porquê, camp com plano e nota. */
@@ -1751,7 +1800,7 @@ function painelTime(){
     <div class="mut mini" style="margin:2px 0 6px">Onde o CEO fica: no treino +20% no treino, no estúdio +25% nas lives, na sala de estar +20% na folga. Fora da sala dele, a ranqueada/live dele para.</div>`;
   const LUG={treinador:'treino',preparador:'treino',analista:'dono',gerente:'dono',olheiro:'dono',psicologo:'lazer',social:'estudio'};
   const st=Object.entries(S.staff||{}).map(([k,x])=>`<div class="sv-p" onclick="${online()?'':`S3D&&S3D.foca&&S3D.foca('${LUG[k]}')`}"><div class="sv-av">${icone('comunic','#cbd5e1')}</div>
-    <div style="flex:1;min-width:0"><div class="sv-nm">${esc(x.nome||STAFF_T[k].nome)}</div><div class="sv-fz">${STAFF_T[k].nome} · ${STAFF_T[k].faz(x.q)}</div></div>
+    <div style="flex:1;min-width:0"><div class="sv-nm">${esc(x.nome||STAFF_T[k].nome)}</div><div class="sv-fz" title="${STAFF_T[k].faz(x.q)}">${STAFF_T[k].nome}</div><div class="sv-rel">${relatorioStaff(k)}</div></div>
     <div class="sv-onde">${online()?'online':ROT_K[LUG[k]]||''}</div></div>`).join('');
   return `<div class="card"><div class="tit">Time<span class="esp"></span><span class="dir">${S.elenco.length}/${vagas()} · ${titulares().length} titulares</span></div>${ceo}${linhas}
     ${st?`<div class="tit" style="margin-top:10px">Staff<span class="esp"></span><span class="dir">${Object.keys(S.staff).length}</span></div>${st}`:''}</div>`;
@@ -1783,7 +1832,7 @@ function diaHTML(){
   return `<div class="card sv-dia" id="c-dia"><div class="tit">Hoje<span class="esp"></span><span class="dir">${quando()}</span></div>${focoH}
     <div class="agora"><div class="ico" style="background:${cor}22;color:${cor}">${icone(tipo==='copa'?'copa':tipo,cor)}</div>
       <div class="esp"><h3>${nome}</h3><div class="mut mini">${S.blocoJogo?'Partida rolando · veja na aba Partida':tipo==='copa'||!ATIV[tipo]?'':ATIV[tipo].txt}</div><div class="prog"><i id="ag-prog"></i></div></div></div>
-    ${rend}<div class="sv-blocos">${blocos}</div>
+    ${rend}${S.histHoje&&S.histHoje.dia===absDia()?`<div class="sv-hist"><b>História do dia:</b> ${S.histHoje.txt}</div>`:''}<div class="sv-blocos">${blocos}</div>
     <div class="ctrl" style="margin-top:10px">${controlesHTML()}<span class="esp"></span>${S.blocoJogo?`<button class="btn peq roxo" onclick="vai('partida')">Ver partida</button>`:''}<button class="btn peq" onclick="vai('agenda')">Mudar a agenda</button></div></div>`;
 }
 function sedeViva(){
@@ -2402,7 +2451,7 @@ function encaixa3D(){
   if(el3d.parentNode!==slot)slot.appendChild(el3d);
   if(S3D&&S3D.montado()){if(!S3D.casaMontada||S3D.casaMontada()===S.casa){S3D.atualiza(estado3D());return}S3D.desmonta()}
   if(carregando3D)return;carregando3D=true;
-  import('./sede3d.js?v=v5').then(m=>{S3D=m;return m.monta(el3d,{casa:S.casa,aoClicar:clica3D,ativo:()=>telaAtual==='sede'&&!!el3d&&el3d.isConnected&&!document.hidden})})
+  import('./sede3d.js?v=v7').then(m=>{S3D=m;return m.monta(el3d,{casa:S.casa,aoClicar:clica3D,ativo:()=>telaAtual==='sede'&&!!el3d&&el3d.isConnected&&!document.hidden})})
     .then(()=>{carregando3D=false;if(S.comodos&&casaTem3D()){if(S3D.casaMontada&&S3D.casaMontada()!==S.casa)encaixa3D();else S3D.atualiza(estado3D())}})
     .catch(e=>{carregando3D=false;falhou3D=true;console.warn('Sede 3D desligada, usando o 2D:',e);if(telaAtual==='sede')renderSede()});
 }
@@ -2465,9 +2514,9 @@ function pegaEmprestimo(){if(S.emp)return;S.grana+=EMP.valor;S.mes.rec.emprestim
 
 /* ---- eventos ---- */
 function jogadorAleatorio(f){const l=S.elenco.filter(f||(()=>true));return l.length?pick(l):null}
-function sorteiaEvento(){
+function sorteiaEvento(forcado){
   if(S.etapa!=='jogo'||S.travado||S.evento||!S.elenco.length)return;
-  if(Math.random()>.33)return;
+  if(!forcado&&Math.random()>.33)return;
   const dia=absDia();const podeEscolha=dia-(S.ultEscolha||-9)>=4;
   const tox=S.elenco.filter(p=>p.traco==='Tóxico').length;
   const L=[
