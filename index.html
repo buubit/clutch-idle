@@ -507,6 +507,18 @@ body.lobby nav{display:none}
 .sv-prob{font-size:12px;margin-top:8px;color:#fecaca}
 .sv-dec{margin-top:8px;padding:8px 9px;border-radius:8px;background:#2b1d06;border:1px solid #92400e;font-size:12.5px}
 .sv-res{border-color:#7c3aed55}
+.sv-pceo .sv-cartas{margin-bottom:4px}
+.sv-comp{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:2px 0 8px}
+.sv-comp div{background:var(--panel2);border-radius:7px;padding:4px 6px;font-size:10.5px;color:var(--mut);display:flex;flex-wrap:wrap;align-items:baseline;gap:3px}
+.sv-comp div span:first-child{width:100%}
+.sv-comp b{font-size:14px}
+.sv-resul.v{border-color:#16653488}.sv-resul.d{border-color:#7f1d1d88}
+.sv-placar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;margin-bottom:6px}
+.sv-resul.v .sv-placar>b{color:#4ade80}.sv-resul.d .sv-placar>b{color:#f87171}
+.sv-mot{margin:0 0 8px;padding-left:18px;font-size:12px;line-height:1.5}
+.sv-dica{font-size:12px;padding:6px 9px;border-radius:7px;background:#1e1b4b;border:1px solid #4338ca;color:#c7d2fe}
+.sv-nota{width:96px;height:96px;border-radius:50%;margin:6px auto 10px;display:grid;place-items:center;background:conic-gradient(#a855f7 var(--n),#2a2340 0)}
+.sv-nota b{width:76px;height:76px;border-radius:50%;background:var(--panel);display:grid;place-items:center;font:700 26px var(--fonte-titulo)}
 .camada3d{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .mk3d{position:absolute;left:0;top:0;width:11px;height:11px;margin:-6px 0 0 -6px;transform-origin:0 0;border:2px solid #0e0a18cc;rotate:45deg;box-shadow:0 1px 4px #0008}
 .mk3d.ceo{width:auto;height:auto;rotate:0deg;margin:-10px 0 0 -15px;background:#7c3aed;color:#fff;font:700 10px var(--fonte-titulo);padding:1px 5px;border-radius:5px;border:1px solid #c4b5fd;letter-spacing:.06em}
@@ -548,6 +560,7 @@ body.lobby nav{display:none}
         <div class="ld riv" id="p-riv"></div>
       </div>
     </div>
+    <div id="p-ceo"></div>
     <div class="card" style="padding:8px">
       <canvas id="mapa"></canvas>
       <div class="feed" id="feed"></div>
@@ -948,7 +961,8 @@ function domingoMes(){return (S.copas.quali&&S.copas.quali.ins)||(S.copas.major&
 function nomeAtiv(a){if(a.tipo==='copa')return `${COPAS[a.id].nome} · ${FASE_NOME[a.fase]}`;if(a.tipo==='liga')return a.rod===7?'Liga Regional · FINAL':`Liga Regional · Rodada ${a.rod+1}`;return ATIV[a.tipo].nome+(a.nota?` (${a.nota})`:'')+(a.camp?' · camp':'')}
 function textoAgora(){if(S.etapa!=='jogo')return 'Monte o time';const a=blocoAtual();return 'Agora: '+(S.cal.subst?ATIV[S.cal.subst].nome:nomeAtiv(a))}
 function iniciaBloco(){
-  const a=blocoAtual();S.cal.t=0;S.cal.faltas=[];S.cal.subst=null;S.cal.ordens={};S.cal.net=false;S.blocoJogo=false;P.fase='parada';
+  const a=blocoAtual();S.cal.t=0;S.cal.faltas=[];S.cal.subst=null;S.cal.ordens={};
+  if(S.camp&&!S.camp.foto&&campNoDia(S.cal.dia))S.camp.foto=fotoCamp();S.cal.net=false;S.blocoJogo=false;P.fase='parada';
   if(a.tipo==='rank'||a.tipo==='copa'||a.tipo==='liga'){
     if(titulares().length<5){
       if(a.tipo==='liga')woLiga(a.rod);
@@ -965,8 +979,10 @@ function iniciaBloco(){
 function aplicaAtividade(tipo,G,principal){
   G=G||S.elenco;if(principal===undefined)principal=true;
   const A=ATIV[tipo];const cp=campNoDia(S.cal.dia);const MM=mentorMult(tipo);const H=mao(tipo);
+  const PL=cp&&S.camp&&S.camp.plano&&A&&A.attrs?(AREA_TREINO[S.camp.plano]===tipo?1.3:1):1;
+  if(cp&&principal&&S.camp&&H.fam==='treino')(S.camp.ms||(S.camp.ms=[])).push(H.m);
   if(principal&&H.fam&&G.length)balao('comodo:'+SALA_FAM[H.fam],!H.foco&&!H.ceo?`Piloto: rendeu ${Math.round(H.m*100)}%`:`Rendeu ${Math.round(H.m*100)}%${H.foco?' · foco':''}${H.ceo?' · CEO':''}`,H.m<1?'r':'v');
-  const TM=MM*(1+deco('treino')+colB('treino')+estE('treino')+estE('t_'+tipo)+ceoB('treino')+(S.cal.bloco===2?estE('noite'):0))*(cp&&cp.tipo==='capital'?1.45:efC('treino'))*(cp?cp.mult:1)*(1+.06*qStaff('treinador'))*(S.invest&&S.invest.ct?1.25:1)*H.m;const PF=(1-deco('treinoEn'))*(1-.05*qStaff('preparador'))*(S.invest&&S.invest.ct?.9:1);
+  const TM=MM*(1+deco('treino')+colB('treino')+estE('treino')+estE('t_'+tipo)+ceoB('treino')+(S.cal.bloco===2?estE('noite'):0))*(cp&&cp.tipo==='capital'?1.45:efC('treino'))*(cp?cp.mult:1)*(1+.06*qStaff('treinador'))*(S.invest&&S.invest.ct?1.25:1)*H.m*PL;const PF=(1-deco('treinoEn'))*(1-.05*qStaff('preparador'))*(S.invest&&S.invest.ct?.9:1);
   if((A.attrs||tipo==='scrim')&&!(cp&&cp.tipo==='capital'))gasta('treino',A.attrs?GASTO.treino:.25);
   if(A.attrs){missao('treino');
     for(const p of G){
@@ -1036,7 +1052,7 @@ function fimDia(){
   const tox=S.elenco.filter(p=>p.traco==='Tóxico').length;const cp=campNoDia(S.cal.dia);
   S.quim=clamp(S.quim+(35-S.quim)*.02+Math.max(0,efC('lazer'))*.2-tox*.25+(cp?cp.quim:0)+deco('quim')+estE('quimDia')+(online()?ONLINE.quimDia:0),0,100);if(estE('quimMin'))S.quim=Math.max(S.quim,50);if(estE('hype'))S.hype=Math.max(S.hype,30);if(estE('peneira')&&S.cal.dia%7===3)renovaPeneira();
   for(const k in GASTO)if(k!=='treino'&&k!=='estudio')gasta(k,GASTO[k]);
-  if(cp&&cp.i===cp.dias-1){S.hype=Math.min(100,S.hype+cp.hype);diario(`Fim do ${cp.nome}`);S.camp=null}
+  if(cp&&cp.i===cp.dias-1){S.hype=Math.min(100,S.hype+cp.hype);const N=notaCamp(cp);S.ultCamp=N;diario(`Fim do ${cp.nome}${N?`: nota ${N.nota.toFixed(1)}`:''}`);S.camp=null;if(N)setTimeout(()=>{if(!modalAberto()&&!S.travado)mostraNotaCamp(N)},400)}
   if(S.cal.dia<DIAS_MES-1)sorteiaEvento();
   mudaMercadoSkin();
 }
@@ -1161,6 +1177,7 @@ function iniciaPartida(a){
   if(online())P.mods.eu.q*=ONLINE.forca; // cada um na sua casa: sem jogar lado a lado
   if(Math.random()<efC('internet')){P.mods.eu.q*=.92;diario('A internet oscilou durante a partida (−8% de força)');toast('A internet oscilou na partida')}
   P.placar=[0,0];P.rodada=0;P.ladoIni=Math.random()<.5?'T':'CT';P.feed=[];P.fimAgora=false;
+  P.vest=null;P.pausa=null;P.pausas=[0,0];P.st={k:{},ab:[0,0],cl:[0,0]};
   P.fase='rodada';
   for(const t of P.est.txt)addFeed('<span class="ev">'+t+'</span>');iniciaRodada();renderPlacar();renderFeed();
   if(a.tipo==='copa'&&telaAtual!=='partida')toast(`${COPAS[a.id].nome} · ${FASE_NOME[a.fase]} começando`);
@@ -1215,6 +1232,7 @@ function poder(a,inimigo,d){
   if(aliados.length===0&&inimigosVivos>1){let c=p.clutch*.45;if(P.jogo&&P.jogo.tipo!=='rank'){if(p.traco==='Frio')c*=1.3;if(p.traco==='Pipoqueiro'&&!(P.est&&P.est.gelo&&a.time==='eu'))c*=.8}if(p.astro==='p2')c*=2;if(p.astro==='p25'&&a.time==='eu'&&!P.nyxUsou){P.nyxUsou=true;c+=v*3}v+=c}
   let m=1+(a.skinB!==undefined?a.skinB:bonusItem(itemPorUid(p.skin)))/100;
   m*=multEstado(p);if(P.est){if(a.time==='eu'){v+=P.est.add+(P.est.addP[p.id]||0);m*=P.est.mult*(P.rm||1)}else v+=P.est.radd}
+  if(a.time==='eu')m*=multCEOPartida();
   const md=P.mods[a.time];
   m*=md.q||1;
   m*=1+(md.com-40)/500;
@@ -1250,6 +1268,7 @@ function passo(dt){
     if(!du.a.vivo||!du.b.vivo){du.a.duelo=du.b.duelo=false;du.fim=true;continue}
     const pa=poder(du.a,du.b,du.d),pb=poder(du.b,du.a,du.d);
     const [w,l]=Math.random()<pa/(pa+pb)?[du.a,du.b]:[du.b,du.a];
+    if(P.st){if(!P.primeiro)P.st.ab[w.time==='eu'?0:1]++;if(w.time==='eu')P.st.k[w.p.id]=(P.st.k[w.p.id]||0)+1}
     l.vivo=false;w.duelo=false;l.duelo=false;du.fim=true;P.primeiro=true;
     P.tiros.push({x1:w.x,y1:w.y,x2:l.x,y2:l.y,ttl:.35,cor:w.time==='eu'?'#4ade80':'#fb923c'});
     addFeed(`<span class="${w.time==='eu'?'m':'r'}">${esc(w.p.nick)}</span><span class="x">eliminou</span><span class="${l.time==='eu'?'m':'r'}">${esc(l.p.nick)}</span>`);
@@ -1276,6 +1295,7 @@ function passo(dt){
 }
 function fimRodada(ladoVenc,motivo){
   const timeV=ladoVenc===meuLado()?'eu':'riv';
+  if(P.st&&P.ag.filter(a=>a.vivo&&a.time===timeV).length===1&&P.ag.filter(a=>!a.vivo&&a.time===timeV).length>=3)P.st.cl[timeV==='eu'?0:1]++;
   P.placar[timeV==='eu'?0:1]++;if(timeV==='eu'){P.seq=(P.seq||0)+1;P.ultPerdeu=false}else{P.seq=0;P.ultPerdeu=true}
   P.banner={txt:timeV==='eu'?'RODADA DA '+S.org.sigla:'RODADA DO RIVAL',sub:motivo,cor:timeV==='eu'?'#4ade80':'#fb923c'};
   P.fase='fimRodada';P.espera=1.8;
@@ -1326,6 +1346,7 @@ function fimPartida(){const h0=S.hype;
     const g=.12*multEvo(p)*espaco(p);for(const [k] of ATR)cresce(p,k,g*(.5+PESOS[p.funcao][k]*2));
   }
   for(const p of reservas())p.energia=clamp(p.energia+10,0,100);
+  try{S.ultRes=analisaPartida(venceu)}catch(e){S.ultRes=null}
   P.banner={txt:titulo,sub:`${P.placar[0]} a ${P.placar[1]}${parteOrg?' · +'+fmt(parteOrg):''}`,cor:venceu?'#4ade80':'#ef4444',grande:true};
   addFeed(`<span class="ev">${titulo} ${P.placar[0]}-${P.placar[1]}</span><span class="x">${parteOrg?'+'+fmt(parteOrg)+' pra ORG':''}${extras.length?' · '+extras.join(' · '):''}</span>`);
   P.fase='fimPartida';P.espera=3.2*S.vel;
@@ -1391,9 +1412,9 @@ function controlesHTML(){
 }
 function togglePausa(){S.pausa=!S.pausa;salvar();renderTudo()}
 function setVel(v){S.vel=v;salvar();renderTudo()}
-function nomeJogo(j){if(!j)return '';if(j.tipo==='rank')return `Ranqueada · ${TIERS[tierRank()]}`;return `${j.copa} · ${FASE_NOME[j.fase]}`}
+function nomeJogo(j){if(!j)return '';if(j.tipo==='rank')return `Ranqueada · ${TIERS[tierRank()]}`;if(j.tipo==='liga')return j.rod===7?'Liga Regional · Final':`Liga Regional · Rodada ${(j.rod||0)+1}`;return `${j.copa} · ${FASE_NOME[j.fase]}`}
 function renderPlacar(){
-  if(!S.org)return;
+  if(!S.org)return;renderPartidaCEO();
   $('#p-ctrl').innerHTML=controlesHTML()+`<span class="esp"></span><button class="btn peq roxo" ${S.blocoJogo&&P.fase==='rodada'?'':'disabled'} onclick="rapido()">Resultado rápido</button>`;
   if(!S.blocoJogo||!P.rival){
     $('#p-tipo').textContent=S.etapa==='jogo'?quando():'Partida';
@@ -1465,6 +1486,100 @@ function cardCopa(id){
     <div class="info"><span>Campeão <b>${fmt(C.premio[0])}</b> + ${C.cx>1?C.cx+' caixas raras':'caixa rara'}${id==='quali'?' + vaga na Liga':''}</span><span>Vice <b>${fmt(C.premio[1])}</b></span><span>Semi <b>${fmt(C.premio[2])}</b></span></div>${corpo}
     ${C.convite?`<div class="mut mini" style="margin-top:6px">${id==='mundial'?'Convite pelos 2 finalistas da Supercopa. Sexta da última semana.':'Convite pelos 2 primeiros da Liga.'} Inscrição de graça.</div>`:`<label class="chk"><input type="checkbox" ${S.autoInscr[id]?'checked':''} onchange="S.autoInscr['${id}']=this.checked;salvar()"> Inscrever sozinho ${C.diaMes!==undefined?'todo começo de mês':'toda segunda'}</label>`}</div>`;
 }
+/* ================= FASE 3: partida e camp (ESTUDO-TELA-VIVA.md) =================
+   Vestiário antes do jogo, pausa tática (1 por metade), resultado com o porquê, camp com plano e nota. */
+const AREAS=[['mira','Mira','nos duelos'],['tatica','Tática','na rotação e na bomba'],['comunic','Comunicação','no jogo em equipe'],['clutch','Clutch','no 1 contra vários']];
+const AREA_TREINO={mira:'mira',tatica:'tatico',comunic:'comunic',clutch:'comunic'};
+const valArea=(p,k)=>k==='mira'?(p.mira+p.reflexo)/2:k==='tatica'?(p.tatica+p.granada)/2:p[k];
+const media=(j,f)=>j.length?j.reduce((s,p)=>s+f(p),0)/j.length:0;
+function comparaTimes(eu,riv){return AREAS.map(([k,n,o])=>({k,n,o,eu:media(eu,p=>valArea(p,k)),riv:media(riv,p=>valArea(p,k))})).map(x=>({...x,d:x.eu-x.riv}))}
+const pontoFraco=c=>c.slice().sort((a,b)=>a.d-b.d)[0];
+const VEST={
+  calma:{nome:'Calma, joguem o simples',dica:'+4% sempre',v:()=>.04},
+  cima:{nome:'Pra cima deles!',dica:'+8% se a moral do time for 55 ou mais; se não, −4%',v:()=>media(titulares(),p=>p.moral)>=55?.08:-.04},
+  respeito:{nome:'Respeitem o rival',dica:'+8% se o rival for mais forte; se não, +1%',v:()=>P.rival&&forcaTime(P.rival.jogadores,P.rival.skinB)>forcaTime(titulares())?.08:.01},
+};
+const PAUSAS={mira:'Apostar na mira',tatica:'Jogar mais devagar',comunic:'Trocar ideia e jogar junto'};
+function falaVestiario(k){
+  if(!S.blocoJogo||!P.rival||P.vest||P.rodada>3||!VEST[k])return;
+  const v=VEST[k].v();P.vest={k,v};
+  addFeed(`<span class="ev">VESTIÁRIO: ${VEST[k].nome}</span><span class="x">${v>=0?'+':''}${Math.round(v*100)}% de força</span>`);
+  toast(`${VEST[k].nome}: ${v>=0?'+':''}${Math.round(v*100)}%`);renderPartidaCEO();renderTudo();
+}
+const metadeAtual=()=>P.rodada<=6?0:1;
+function pausaTatica(k){
+  if(!S.blocoJogo||!P.rival||!PAUSAS[k])return;P.pausas=P.pausas||[0,0];
+  if(P.pausas[metadeAtual()])return toast('Já usou a pausa desta metade');
+  const c=comparaTimes(titulares(),P.rival.jogadores);const fraco=pontoFraco(c);const acertou=fraco.k===k;
+  P.pausas[metadeAtual()]=1;P.pausa={k,v:acertou?.08:.03,ate:P.rodada+3,acertou};
+  addFeed(`<span class="ev">PAUSA TÁTICA: ${PAUSAS[k]}</span><span class="x">+${acertou?8:3}% por 3 rodadas${acertou?' · acertou o ponto fraco':''}</span>`);
+  toast(acertou?'Pausa tática certeira: +8% por 3 rodadas':'Pausa tática: +3% por 3 rodadas');renderPartidaCEO();
+}
+// multiplicador da mão do CEO na partida (vale só pro nosso time)
+const multCEOPartida=()=>(1+(P.vest?P.vest.v:0))*(P.pausa&&P.rodada<=P.pausa.ate?1+P.pausa.v:1);
+function analisaPartida(venceu){
+  const tit=titulares();const c=comparaTimes(tit,P.rival.jogadores);const st=P.st||{k:{},ab:[0,0],cl:[0,0]};
+  const mot=[];const ord=c.slice().sort((a,b)=>venceu?b.d-a.d:a.d-b.d);const top=ord[0];
+  if(top&&Math.abs(top.d)>=2)mot.push(`${top.n} ${Math.abs(top.d).toFixed(0)} ${top.d>0?'acima':'abaixo'} do rival: ${venceu?'ganhou':'perdeu'} ${top.o}`);
+  const en=media(tit,p=>p.energia);if(en<45)mot.push(`Time cansado (energia ${Math.round(en)}): a força caiu`);
+  if(S.quim<40)mot.push(`Química baixa (${Math.round(S.quim)}): jogaram separados`);
+  if(P.vest)mot.push(`Vestiário "${VEST[P.vest.k].nome}": ${P.vest.v>=0?'+':''}${Math.round(P.vest.v*100)}%`);else mot.push('Sem conversa no vestiário (perdeu até +8%)');
+  if(P.pausa)mot.push(P.pausa.acertou?'Pausa tática acertou o ponto fraco (+8%)':'Pausa tática ajudou pouco (+3%): não era o ponto fraco');
+  const ab=st.ab[0]+st.ab[1];if(ab)mot.push(`Primeiro abate em ${st.ab[0]} de ${ab} rodadas`);
+  if(st.cl[0]+st.cl[1])mot.push(`Clutches: ${st.cl[0]} nossos, ${st.cl[1]} do rival`);
+  let mvp=null;for(const p of tit){const k=st.k[p.id]||0;if(!mvp||k>mvp.k)mvp={nick:p.nick,k}}
+  const fraco=pontoFraco(c);
+  return {venceu,placar:[...P.placar],rival:P.rival.nome,jogo:nomeJogo(P.jogo),mvp,mot:mot.slice(0,6),
+    dica:fraco.d<0?`Ponto fraco: ${fraco.n} (${Math.round(fraco.eu)} contra ${Math.round(fraco.riv)}). Ponha ${ATIV[AREA_TREINO[fraco.k]].nome} na agenda.`:'Time igual ou melhor em tudo: mantenha o ritmo.',
+    comp:c.map(x=>({n:x.n,eu:Math.round(x.eu),riv:Math.round(x.riv)})),dia:absDia()};
+}
+function resultadoHTML(R,curto){
+  if(!R)return '';
+  return `<div class="card sv-resul ${R.venceu?'v':'d'}" id="c-resul"><div class="tit">${curto?'Última partida':'Por que '+(R.venceu?'ganhou':'perdeu')}<span class="esp"></span><span class="dir">${esc(R.jogo)}</span></div>
+    <div class="sv-placar"><b>${R.venceu?'VITÓRIA':'DERROTA'} ${R.placar[0]} a ${R.placar[1]}</b><span class="mut"> contra ${esc(R.rival)}</span>${R.mvp?`<span class="sv-tag" style="margin-left:auto">MVP ${esc(R.mvp.nick)} · ${R.mvp.k} abates</span>`:''}</div>
+    <ul class="sv-mot">${R.mot.slice(0,curto?2:6).map(m=>`<li>${m}</li>`).join('')}</ul>
+    ${curto?'':`<div class="sv-comp">${R.comp.map(x=>`<div><span>${x.n}</span><b style="color:${x.eu>=x.riv?'#86efac':'#fca5a5'}">${x.eu}</b><span class="mut">x ${x.riv}</span></div>`).join('')}</div>`}
+    <div class="sv-dica">${R.dica}</div></div>`;
+}
+function renderPartidaCEO(){
+  const el=$('#p-ceo');if(!el)return;
+  if(!S.blocoJogo||!P.rival||P.fase==='parada'){el.innerHTML=S.ultRes?resultadoHTML(S.ultRes):'';return}
+  if(P.fase==='fimPartida'&&S.ultRes){el.innerHTML=resultadoHTML(S.ultRes);return}
+  const tit=titulares();const c=comparaTimes(tit,P.rival.jogadores);const fe=forcaTime(tit),fr=forcaTime(P.rival.jogadores,P.rival.skinB);
+  const comp=`<div class="sv-comp">${c.map(x=>`<div><span>${x.n}</span><b style="color:${x.d>=0?'#86efac':'#fca5a5'}">${Math.round(x.eu)}</b><span class="mut">x ${Math.round(x.riv)}</span></div>`).join('')}</div>`;
+  let vest='';
+  if(P.vest)vest=`<div class="mut mini">Vestiário: <b>${VEST[P.vest.k].nome}</b> (${P.vest.v>=0?'+':''}${Math.round(P.vest.v*100)}%)</div>`;
+  else if(P.rodada<=3)vest=`<div class="rot">Vestiário <span style="color:#fde68a">(até a rodada 3)</span></div><div class="mut mini">Moral do time ${Math.round(media(tit,p=>p.moral))} · rival ${fr>fe?'mais forte':'mais fraco ou igual'} (${fr.toFixed(0)} x ${fe.toFixed(0)})</div>
+    <div class="sv-cartas">${Object.entries(VEST).map(([k,v])=>`<button class="sv-carta" onclick="falaVestiario('${k}')"><b>${v.nome}</b><span>${v.dica}</span></button>`).join('')}</div>`;
+  else vest=`<div class="mut mini">Sem conversa no vestiário nesta partida.</div>`;
+  const usada=(P.pausas||[0,0])[metadeAtual()];const atras=P.placar[1]-P.placar[0]>=3;
+  const pausa=`<div class="rot" style="margin-top:8px">Pausa tática ${usada?'<span class="mut">(já usada nesta metade)</span>':atras?'<span style="color:#fca5a5">(o time precisa de você)</span>':'<span class="mut">(1 por metade)</span>'}</div>
+    ${P.pausa&&P.rodada<=P.pausa.ate?`<div class="mut mini">Valendo até a rodada ${P.pausa.ate}: ${PAUSAS[P.pausa.k]} (+${Math.round(P.pausa.v*100)}%)</div>`:''}
+    <div class="durs">${Object.entries(PAUSAS).map(([k,n])=>`<button class="btn peq ${atras&&!usada?'roxo':''}" ${usada?'disabled':''} onclick="pausaTatica('${k}')">${n}</button>`).join('')}</div>
+    <div class="mut mini" style="margin-top:3px">Acertar o ponto mais fraco contra este rival dá +8% por 3 rodadas; errar dá +3%.</div>`;
+  el.innerHTML=`<div class="card sv-pceo"><div class="tit">Você na beira do palco<span class="esp"></span><span class="dir">força ${fe.toFixed(0)} x ${fr.toFixed(0)}</span></div>${comp}${vest}${pausa}</div>`;
+}
+// camp com plano e nota
+function planoCamp(k){if(!S.camp||!AREA_TREINO[k]||S.camp.foto)return;S.camp.plano=k;diario(`Plano do camp: foco em ${AREAS.find(a=>a[0]===k)[1]}`);salvar();renderTudo()}
+const somaAttr=p=>ATR.reduce((s,[k])=>s+p[k],0);
+function fotoCamp(){return {p:Object.fromEntries(S.elenco.map(p=>[p.id,somaAttr(p)])),q:S.quim,a:Object.fromEntries(AREAS.map(([k])=>[k,media(S.elenco,p=>valArea(p,k))]))}}
+function notaCamp(cp){
+  const F=S.camp&&S.camp.foto;if(!F)return null;
+  const gan=S.elenco.filter(p=>F.p[p.id]!==undefined).map(p=>somaAttr(p)-F.p[p.id]);const g=media(gan.map(x=>({x})),o=>o.x);
+  const ms=S.camp.ms||[];const mm=ms.length?media(ms.map(x=>({x})),o=>o.x):PILOTO;let nota=clamp(4+(mm-PILOTO)*8,0,8);const mot=[];
+  mot.push(`Rendimento dos treinos: ${Math.round(mm*100)}%${mm<=PILOTO+.01?' (piloto: sem foco no treino nem o CEO junto)':mm>=1.15?' (foco no treino e o CEO junto)':''}`);
+  mot.push(`Cada um subiu em média +${g.toFixed(1)} nos atributos`);
+  const pl=S.camp.plano;const fracoAntes=Object.entries(F.a).sort((a,b)=>a[1]-b[1])[0][0];
+  if(!pl){mot.push('Sem plano: treinou de tudo um pouco');}
+  else if(pl===fracoAntes){nota+=1.5;mot.push(`Plano certo: focou no ponto mais fraco (${AREAS.find(a=>a[0]===pl)[1]})`)}
+  else{nota+=.5;mot.push(`Plano em ${AREAS.find(a=>a[0]===pl)[1]}, mas o mais fraco era ${AREAS.find(a=>a[0]===fracoAntes)[1]}`)}
+  const en=media(S.elenco,p=>p.energia);if(en<35){nota-=1;mot.push(`O time saiu moído (energia ${Math.round(en)})`)}else mot.push(`Energia no fim: ${Math.round(en)}`);
+  const dq=S.quim-F.q;if(dq>=2){nota+=.5;mot.push(`Química subiu ${dq.toFixed(0)}`)}
+  nota=Math.round(clamp(nota,0,10)*10)/10;
+  return {nome:cp.nome,nota,mot,dia:absDia()};
+}
+function mostraNotaCamp(R){if(!R)return;
+  modal(`<h3>${esc(R.nome)}: nota ${R.nota.toFixed(1)}</h3><div class="sv-nota" style="--n:${R.nota*10}%"><b>${R.nota.toFixed(1)}</b></div><ul class="sv-mot">${R.mot.map(m=>`<li>${m}</li>`).join('')}</ul><div class="botoes"><button class="btn verde" onclick="fechaModal()">Fechar</button></div>`)}
 /* ================= FASE 2: o dedo do CEO (ESTUDO-TELA-VIVA.md) =================
    Piloto mediano: a rotina sozinha rende 70%. Foco do dia +30%. CEO no cômodo certo +20/25%.
    Arrastar jogador = ordem só dele no bloco. Resumo da noite com 1 decisão. */
@@ -1531,10 +1646,10 @@ function txtDecisao(d){const D=DECIS[d.id];const p=S.elenco.find(x=>x.id===d.p),
 function decide(i){const R=S.resumo;if(!R||!R.dec||R.dec.feito!==undefined)return;const t=txtDecisao(R.dec);if(!t){R.dec.feito=-1;renderTudo();return}
   const op=i?t.D.b:t.D.a;op[1](t.p,t.q);R.dec.feito=i;diario(`Decisão: ${op[0]}`);toast(op[0]);salvar();renderTudo()}
 function fazResumo(){
-  const R0=S.resumo;if(R0&&R0.dec&&R0.dec.feito===undefined){const t=txtDecisao(R0.dec);if(t){t.D.b[1](t.p,t.q);diario(`Sem resposta sua: ${t.D.b[0].toLowerCase()}`)}}
+  const R0=S.resumo;if(R0&&R0.dec&&R0.dec.feito===undefined){const t=txtDecisao(R0.dec);if(t){t.D.b[1](t.p,t.q);diario(`Sem resposta sua: ${t.D.b[0].toLowerCase()}`)}R0.dec.feito=1}
   const I=S.diaIni;if(!I){S.resumo=null;return}
   const lin=S.elenco.map(p=>({nick:p.nick,d:I.p[p.id]!==undefined?ATR.reduce((s,[k])=>s+p[k],0)-I.p[p.id]:0})).sort((a,b)=>b.d-a.d);
-  const al=alertas().filter(a=>a.g==='r')[0]||alertas()[0];
+  const als=alertas().filter(a=>!/foco|decisão|vestiário|pausa|plano/.test(a.txt));const al=als.filter(a=>a.g==='r')[0]||als[0];
   S.resumo={q:`${DIAS[S.cal.dia%7]}`,g:Math.round(S.grana-I.g),seg:Math.round(S.seg-I.seg),lin:lin.slice(0,5),prob:al?al.txt:'',dec:sorteiaDecisao(),visto:false};
 }
 function fechaResumo(){if(S.resumo)S.resumo.fechado=true;renderTudo()}
@@ -1595,6 +1710,9 @@ function alertas(){
   for(const p of S.elenco)if(p.ct&&p.ct.meses<=1)a.push({g:'a',ic:'contrato',txt:`Contrato de ${esc(p.nick)} acaba`,fn:"vai('elenco')"});
   if(S.comodos)for(const k of cmds()){const c=S.comodos[k];if(c&&c.c<20)a.push({g:'a',ic:'alerta',txt:`${defC(k).nome} quebrando`,fn:`comodo('${k}')`})}
   if(S.dono&&S.dono.en<15)a.push({g:'a',ic:'alerta',txt:'Você está sem energia',fn:"rolaPara('c-dono')"});
+  if(S.blocoJogo&&P.rival&&!P.vest&&P.rodada<=3)a.unshift({g:'a',ic:'alerta',txt:'Fale com o time no vestiário',fn:"vai('partida')"});
+  else if(S.blocoJogo&&P.rival&&P.placar[1]-P.placar[0]>=3&&!(P.pausas||[0,0])[metadeAtual()])a.unshift({g:'r',ic:'alerta',txt:'Perdendo: peça pausa tática',fn:"vai('partida')"});
+  if(S.camp&&!S.camp.plano&&!S.camp.foto)a.push({g:'a',ic:'contrato',txt:'Escolha o plano do camp',fn:"vai('agenda')"});
   if(!focoHoje())a.unshift({g:'a',ic:'alerta',txt:'Escolha o foco de hoje',fn:"rolaPara('c-dia')"});
   if(S.resumo&&S.resumo.dec&&S.resumo.dec.feito===undefined&&txtDecisao(S.resumo.dec))a.unshift({g:'a',ic:'contrato',txt:'Uma decisão espera você',fn:"abreResumo()"});
   return a;
@@ -1672,7 +1790,7 @@ function sedeViva(){
   return `<div class="sede-viva">
     <div class="card sv-barra"><span class="sv-quando">${DIAS[S.cal.dia%7]} · ${BLOCOS[S.cal.bloco]}</span>${metaHTML()}${alertasHTML()}</div>
     ${cardGamehouse(true)}
-    <div class="sv-lado">${resumoHTML()}${painelTime()}${aoVivoHTML()}</div>
+    <div class="sv-lado">${resumoHTML()}${S.ultRes&&absDia()-S.ultRes.dia<=1&&!S.blocoJogo?resultadoHTML(S.ultRes,true):''}${painelTime()}${aoVivoHTML()}</div>
     ${diaHTML()}</div>`;
 }
 // balão em cima de quem fez algo: no 3D (se estiver aberto) e no painel do time
@@ -2327,7 +2445,10 @@ function marcaCamp(t,gratis){
 }
 function cardCamps(){
   if(S.camp){const C=CAMPS[S.camp.tipo];const falta=S.camp.ini-absDia();
-    return `<div class="card destaque"><div class="tit" style="color:#d8b4fe">Camp<span class="esp"></span><span class="dir">${falta>0?'começa em '+falta+(falta===1?' dia':' dias'):'rolando'}</span></div><b>${C.nome}</b><div class="mut mini" style="margin-top:3px">${C.txt} Nesses dias a agenda é a do camp.</div></div>`}
+    const fr=pontoFraco(AREAS.map(([k,n])=>({k,n,d:media(S.elenco,p=>valArea(p,k))})));const pl=S.camp.plano;
+    const plano=S.camp.foto?`<div class="mini" style="margin-top:6px">Plano: <b>${pl?AREAS.find(a=>a[0]===pl)[1]:'sem plano'}</b>${pl?' (+30% nesse treino)':''}</div>`
+      :`<div class="rot" style="margin-top:8px">Plano do camp ${pl?'':'<span style="color:#fde68a">(escolha antes de começar)</span>'}</div><div class="mut mini">Ponto mais fraco do time hoje: <b>${fr.n}</b> (média ${Math.round(fr.d)})</div><div class="durs" style="margin-top:4px">${AREAS.slice(0,3).map(([k,n])=>`<button class="btn peq ${pl===k?'on':''}" onclick="planoCamp('${k}')">${n}</button>`).join('')}</div>`;
+    return `<div class="card destaque" id="c-camp"><div class="tit" style="color:#d8b4fe">Camp<span class="esp"></span><span class="dir">${falta>0?'começa em '+falta+(falta===1?' dia':' dias'):'rolando'}</span></div><b>${C.nome}</b><div class="mut mini" style="margin-top:3px">${C.txt} Nesses dias a agenda é a do camp. No fim, o camp ganha uma nota com o porquê.</div>${plano}</div>`}
   return `<div class="card"><div class="tit">Camps<span class="esp"></span><span class="dir">começam na segunda</span></div>${Object.entries(CAMPS).map(([k,C])=>`<div class="tranca" style="border-top:1px solid var(--line)"><div class="esp"><b>${C.nome}</b><span class="mut">${C.txt} Treino x${fmtB(C.mult)}.</span></div><button class="btn peq roxo" ${S.grana<custoCamp(k)?'disabled':''} onclick="marcaCamp('${k}')">${fmt(custoCamp(k))}</button></div>`).join('')}</div>`;
 }
 
