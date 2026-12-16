@@ -14,28 +14,30 @@ const MOD_CASA = { quarto: 3.6, apto: 4.4 };
 const ALTA = 3.0, BAIXA = 0.9, ESP = 0.12;
 const EST = { cadeiraZ: 0.124, mesaZ: 0.563, profMesa: 0.7 * ESC, largMesa: 1.4 * ESC }; // tools3d/blender_ceo_sentado.py
 const ASSENTO = 0.58;                              // altura do assento da cadeira aprovada (1,2x)
-const NOMES = { pc: 'PC · Mercado', porta: 'Porta · Mudar de casa', estante: 'Estante · Troféus', quadro: 'Mural · Agenda', cama: 'Sua cama' };
+const NOMES = { 'comodo:escritorio': 'Escritório · Divisões', pc: 'PC · Mercado', porta: 'Porta · Mudar de casa', estante: 'Estante · Troféus', quadro: 'Mural · Agenda', cama: 'Sua cama' };
 
 // planta de cada casa: módulos quadrados de MOD m. Parede "alta" = de fora; "baixa" = divisória (a câmera vê por cima)
 const PLANTAS = {
   quarto: () => ({ mods: [{ k: 'dono', x: 0, z: 0, fundo: 'alta', esq: 'alta' }],
     cam: { alvo: [-0.15, 0.95, -0.4], raio: 5.5, alt: 3.4, ang: 0.55 } }),
-  apto: () => ({ mods: [
+  apto: (o = {}) => ({ mods: [
       { k: 'dono', x: -MOD, z: -MOD / 2, fundo: 'alta', esq: 'alta' },
       { k: 'quartos', x: 0, z: -MOD / 2, fundo: 'alta', esq: 'baixa' },
       { k: 'estudio', x: MOD, z: -MOD / 2, fundo: 'alta', esq: 'baixa' },
       { k: 'treino', x: -MOD, z: MOD / 2, fundo: 'baixa', esq: 'alta' },
       { k: 'cozinha', x: 0, z: MOD / 2, fundo: 'baixa', esq: 'baixa' },
-      { k: 'lazer', x: MOD, z: MOD / 2, fundo: 'baixa', esq: 'baixa' }],
-    cam: { alvo: [-0.2, 0.2, 0.5], raio: 15.5 * MOD / 3.6, alt: 10.2 * MOD / 3.6, ang: 0.5 } }),
+      { k: 'lazer', x: MOD, z: MOD / 2, fundo: 'baixa', esq: 'baixa' },
+      ...(o.escritorio ? [{ k: 'escritorio', x: 2 * MOD, z: MOD / 2, fundo: 'alta', esq: 'baixa' }] : [])],   // FASE 5: times das divisões
+    cam: o.escritorio ? { alvo: [-0.2 + MOD * 0.5, 0.2, 0.5], raio: 17.5 * MOD / 3.6, alt: 11.4 * MOD / 3.6, ang: 0.5 }
+      : { alvo: [-0.2, 0.2, 0.5], raio: 15.5 * MOD / 3.6, alt: 10.2 * MOD / 3.6, ang: 0.5 } }),
 };
-const PISO = { dono: 'madeira', quartos: 'madeira', estudio: 'carpete', treino: 'carpete', cozinha: 'azulejo', lazer: 'carpete' };
+const PISO = { escritorio: 'carpete', dono: 'madeira', quartos: 'madeira', estudio: 'carpete', treino: 'carpete', cozinha: 'azulejo', lazer: 'carpete' };
 const PAREDE = {                                   // cor da parede por nível 1/2/3
   dono: [0x8f8a99, 0x55467a, 0x2c2342], quartos: [0x9aa3b5, 0x5d6b8a, 0x3b4766], estudio: [0x7d7790, 0x4b3a6e, 0x2a1f45],
-  treino: [0x8a8f99, 0x3f4a5e, 0x1f2638], cozinha: [0xc9c2b0, 0xb7c9b5, 0x8fb39a], lazer: [0x9c8f86, 0x7a5d8f, 0x4b3366] };
+  escritorio: [0x6f6a80, 0x3d3556, 0x241d38], treino: [0x8a8f99, 0x3f4a5e, 0x1f2638], cozinha: [0xc9c2b0, 0xb7c9b5, 0x8fb39a], lazer: [0x9c8f86, 0x7a5d8f, 0x4b3366] };
 const PELES = [0xf1c9a5, 0xe0ac69, 0xc68642, 0x8d5524, 0x5c3a21, 0xffdbac, 0xd4a27a];
 const CABELOS = [0x1b1b1f, 0x3b2416, 0x6b3e1f, 0xc9a25a, 0x2b2b3a, 0x7a1f1f, 0x101018];
-const MAX_GENTE = 12;
+const MAX_GENTE = 18;
 
 let R = null;                                      // tudo da cena montada (null = desmontado)
 
@@ -47,8 +49,8 @@ export function pode3D() {
 export async function monta(el, opc) {
   if (R) desmonta();
   const casa = PLANTAS[opc.casa] ? opc.casa : 'quarto';
-  MOD = MOD_CASA[casa]; const P = PLANTAS[casa]();
-  const r = R = { el, opc, casa, alvos: [], mods: {}, gente: [], nomes: {}, hover: null, vivo: true, pronto: false, ultimo: {}, tex: {},
+  MOD = MOD_CASA[casa]; const P = PLANTAS[casa](opc);
+  const r = R = { el, opc, casa, escritorio: !!(opc.escritorio && casa === 'apto'), alvos: [], mods: {}, gente: [], nomes: {}, hover: null, vivo: true, pronto: false, ultimo: {}, tex: {},
     marcas: new Map(), baloes: [], porNick: {} };
   const renderer = r.renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -62,8 +64,8 @@ export async function monta(el, opc) {
   // luz
   r.ceu = new THREE.HemisphereLight(0xe8e2ff, 0x2a2238, 1.1); scene.add(r.ceu);
   const sol = r.sol = new THREE.DirectionalLight(0xfff4e6, 2.0);
-  const grande = casa !== 'quarto', lado = grande ? MOD * 2.1 : 3.5;
-  sol.position.set(4, grande ? 10 : 7, 5); sol.castShadow = true; sol.shadow.mapSize.set(grande ? 2048 : 1024, grande ? 2048 : 1024);
+  const grande = casa !== 'quarto', lado = grande ? MOD * (r.escritorio ? 2.7 : 2.1) : 3.5;
+  sol.position.set(4 + (r.escritorio ? MOD / 2 : 0), grande ? 10 : 7, 5); sol.target.position.set(r.escritorio ? MOD / 2 : 0, 0, 0); scene.add(sol.target); sol.castShadow = true; sol.shadow.mapSize.set(grande ? 2048 : 1024, grande ? 2048 : 1024);
   Object.assign(sol.shadow.camera, { left: -lado, right: lado, top: lado, bottom: -lado, near: 1, far: 30 });
   sol.shadow.bias = -0.0008; scene.add(sol);
   r.ajustaCamera = () => redimensiona(r);
@@ -155,7 +157,7 @@ function aplica(r, e) {
   const niveis = e.niveis || (e.nivel ? { dono: e.nivel } : null);
   if (niveis) for (const k in niveis) {
     const m = r.mods[k]; if (!m || niveis[k] === m.nivel) continue;
-    const subiu = m.nivel && niveis[k] > m.nivel;
+    const subiu = m.nivel && niveis[k] > m.nivel && k !== 'escritorio';
     aplicaNivel(r, m, niveis[k]);
     if (subiu && r.casa !== 'quarto') focaEm(r, k, 3);
   }
@@ -167,7 +169,21 @@ function aplica(r, e) {
   if (e.podeMudar != null && r.portaBrilho) r.portaBrilho.visible = e.podeMudar;
   if (e.deco) { if (r.decoAr) r.decoAr.visible = !!e.deco.ar; if (r.decoQuadro) r.decoQuadro.visible = !!e.deco.quadro; }
   if (e.gente || e.corOrg || e.corCamiseta) poeGente(r, r.ultimo.gente || [], r.ultimo);
+  if (e.divs && r.mods.escritorio) placas(r, e.divs);
   if (e.foco) focaEm(r, e.foco, 3);
+}
+// placa de cada divisão: fundo escuro, faixa na cor e o nome
+function placas(r, divs) {
+  r.mods.escritorio.placas.forEach((P, i) => {
+    const d = divs[i]; P.pl.visible = !!d; if (!d) return;
+    const chave = d.nome + d.cor; if (P.chave === chave) return; P.chave = chave;
+    const g = P.cv.getContext('2d'); g.fillStyle = '#120e1c'; g.fillRect(0, 0, 256, 96);
+    g.fillStyle = d.cor; g.fillRect(0, 0, 14, 96); g.fillRect(0, 88, 256, 8);
+    g.fillStyle = '#f5f3ff'; g.font = '800 30px system-ui, sans-serif'; g.textBaseline = 'middle';
+    const pal = d.nome.toUpperCase().split(' '); const l2 = pal.length > 2 ? [pal.slice(0, 2).join(' '), pal.slice(2).join(' ')] : pal.length === 2 ? pal : [pal[0]];
+    if (l2.length === 1) g.fillText(l2[0], 26, 46, 220); else { g.fillText(l2[0], 26, 30, 220); g.fillStyle = d.cor; g.fillText(l2[1], 26, 64, 220); }
+    P.tex.needsUpdate = true;
+  });
 }
 
 export function desmonta() {
@@ -209,6 +225,7 @@ export function foca(k) { if (R) focaEm(R, k, 4); }
 export function alvoEm(x, y) { return R && R.acha ? R.acha({ clientX: x, clientY: y }) : null; }
 export const montado = () => !!R;
 export const casaMontada = () => R ? R.casa : null;
+export const escritorioMontado = () => !!(R && R.escritorio);
 // foto grande da cena (só pra conferir): {ang, raio, alt, alvo:[x,y,z]} opcionais; devolve dataURL
 export function foto(w = 1280, h = 720, cam = {}) {
   if (!R || !R.pronto) return null;
@@ -446,6 +463,23 @@ const CONTEUDO = {
       assento(m, x, z, rot, 0x4b3a6e, { tipo: 'pc' });
   },
 
+  // Escritório das divisões (fase 5): 4 PCs, banco de espera e uma placa por divisão aberta na parede do fundo
+  escritorio(r, m) {
+    const z1 = zContraFundo() + 0.35;
+    const cx = Math.max(0.86, MOD / 2 - 1.0), passo = MOD > 4 ? 2.0 : 1.78;
+    for (const z of [z1, z1 + passo]) for (const x of [-cx, cx]) estacao(r, m, x, z, Math.PI);
+    for (const x of [-cx, cx]) assento(m, x, MOD / 2 - 0.12, Math.PI, 0x3a3546, { tipo: 'sofa', encosto: false });
+    m.placas = [];
+    for (let i = 0; i < 5; i++) {
+      const cv = document.createElement('canvas'); cv.width = 256; cv.height = 96;
+      const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+      const mat = new THREE.MeshBasicMaterial({ map: tex });
+      const pl = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.29, 0.03), [mat, mat, mat, mat, mat, mat]);
+      pl.position.set(-MOD / 2 + 0.55 + i * ((MOD - 1.1) / 4), 2.05, -MOD / 2 + 0.03); pl.visible = false; m.g.add(pl);
+      m.placas.push({ pl, cv, tex, chave: '' });
+    }
+    const luz = new THREE.PointLight(0xc084fc, 1.0, 4.5, 2); luz.position.set(0, 2.2, 0.3); m.g.add(luz);
+  },
   // Sala de treino: 4 PCs em 2 fileiras + ar-condicionado e quadro tático quando comprados (aprovados)
   treino(r, m) {
     const z1 = zContraFundo();
@@ -510,7 +544,7 @@ function pinta(p, pe, e) {
   for (const k in p.base) p.mats[k].color.setHex(p.base[k]);
   if (pe.ceo) { if (e.corCamiseta) p.mats.Camiseta?.color.set(e.corCamiseta); return; }
   const l = Math.abs(pe.look | 0);
-  p.mats.Camiseta?.color.setHex(corDe(e.corOrg));
+  p.mats.Camiseta?.color.setHex(corDe(pe.cor || e.corOrg));
   p.mats.Pele?.color.setHex(PELES[l % PELES.length]);
   p.mats.Cabelo?.color.setHex(CABELOS[(l * 3 + 1) % CABELOS.length]);
   p.mats.Calca?.color.setHex(0x2b2838);
@@ -544,7 +578,7 @@ function poeGente(r, gente, e) {
     if (usados >= MAX_GENTE) continue;
     const p = r.gente[usados] || pessoa(r); usados++;
     pinta(p, pe, e); p.digita = v.tipo === 'pc' && !v.semPc; v.obj.add(p.o); p.o.position.set(0, 0, 0); p.o.rotation.set(0, 0, 0);
-    p.nick = pe.nick; p.c = pe.c; p.vaga = v; p.mod = m;
+    p.nick = pe.nick; p.c = pe.c; p.vaga = v; p.mod = m; p.div = !!pe.div;
     if (pe.nick) r.porNick[pe.nick] = { obj: p.o, off: new THREE.Vector3(0, 1.5, 0) };
     if (pe.nick && antes[pe.nick] && r.pronto) andaAte(r, p, antes[pe.nick]);
   }
@@ -590,7 +624,7 @@ function passoAnda(p, dt, t) {
 }
 // quem está de folga às vezes troca de lugar (sala, cozinha)
 function passeia(r) {
-  const livres = r.gente.filter(p => p.o.parent && !p.anda && /anda/.test(p.c || '') && !/dono/.test(p.c || ''));
+  const livres = r.gente.filter(p => p.o.parent && !p.anda && !p.div && /anda/.test(p.c || '') && !/dono/.test(p.c || ''));
   if (!livres.length) return; const p = livres[Math.floor(Math.random() * livres.length)];
   const ops = []; for (const k of ['lazer', 'cozinha']) { const m = r.mods[k]; if (m) for (const v of m.vagas) if (v.tipo === 'sofa' && !v.ocupada) ops.push([m, v]); }
   if (!ops.length) return; const [m, v] = ops[Math.floor(Math.random() * ops.length)];
@@ -609,7 +643,7 @@ const HUM = { v: '#22c55e', a: '#fbbf24', r: '#ef4444' };
 function marcas(r, gente) {
   const vivos = new Set();
   for (const pe of gente) {
-    if (!pe.nick || !r.porNick[pe.nick]) continue;
+    if (!pe.nick || !r.porNick[pe.nick] || pe.div) continue;
     vivos.add(pe.nick);
     let el = r.marcas.get(pe.nick);
     if (!el) { el = document.createElement('span'); r.camada.appendChild(el); r.marcas.set(pe.nick, el); }

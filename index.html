@@ -519,6 +519,11 @@ body.lobby nav{display:none}
 .sv-dica{font-size:12px;padding:6px 9px;border-radius:7px;background:#1e1b4b;border:1px solid #4338ca;color:#c7d2fe}
 .sv-nota{width:96px;height:96px;border-radius:50%;margin:6px auto 10px;display:grid;place-items:center;background:conic-gradient(#a855f7 var(--n),#2a2340 0)}
 .sv-nota b{width:76px;height:76px;border-radius:50%;background:var(--panel);display:grid;place-items:center;font:700 26px var(--fonte-titulo)}
+.escr{position:relative;margin-top:6px;min-height:92px;aspect-ratio:6/1;border:2px solid #7c3aed99;border-radius:5px;background:linear-gradient(180deg,#1d1633,#120e1f);cursor:pointer;overflow:hidden}
+.escr .rl{position:absolute;left:0;right:0;top:0;padding:2px 5px;font-size:8.5px;font-weight:800;color:#f1f5f9}
+.escr-pl{position:absolute;left:6px;right:6px;top:17px;display:flex;flex-wrap:wrap;gap:4px}
+.escr-pl span{display:flex;align-items:center;gap:3px;font-size:8px;font-weight:800;color:#f5f3ff;background:#0e0a18;border-left:3px solid var(--c);border-radius:3px;padding:1px 5px 1px 3px}
+.escr .gente{position:absolute;left:2px;right:2px;bottom:4px;top:34px;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
 .dv-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin:12px 0}
 .dv-card{display:flex;gap:11px;align-items:center;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#141821;cursor:pointer}
 .dv-card.on{border-color:#a855f7;background:#1a1630}.dv-card.fecha{cursor:default;opacity:.92}
@@ -2367,8 +2372,18 @@ function genteNaCasa(){
   let [kd,cd]=m==='live'?['estudio','live']:m==='descanso'?folga():['dono','joga'];
   if(ceoSala()!=='dono'&&D.en>=15&&!online())[kd,cd]=[ceoSala(),'anda'];
   r[kd].push({img:'arte/jog/dono.png',c:cd+' dono',nick:D.nick+' (dono)'});
+  r.escritorio=genteEscritorio();
   return {r,fora};
 }
+// FASE 5: quem aparece no escritório das divisões (até 6: 4 nos PCs, 2 no banco)
+function divsAbertas(){return DIV_ORDEM.filter(k=>DV()[k])}
+function genteEscritorio(){const L=[];const noite=S.cal.bloco===2;
+  for(const k of divsAbertas()){const D=DV()[k];for(const p of D.elenco.slice().sort((a,b)=>b.ovr-a.ovr).slice(0,DIVS[k].tam))L.push({img:`arte/jog/j${p.look}.png`,c:noite?'live':'joga',nick:p.nick,look:p.look,hum:'v',div:k,cor:DIVS[k].cor})}
+  return L.slice(0,6).map((x,i)=>i<4?x:Object.assign(x,{c:'anda'}));}
+function escritorio2D(){const ab=divsAbertas();if(!ab.length)return '';const g=genteEscritorio();
+  return `<div class="escr" onclick="divVer=null;vai('divs')"><div class="rl">Escritório · Divisões</div>
+    <div class="escr-pl">${ab.map(k=>`<span style="--c:${DIVS[k].cor}">${icone('div_'+k,DIVS[k].cor).replace('<svg','<svg width="12" height="12"')}${DIVS[k].nome}</span>`).join('')}</div>
+    <div class="gente">${g.map((x,i)=>`<span class="pz ${x.c}" title="${esc(x.nick)}" style="animation-delay:-${(i*2.1).toFixed(1)}s"><img src="${x.img}" alt="" style="animation-delay:-${(i*.37).toFixed(2)}s"></span>`).join('')}</div></div>`}
 function casaCena(){
   const {r,fora}=genteNaCasa();const noite=S.cal.bloco===2;
   const sala=k=>{const c=S.comodos[k];const g=r[k];const mx=k==='treino'||k==='quartos'?6:4;
@@ -2381,7 +2396,7 @@ function casaCena(){
   return `<div class="casa2 ${noite?'noite':''}"><div class="telhado"><svg viewBox="0 0 300 30" preserveAspectRatio="none"><path d="M3 30L150 3L297 30Z" fill="#1a1530" stroke="#4a5266" stroke-width="2"/></svg>
     <span class="${noite?'lua':'sol'}"></span>
     <div class="net" style="--bc:${corCons(ci.c)}" onclick="comodo('internet')"><svg viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.4" stroke-linecap="round"><path d="M4 10a12 12 0 0 1 16 0M7.5 13.5a7 7 0 0 1 9 0"/><circle cx="12" cy="18" r="1.6" fill="#60a5fa"/></svg>Internet <span class="dots" style="display:flex;gap:2px">${[1,2,3].map(i=>`<i style="width:4px;height:4px;border-radius:50%;background:${i<=ci.n?'#c084fc':'#334155'}"></i>`).join('')}</span></div></div>
-    ${online()?`<div class="andar">${['dono'].map(sala).join('')}</div>`:`<div class="andar">${['quartos','estudio','dono'].map(sala).join('')}</div><div class="andar">${['treino','cozinha','lazer'].map(sala).join('')}</div>`}
+    ${online()?`<div class="andar">${['dono'].map(sala).join('')}</div>`:`<div class="andar">${['quartos','estudio','dono'].map(sala).join('')}</div><div class="andar">${['treino','cozinha','lazer'].map(sala).join('')}</div>${escritorio2D()}`}
     ${fora?'<div class="fora">O time está no camp da capital. Só o dono ficou em casa.</div>':''}</div>`;
 }
 const corCons=c=>c>=50?'#4ade80':c>=20?'#fbbf24':'#ef4444';
@@ -2454,8 +2469,9 @@ function estado3D(){const t=S.st.titulos;const quarto=S.casa==='quarto';
   const prox=quarto?CASAS.apto.entrada:CASAS.casa.entrada-Math.round(casa().entrada/2);
   const niveis={};for(const k of cmds())if(S.comodos[k])niveis[k]=S.comodos[k].n;
   const {r}=genteNaCasa();const gente=[];
-  for(const k in r)for(const x of r[k]){const ceo=/dono/.test(x.c);if(quarto&&!ceo)continue;gente.push({k,c:x.c,look:x.look,ceo,nick:x.nick,hum:x.hum||'v'})}
-  return {niveis,nomes:Object.fromEntries(cmds().map(k=>[k,defC(k).nome])),gente,corOrg:S.org&&S.org.c1,
+  for(const k in r)for(const x of r[k]){const ceo=/dono/.test(x.c);if(quarto&&!ceo)continue;gente.push({k,c:x.c,look:x.look,ceo,nick:x.nick,hum:x.hum||'v',div:x.div,cor:x.cor})}
+  if(!quarto&&divsAbertas().length){niveis.escritorio=2}
+  return {niveis,divs:divsAbertas().map(k=>({nome:DIVS[k].nome,cor:DIVS[k].cor})),nomes:Object.assign(Object.fromEntries(cmds().map(k=>[k,defC(k).nome])),{escritorio:'Escritório · Divisões'}),gente,corOrg:S.org&&S.org.c1,
     corCamiseta:(CEO[S.run&&S.run.ceo]||CEO.neg).cor,noite:S.cal.bloco===2,trofeus:Object.values(t).reduce((a,b)=>a+b,0),podeMudar:S.grana>=prox,
     deco:{ar:!!(S.deco&&S.deco.cadeira),quadro:!!(S.deco&&S.deco.monitor)}}}
 function encaixa3D(){
@@ -2465,14 +2481,16 @@ function encaixa3D(){
   el3d.dataset.alto=slot.dataset.alto==='1'?'1':'0';
   if(!el3d.dataset.solta){el3d.dataset.solta='1';el3d.addEventListener('dragover',e=>{e.preventDefault();e.dataTransfer.dropEffect='move'});el3d.addEventListener('drop',soltaNa3D)}
   if(el3d.parentNode!==slot)slot.appendChild(el3d);
-  if(S3D&&S3D.montado()){if(!S3D.casaMontada||S3D.casaMontada()===S.casa){S3D.atualiza(estado3D());return}S3D.desmonta()}
+  const querEscr=S.casa==='apto'&&divsAbertas().length>0;
+  if(S3D&&S3D.montado()){if((!S3D.casaMontada||S3D.casaMontada()===S.casa)&&(!S3D.escritorioMontado||S3D.escritorioMontado()===querEscr)){S3D.atualiza(estado3D());return}S3D.desmonta()}
   if(carregando3D)return;carregando3D=true;
-  import('./sede3d.js?v=v7').then(m=>{S3D=m;return m.monta(el3d,{casa:S.casa,aoClicar:clica3D,ativo:()=>telaAtual==='sede'&&!!el3d&&el3d.isConnected&&!document.hidden})})
-    .then(()=>{carregando3D=false;if(S.comodos&&casaTem3D()){if(S3D.casaMontada&&S3D.casaMontada()!==S.casa)encaixa3D();else S3D.atualiza(estado3D())}})
+  import('./sede3d.js?v=v9').then(m=>{S3D=m;return m.monta(el3d,{casa:S.casa,escritorio:querEscr,aoClicar:clica3D,ativo:()=>telaAtual==='sede'&&!!el3d&&el3d.isConnected&&!document.hidden})})
+    .then(()=>{carregando3D=false;if(S.comodos&&casaTem3D()){if((S3D.casaMontada&&S3D.casaMontada()!==S.casa)||(S3D.escritorioMontado&&S3D.escritorioMontado()!==(S.casa==='apto'&&divsAbertas().length>0)))encaixa3D();else S3D.atualiza(estado3D())}})
     .catch(e=>{carregando3D=false;falhou3D=true;console.warn('Sede 3D desligada, usando o 2D:',e);if(telaAtual==='sede')renderSede()});
 }
 function clica3D(a){
   if(modalAberto())return;
+  if(a==='comodo:escritorio'){divVer=null;vai('divs');return}
   if(a==='pc')vai('mercado');else if(a==='porta')mudarCasa();else if(a==='estante')verTrofeus();else if(a==='quadro')vai('agenda');else if(a.startsWith('comodo:')&&cmds().includes(a.slice(7)))comodo(a.slice(7));else comodo('dono');
 }
 function verTrofeus(){modal(`<h3>Troféus da ORG</h3>${trofeusHTML()||'<p class="mut" style="font-size:13px">Nenhum troféu ainda. Ganhe uma copa e ele aparece na estante do quarto.</p>'}<div class="botoes"><button class="btn" onclick="fechaModal()">Fechar</button></div>`)}
@@ -2971,7 +2989,8 @@ function divsSemana(){
       if(R.pr){S.grana+=R.pr;S.mes.rec.premios+=R.pr}
       if(R.campeao&&V.tipo!=='liga'){if(V.tipo!=='corrida')D.tit++;S.hype=Math.min(100,S.hype+6)}
       D.ult={txt:R.txt,pr:R.pr,dia:absDia(),live};D.hist.unshift(R.campeao?'CAMPEÃ':R.txt.split(' · ')[0]);D.hist=D.hist.slice(0,6);
-      diario(`${V.copa}: ${R.campeao?'<b>'+R.txt+'!</b>':R.txt}${R.pr?' · +'+fmt(R.pr):''} · lives ${fmt(live)}`)}
+      diario(`${V.copa}: ${R.campeao?'<b>'+R.txt+'!</b>':R.txt}${R.pr?' · +'+fmt(R.pr):''} · lives ${fmt(live)}`);
+      const top=D.elenco.slice().sort((a,b)=>b.ovr-a.ovr)[0];if(top)balao(top.nick,R.campeao?'CAMPEÕES!':R.pr?'+'+fmt(R.pr):R.txt.split(' · ')[0],R.campeao||R.pr?'v':'r')}
     else if(D.elenco.length||live)diario(`${V.nome} sem time completo: ficou fora do ${V.copa} (lives ${fmt(live)})`);
     divMercado(k)}
 }
