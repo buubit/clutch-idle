@@ -89,6 +89,9 @@ export async function monta(el, opc) {
   const glbs = await Promise.all(nomesGlb.map(n => carrega(n + '.glb')));
   if (!r.vivo) return;                              // desmontaram enquanto carregava
   r.glb = Object.fromEntries(nomesGlb.map((n, i) => [n, glbs[i]]));
+  const gc = await Promise.all(PECAS_CASA.map(n => carrega('casa/' + n + '.glb')));   // peças das casas grandes (fichas D.1 a D.13)
+  if (!r.vivo) return;
+  r.glbCasa = Object.fromEntries(PECAS_CASA.map((n, i) => [n, gc[i]]));
 
   r.quintal = !!P.quintal;
   if (P.quintal) quintal(r, P.mods);
@@ -186,24 +189,21 @@ function aplica(r, e) {
   if (e.org) desenhaBanner(r, e.org);
   if (e.foco) focaEm(r, e.foco, 3);
 }
-// quintal da casa (provisório, blocos): grama, cerca baixa e árvores low-poly
+// quintal da casa: grama, cerca baixa e árvores (peças aprovadas D.3 e D.4)
 function quintal(r, mods) {
   const xs = mods.map(m => m.x), zs = mods.map(m => m.z);
   const x0 = Math.min(...xs) - MOD / 2 - 1.2, x1 = Math.max(...xs) + MOD / 2 + 1.2, z0 = Math.min(...zs) - MOD / 2 - 1.2, z1 = Math.max(...zs) + MOD / 2 + 4.2;
   const g = new THREE.Group(); r.scene.add(g);
   const grama = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, 0.1, z1 - z0), new THREE.MeshStandardMaterial({ color: 0x2f5d34, roughness: 1 }));
   grama.position.set((x0 + x1) / 2, -0.17, (z0 + z1) / 2); grama.receiveShadow = true; g.add(grama);
-  const madeira = 0xd8cfc0;
   for (const [ax, az, bx, bz] of [[x0, z1, x1, z1], [x1, z0, x1, z1]]) {          // cerca na frente e na direita (o fundo e a esquerda ficam de parede)
-    const comp = Math.hypot(bx - ax, bz - az), n = Math.floor(comp / 0.9);
-    for (let i = 0; i <= n; i++) { const t = i / n; caixa(0.08, 0.6, 0.08, madeira, ax + (bx - ax) * t, 0.2, az + (bz - az) * t, g); }
-    const tr = caixa(bx === ax ? 0.05 : comp, 0.06, bz === az ? 0.05 : comp, madeira, (ax + bx) / 2, 0.42, (az + bz) / 2, g); tr.castShadow = false;
+    const comp = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(comp)), rot = bz === az ? 0 : Math.PI / 2;
+    for (let i = 0; i < n; i++) {
+      const t = (i + 0.5) / n, c = peca(r, 'cerca', g, ax + (bx - ax) * t, -0.12, az + (bz - az) * t, rot);
+      c.scale.x = comp / n;
+    }
   }
-  const arvore = (x, z, s) => {
-    caixa(0.22 * s, 1.1 * s, 0.22 * s, 0x5a3d26, x, 0.55 * s - 0.12, z, g);
-    const copa = new THREE.Mesh(new THREE.IcosahedronGeometry(0.85 * s, 0), new THREE.MeshStandardMaterial({ color: 0x3f8f46, roughness: 0.9, flatShading: true }));
-    copa.position.set(x, 1.55 * s, z); copa.castShadow = true; g.add(copa);
-  };
+  const arvore = (x, z, s) => peca(r, 'arvore', g, x, -0.12, z, x * 1.7 + z, s);
   arvore(x1 - 0.7, z1 - 0.9, 1.1); arvore(x0 + 0.8, z1 - 0.8, 0.9); arvore(x1 - 0.7, z0 + 0.9, 1.0);
 }
 // placa de cada divisão: fundo escuro, faixa na cor e o nome
@@ -349,6 +349,11 @@ function textura(r, tipo) {
 }
 
 // ---------------------------------------------------------------- peças
+const PECAS_CASA = ['piscina', 'espreguicadeira', 'arvore', 'cerca', 'esteira', 'supino', 'halteres', 'balcao', 'vaso', 'pedestal', 'telao', 'softbox', 'ilha'];
+// peça aprovada das casas grandes, já em tamanho final; entra no pai na posição/giro dados
+function peca(r, nome, pai, x = 0, y = 0, z = 0, rot = 0, esc = 1) {
+  const o = clonaGlb(r.glbCasa[nome]); o.position.set(x, y, z); o.rotation.y = rot; o.scale.setScalar(esc); pai.add(o); return o;
+}
 function caixa(w, h, d, cor, x, y, z, pai, op = {}) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color: cor, roughness: op.rough ?? 0.8, ...(op.mat || {}) }));
   m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; pai.add(m); return m;
@@ -498,10 +503,7 @@ const CONTEUDO = {
     neon.add(new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.34), new THREE.MeshBasicMaterial({ map: tn })));
     const pn = new THREE.PointLight(0x22e07a, 1.2, 3.5, 2); pn.position.set(0, 2.2, -1.2); m.g.add(pn); m.porNivel.push([2, pn]);
     nivel3(m, g3 => {                                                                    // Estúdio com luz: 2 softboxes + LED
-      for (const x of [-MOD / 2 + 0.45, MOD / 2 - 0.45]) {
-        caixa(0.04, 1.6, 0.04, 0x222222, x, 0.8, -0.2, g3);
-        caixa(0.55, 0.45, 0.25, 0xfafafa, x, 1.75, -0.2, g3, { mat: { emissive: 0xfff4d6, emissiveIntensity: 0.9 } });
-      }
+      for (const x of [-MOD / 2 + 0.45, MOD / 2 - 0.45]) peca(r, 'softbox', g3, x, 0, -0.2, x < 0 ? 0.5 : -0.5);
       ledAlto(m, g3, 0xb36bff);
     });
     // roteador = Internet
@@ -538,7 +540,7 @@ const CONTEUDO = {
     for (const z of filas) for (const x of [-cx, cx]) estacao(r, m, x, z, Math.PI);
     if (filas.length < 3) for (const x of [-cx, cx]) assento(m, x, MOD / 2 - 0.12, Math.PI, 0x3a3546, { tipo: 'pc', encosto: false }); // banco: espera a vez
     nivel3(m, g3 => {                                                                    // Setup pro: telão no fundo + LED verde no alto
-      caixa(2.2, 1.0, 0.06, 0x0b0b12, 0, 2.1, -MOD / 2 + 0.06, g3, { mat: { emissive: 0x1d3b8f, emissiveIntensity: 0.6 } });
+      peca(r, 'telao', g3, 0, 2.1, -MOD / 2 + 0.07);
       ledAlto(m, g3, 0x22e07a);
     });
     const ar = r.decoAr = clonaGlb(r.glb.ar); ar.scale.setScalar(ESC); ar.rotation.y = Math.PI / 2; ar.position.set(-MOD / 2, 2.35, -0.2); m.g.add(ar); ar.visible = false;
@@ -562,8 +564,7 @@ const CONTEUDO = {
     caixa(0.3, 0.08, 0.3, 0xd9d4c8, 0, 0.95, mz, fr);
     for (const [c, x] of [[0xef4444, -0.06], [0xf59e0b, 0.06], [0x22c55e, 0]]) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), new THREE.MeshStandardMaterial({ color: c })); f.position.set(x, 1.02, mz + (x ? 0 : 0.06)); fr.add(f); }
     nivel3(m, g3 => {                                                                    // Cozinheira: ilha com banquetas e luminárias
-      caixa(1.6, 0.9, 0.6, 0x3a3546, 0, 0.45, MOD / 2 - 0.75, g3); caixa(1.7, 0.04, 0.7, 0xe9e4da, 0, 0.92, MOD / 2 - 0.75, g3);
-      for (const x of [-0.5, 0, 0.5]) caixa(0.14, 0.14, 0.14, 0xfff1c2, x, 2.3, mz, g3, { mat: { emissive: 0xffd27a, emissiveIntensity: 1 } });
+      peca(r, 'ilha', g3, 0, 0, MOD / 2 - 0.75);
     });
   },
 
@@ -586,12 +587,10 @@ const CONTEUDO = {
     const tap = caixa(2.4, 0.015, 1.6, 0x3b2463, 0, 0.008, 0.3, grupo(m.g, 0, 0)); m.porNivel.push([2, tap]);
     if (r.quintal) nivel3(m, g3 => {                                                     // Piscina: no quintal, na frente da sala
       const pz = MOD / 2 + 1.9;
-      caixa(3.0, 0.12, 2.0, 0xe5e7eb, 0, -0.06, pz, g3);
-      const agua = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.05, 1.6), new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.1, emissive: 0x0c4a6e, emissiveIntensity: 0.5 }));
-      agua.position.set(0, 0.02, pz); g3.add(agua);
-      for (const x of [-1.9, 1.9]) {
+      peca(r, 'piscina', g3, 0, 0, pz);
+      for (const x of [-2.3, 2.3]) {
         const sp = grupo(g3, x, pz, x < 0 ? Math.PI / 2 : -Math.PI / 2);
-        caixa(0.6, 0.25, 1.5, 0xfafafa, 0, 0.125, 0, sp);
+        peca(r, 'espreguicadeira', sp, 0, 0, -0.05);
         const vg = { tipo: 'sofa', semPc: true, obj: new THREE.Object3D(), min: 3 }; vg.obj.position.set(0, 0, 0.1); sp.add(vg.obj); m.vagas.push(vg);
       }
     });
@@ -604,31 +603,21 @@ const CONTEUDO = {
     const ban = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.8), new THREE.MeshBasicMaterial({ map: tex }));
     ban.position.set(0, 2.1, -MOD / 2 + 0.03); m.g.add(ban); r.banner = { cv, tex, chave: '' };
     const g = grupo(m.g, 0, 0);
-    caixa(2.0, 1.0, 0.6, 0x1f1a2e, 0, 0.5, -0.6, g); caixa(2.1, 0.05, 0.7, 0xb36bff, 0, 1.02, -0.6, g, { mat: { emissive: 0x7c3aed, emissiveIntensity: 0.5 } });
-    for (const [x, z] of [[-MOD / 2 + 0.5, -MOD / 2 + 0.5], [MOD / 2 - 0.5, -MOD / 2 + 0.5]]) {       // vasos
-      caixa(0.4, 0.45, 0.4, 0x6b4a30, x, 0.225, z, g);
-      const pl = new THREE.Mesh(new THREE.IcosahedronGeometry(0.4, 0), new THREE.MeshStandardMaterial({ color: 0x3f8f46, flatShading: true })); pl.position.set(x, 0.8, z); pl.castShadow = true; g.add(pl);
-    }
+    peca(r, 'balcao', g, 0, 0, -0.6);
+    for (const [x, z] of [[-MOD / 2 + 0.5, -MOD / 2 + 0.5], [MOD / 2 - 0.5, -MOD / 2 + 0.5]]) peca(r, 'vaso', g, x, 0, z, x > 0 ? 1.2 : 0.3);   // vasos
     for (const x of [-0.9, 0, 0.9]) assento(m, x, MOD / 2 - 0.7, Math.PI, 0x5b4a8a);                    // sofá de espera
-    const ped = grupo(m.g, -MOD / 2 + 0.6, 0.9); caixa(0.5, 0.9, 0.5, 0x2a2338, 0, 0.45, 0, ped);       // pedestal com taça
-    caixa(0.12, 0.3, 0.12, 0xf2c94c, 0, 1.05, 0, ped, { rough: 0.3, mat: { metalness: 0.6 } }); caixa(0.26, 0.12, 0.26, 0xf2c94c, 0, 1.25, 0, ped, { rough: 0.3, mat: { metalness: 0.6 } });
+    peca(r, 'pedestal', grupo(m.g, -MOD / 2 + 0.6, 0.9), 0, 0, 0, 0.4);                                   // pedestal com taça
   },
 
   // Gamehouse: academia (o pessoal de folga às vezes vem pra cá)
   academia(r, m) {
     const g = grupo(m.g, 0, 0);
     caixa(MOD - 0.4, 1.6, 0.03, 0x9fb6c9, 0, 1.2, -MOD / 2 + 0.02, g, { rough: 0.1, mat: { metalness: 0.7 } });      // espelho
-    for (const x of [-1.3, 0, 1.3]) {                                                                   // esteiras
-      const e = grupo(m.g, x, -MOD / 2 + 1.1);
-      caixa(0.7, 0.18, 1.6, 0x1f1f27, 0, 0.09, 0, e); caixa(0.6, 0.02, 1.4, 0x111111, 0, 0.19, 0, e);
-      for (const sx of [-0.32, 0.32]) caixa(0.05, 1.1, 0.05, 0x9ca3af, sx, 0.6, -0.7, e);
-      caixa(0.7, 0.08, 0.25, 0x1f1f27, 0, 1.15, -0.7, e);
-    }
+    for (const x of [-1.3, 0, 1.3]) peca(r, 'esteira', m.g, x, 0, -MOD / 2 + 1.1);                      // esteiras de frente pro espelho
     for (const x of [-1.2, 1.2]) {                                                                      // bancos de supino (lugar de sentar)
-      assento(m, x, MOD / 2 - 1.2, Math.PI, 0x374151, { encosto: false });
-      caixa(1.4, 0.04, 0.04, 0x9ca3af, x, 1.0, MOD / 2 - 1.55, g); for (const d of [-0.65, 0.65]) caixa(0.08, 0.3, 0.3, 0x111111, x + d, 1.0, MOD / 2 - 1.55, g);
+      peca(r, 'supino', assento(m, x, MOD / 2 - 1.0, 0, 0, { semBanco: true }));
     }
-    caixa(1.2, 0.8, 0.35, 0x2a2338, MOD / 2 - 0.5, 0.4, 0.2, grupo(m.g, 0, 0, Math.PI / 2));          // suporte de halteres
+    peca(r, 'halteres', m.g, MOD / 2 - 0.45, 0, 0.2, -Math.PI / 2);                                       // suporte de halteres
   },
 };
 // grupo que só aparece no nível 3 (casas grandes)
