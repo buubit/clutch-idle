@@ -89,7 +89,7 @@ input{font:inherit}
 .barrinha{height:5px;background:#0f1218;border-radius:3px;overflow:hidden;flex:1}
 .barrinha i{display:block;height:100%}
 /* elenco */
-.jog{display:grid;grid-template-columns:48px 1fr 70px;gap:10px;align-items:center;cursor:pointer}
+.jog{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;cursor:pointer}
 .jog .nome{font-weight:800;font-size:15px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .jog .lin{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:11px;color:var(--mut);flex-wrap:wrap}
 .jog .est{display:flex;gap:10px;margin-top:6px;font-size:10px;color:var(--mut)}
@@ -128,6 +128,7 @@ input{font:inherit}
 .faixa{display:flex;gap:6px;padding:10px 0;will-change:transform}
 .item{flex:0 0 96px;height:102px;background:var(--panel2);border-radius:7px;border-bottom:4px solid;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10px;text-align:center;padding:4px;position:relative}
 .item .nm{line-height:1.15}
+.rol-vazia{width:100%;display:flex;justify-content:center;gap:8px}.rol-vazia i{flex:none;width:92px;height:76px;border:1px dashed #2a2638;border-radius:8px;display:flex;align-items:center;justify-content:center;opacity:.8}.rol-dica{position:absolute;left:14px;top:92px;font-size:12px;color:var(--mut)}
 .vazio{height:100%;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:13px}
 .inv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .inv .item{flex:none;width:auto;cursor:pointer}
@@ -436,7 +437,7 @@ svg.arma .brilho{mix-blend-mode:screen}
 body.lobby nav{display:none}
 
 .it-card.r4{border-color:#fb7185;box-shadow:inset 0 0 22px #fb718533,0 0 14px #fb718544}.res .c.g4{border-color:#fb7185;background:linear-gradient(160deg,#fb718530,#a855f722);box-shadow:0 0 16px #fb718566}
-.craque .f.lend{border-color:#fb7185;background:#fb718518;box-shadow:0 0 14px #fb718555}.boneco.lend{outline:1px solid #fb7185;border-radius:6px}
+.craque .f.lend{border-color:#fb7185;background:#fb718518;box-shadow:0 0 14px #fb718555}.boneco.lend{border-radius:6px;background:radial-gradient(ellipse 60% 22% at 50% 88%,#fb718566,transparent 70%)}.boneco.lend.falta img{filter:brightness(0) opacity(.45) drop-shadow(0 0 1.5px #fb7185)}
 .ceo-l{display:flex;gap:10px;align-items:center;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;color:inherit;width:100%;margin-bottom:6px;cursor:pointer}.ceo-l.on{border-color:#4ade80;box-shadow:inset 0 0 14px #4ade8022}.ceo-l:disabled{opacity:.55;cursor:default}
 @media(max-width:899px){.run-linha{gap:6px}.run-linha .craque{flex:1 1 0;min-width:0}.run-linha .craque .f{width:100%;height:84px}.run-linha .craque .f img{height:76px;max-width:100%;object-fit:contain}.run-linha .craque b{font-size:10px;text-align:center}.slots2{flex-direction:column;gap:5px}.slots2 .setbtn{height:auto!important;min-height:0;padding:5px 2px}}
 .slots2{display:flex;gap:6px}.slots2 .slot{flex:none;width:60px;min-width:60px}.setbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10px}.setm{display:flex;gap:2px}.setm i{width:7px;height:7px;border-radius:2px;display:block}
@@ -605,7 +606,7 @@ body.lobby nav{display:none}
     <div class="caixas" id="caixas"></div>
     <div class="card" style="margin-top:10px">
       <div class="tit">Roleta</div>
-      <div class="roleta"><div class="marcador"></div><div class="faixa" id="faixa"><div class="vazio" style="width:100%">Abra uma caixa</div></div></div>
+      <div class="roleta"><div class="marcador"></div><div class="faixa" id="faixa"><div class="rol-vazia"><i><svg width="44" height="20" viewBox="0 0 30 14" fill="none" stroke="#3a3550" stroke-width="1.4" stroke-linejoin="round"><path d="M2 7h7l2-2h3v4h-3l-2-2"/><path d="M14 5h9l5 2-5 2h-9z"/></svg></i><i><svg width="44" height="20" viewBox="0 0 30 14" fill="none" stroke="#3a3550" stroke-width="1.4" stroke-linejoin="round"><path d="M2 7h7l2-2h3v4h-3l-2-2"/><path d="M14 5h9l5 2-5 2h-9z"/></svg></i><i><svg width="44" height="20" viewBox="0 0 30 14" fill="none" stroke="#3a3550" stroke-width="1.4" stroke-linejoin="round"><path d="M2 7h7l2-2h3v4h-3l-2-2"/><path d="M14 5h9l5 2-5 2h-9z"/></svg></i><i><svg width="44" height="20" viewBox="0 0 30 14" fill="none" stroke="#3a3550" stroke-width="1.4" stroke-linejoin="round"><path d="M2 7h7l2-2h3v4h-3l-2-2"/><path d="M14 5h9l5 2-5 2h-9z"/></svg></i><i><svg width="44" height="20" viewBox="0 0 30 14" fill="none" stroke="#3a3550" stroke-width="1.4" stroke-linejoin="round"><path d="M2 7h7l2-2h3v4h-3l-2-2"/><path d="M14 5h9l5 2-5 2h-9z"/></svg></i><i><svg width="44" height="20" viewBox="0 0 30 14" fill="none" stroke="#3a3550" stroke-width="1.4" stroke-linejoin="round"><path d="M2 7h7l2-2h3v4h-3l-2-2"/><path d="M14 5h9l5 2-5 2h-9z"/></svg></i><i><svg width="44" height="20" viewBox="0 0 30 14" fill="none" stroke="#3a3550" stroke-width="1.4" stroke-linejoin="round"><path d="M2 7h7l2-2h3v4h-3l-2-2"/><path d="M14 5h9l5 2-5 2h-9z"/></svg></i><i><svg width="44" height="20" viewBox="0 0 30 14" fill="none" stroke="#3a3550" stroke-width="1.4" stroke-linejoin="round"><path d="M2 7h7l2-2h3v4h-3l-2-2"/><path d="M14 5h9l5 2-5 2h-9z"/></svg></i><i><svg width="44" height="20" viewBox="0 0 30 14" fill="none" stroke="#3a3550" stroke-width="1.4" stroke-linejoin="round"><path d="M2 7h7l2-2h3v4h-3l-2-2"/><path d="M14 5h9l5 2-5 2h-9z"/></svg></i></div><span class="rol-dica">Abra uma caixa</span></div></div>
     </div>
     <div class="card">
       <div class="tit">Chances</div>
@@ -1972,7 +1973,7 @@ function cardJogador(p){
       <div class="est"><div>energia ${barra(p.energia,corEn(p.energia))}</div><div>moral ${barra(p.moral,p.moral>60?'#4ade80':p.moral>30?'#fbbf24':'#ef4444')}</div></div></div>
     <div style="display:flex;flex-direction:column;gap:6px;align-items:stretch">
       <button class="titbtn ${tit?'on':''}" data-tit="${p.id}">${tit?'TITULAR':'RESERVA'}</button>
-      <div class="slots2"><button class="slot setbtn" data-set="${p.id}">${setMini(p)}</button><button class="slot ${it?'cheio':''}" data-slot="${p.id}" style="${it?'border-color:'+RAR[SKINS[it.s].r].cor:''}">${it?armaSVG(it,56)+`<span class="b">+${fmtB(bonusItem(it))}%</span>`:'<span class="mut">skin</span>'}</button></div>
+      <div class="slots2"><button class="slot setbtn" data-set="${p.id}">${setMini(p)}</button><button class="slot ${it?'cheio':'setbtn'}" data-slot="${p.id}" style="${it?'border-color:'+RAR[SKINS[it.s].r].cor:''}">${it?armaSVG(it,56)+`<span class="b">+${fmtB(bonusItem(it))}%</span>`:'<svg width="30" height="14" viewBox="0 0 30 14" fill="none" stroke="#4b4560" stroke-width="1.6" stroke-linejoin="round"><path d="M2 7h7l2-2h3v4h-3l-2-2"/><path d="M14 5h9l5 2-5 2h-9z"/></svg><span class="mut">skin</span>'}</button></div>
     </div></div>`;
 }
 const fmtB=v=>v.toFixed(1).replace('.0','');
@@ -3307,7 +3308,7 @@ function renderLobby(){
         <div class="run-linha">
           ${estSlotsHTML()}
           <div class="deck">${M.deck.map((id,i)=>{const T=id&&M.col[id]?ITENS[id]:null;return `<button class="slot ${T?'':'vazio'}" onclick="escolheMentor(${i})">${T?`${imgItem(T)}<span class="r" style="background:${RAR_COR[T.rar]};color:#111">${RAR_N[T.rar]}</span>`:'+'}</button>`}).join('')}</div>
-          <button class="craque" onclick="${M.lendas.length?'escolheLenda()':`toast('As lendas aparecem quando uma run termina')`}"><div class="f" style="border-color:#a855f7;background:#a855f718">${L?`<img class="rtm" src="arte/jog/r${L.look}.png" alt="">`:'<span style="font-size:13px;color:#9a90b5">lenda</span>'}</div><b>${L?`+${L.val} ${ATR_N[L.atr]}`:'Faísca'}</b></button>
+          <button class="craque" onclick="${M.lendas.length?'escolheLenda()':`toast('As lendas aparecem quando uma run termina')`}"><div class="f" style="border-color:#a855f7;background:#a855f718">${L?`<img class="rtm" src="arte/jog/r${L.look}.png" alt="">`:'<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#7c5cb8" stroke-width="1.6" stroke-linejoin="round"><path d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z"/><path d="M19 2v4M17 4h4" stroke-linecap="round"/></svg>'}</div><b>${L?`+${L.val} ${ATR_N[L.atr]}`:'Faísca'}</b></button>
         </div></div></div>
       <button class="lb-big" onclick="novaRun()">COMEÇAR RUN ${M.run+1}</button>
       ${M.boas?`<div class="resp" style="border-left-color:#a855f7;margin-top:10px"><b>Presente de boas-vindas:</b> 1.000 KP pra você fazer 10 tiros no Gacha antes da primeira run.</div>`:''}
@@ -3338,7 +3339,7 @@ function renderLobby(){
     const runs=M.runs.slice(0,10);const MOT={falencia:'faliu',mundial:'perdeu o Mundial',vendida:'vendida',lenda:'LENDA'};
     h=`<div class="lb-g"><div><div class="card"><div class="tit">Conquistas<span class="esp"></span><span class="dir">${CONQ.filter(c=>M.conq[c.id]).length}/${CONQ.length} já feitas</span></div>
       <div class="mut mini" style="margin-bottom:8px">Toda run paga o KP de novo quando a conquista acontece. A primeira vez paga em dobro. Campeonato conta da Copa Aberta pra cima.</div>
-      <div class="conq">${CONQ.map(c=>`<div class="cq ${M.conq[c.id]?'on':''}"><span class="ck">${M.conq[c.id]?'✓':''}</span><b>${c.nome}</b><span class="esp"></span><span style="color:#d8b4fe;font-weight:800">${c.cp} KP</span></div>`).join('')}</div></div></div>
+      <div class="conq">${CONQ.map(c=>`<div class="cq ${M.conq[c.id]?'on':''}">${tacaSVG(c.cp,!!M.conq[c.id])}<b>${c.nome}</b><span class="esp"></span><span style="color:#d8b4fe;font-weight:800">${c.cp} KP</span></div>`).join('')}</div></div></div>
       <div><div class="card"><div class="tit">Histórico de runs</div>${runs.length?`<div class="lista">${runs.map(r=>`<div class="lin"><b>Run ${r.n}</b><span class="mut mini" style="margin-left:6px">${esc(r.org)} · ${r.meses} meses · ${esc(r.melhor)} · ${MOT[r.motivo]}</span><span class="esp"></span><b style="color:#d8b4fe">+${r.cp}</b></div>`).join('')}</div>`:'<div class="mut mini">Nenhuma run terminada ainda.</div>'}</div></div></div>`;
   }
   el.innerHTML=abas+h;
@@ -3475,10 +3476,14 @@ const CEO={
 };
 function ceoB(k){const c=S&&S.run&&CEO[S.run.ceo];return c&&c.ef[k]||0}
 const aluguel=()=>Math.round((S.casa?casa().aluguel:0)*(1-ceoB('aluguel')));
+// retrato do CEO 3D (tools3d/blender_retrato_ceo.py), camiseta na cor do perfil
+const ceoImg=(k,t,ok=true)=>`<img src="arte/ceo-${k}.png" alt="" width="${t}" height="${t}" style="object-fit:cover;object-position:50% 20%;${ok?'':'filter:grayscale(1) brightness(.55)'}">`;
 const ceoSVG=(cor,t)=>`<svg width="${t||54}" height="${t||54}" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="7" r="4" fill="#e9c9a8"/><path d="M5 22c0-5 3-8 7-8s7 3 7 8z" fill="#1f2433"/><path d="M12 14l-2 3 2 5 2-5z" fill="${cor||'#4ade80'}"/><path d="M10 14l2 2 2-2" stroke="#ece8f6" stroke-width="1.2"/></svg>`;
+// taça da conquista: bronze, prata, ouro ou roxa (as maiores); apagada enquanto não fez
+const tacaSVG=(cp,ok)=>{const c=cp>500?'#c084fc':cp>150?'#fbbf24':cp>50?'#c0c7d4':'#d08a4a';return `<svg width="18" height="18" viewBox="0 0 24 24" fill="${ok?c+'33':'none'}" stroke="${ok?c:'#3a3550'}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" style="flex:none"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/><path d="M12 14v3M8 21h8l-1-4H9z"/></svg>`};
 function escolheCeo(){
   modal(`<h3>Perfil do CEO</h3><p class="mut mini">O CEO é você. O perfil dá um bônus pra ORG a run inteira.</p><div class="lista">${Object.entries(CEO).map(([k,c])=>{const ok=c.lib();
-    return `<button class="ceo-l ${M.ceo===k?'on':''}" ${ok?`onclick="M.ceo='${k}';salvaMeta();fechaModal(true);renderLobby()"`:'disabled'}>${ceoSVG(ok?c.cor:'#3a4050',40)}<div class="esp"><b style="color:${ok?c.cor:'#9a90b5'}">${c.nome}</b><div class="mini">${c.txt}</div><div class="mut mini">${ok?'liberado':'trava: '+c.cond}</div></div></button>`}).join('')}</div><div class="botoes"><button class="btn" onclick="fechaModal(true)">Fechar</button></div>`);
+    return `<button class="ceo-l ${M.ceo===k?'on':''}" ${ok?`onclick="M.ceo='${k}';salvaMeta();fechaModal(true);renderLobby()"`:'disabled'}>${ceoImg(k,44,ok)}<div class="esp"><b style="color:${ok?c.cor:'#9a90b5'}">${c.nome}</b><div class="mini">${c.txt}</div><div class="mut mini">${ok?'liberado':'trava: '+c.cond}</div></div></button>`}).join('')}</div><div class="botoes"><button class="btn" onclick="fechaModal(true)">Fechar</button></div>`);
 }
 /* ---- estrelas no lobby e na run ---- */
 function escolheEstrela(i){
@@ -3486,7 +3491,7 @@ function escolheEstrela(i){
   modal(`<h3>Estrela ${i+1} da run</h3><p class="mut mini">Leve até 2. Cada estrela já entra no time, com contrato de 12 meses e um poder que vale enquanto ela estiver na ORG. Dispensar estrela custa o salário inteiro que falta.</p><div class="pick">${meus.map(p=>`<button onclick="M.est[${i}]='${p.id}';salvaMeta();fechaModal(true);renderLobby()">${itemCard(p.id,`<small style="color:#4ade80">${esc(p.txt)}</small>`)}</button>`).join('')||'<div class="mut mini">Nenhum pro ainda. Tente o gacha.</div>'}</div><div class="botoes"><button class="btn" onclick="M.est[${i}]=null;salvaMeta();fechaModal(true);renderLobby()">Deixar vazio</button><button class="btn" onclick="fechaModal(true)">Fechar</button></div>`);
 }
 function estSlotsHTML(){const c=CEO[M.ceo]||CEO.neg;
-  return `<button class="craque" onclick="escolheCeo()"><div class="f" style="border-color:${c.cor};background:${c.cor}14;align-items:center">${ceoSVG(c.cor,64)}</div><b>CEO · ${c.nome}</b></button>`
+  return `<button class="craque" onclick="escolheCeo()"><div class="f" style="border-color:${c.cor};background:${c.cor}14;align-items:flex-end;justify-content:center;overflow:hidden">${ceoImg(M.ceo in CEO?M.ceo:'neg',96)}</div><b>CEO · ${c.nome}</b></button>`
    +[0,1].map(i=>{const id=(M.est||[])[i];const T=id&&M.col[id]?ITENS[id]:null;
     return `<button class="craque" onclick="escolheEstrela(${i})"><div class="f ${T&&T.rar===4?'lend':''}">${T?imgItem(T):'<span style="font-size:28px;color:#9a90b5">+</span>'}</div><b>${T?esc(T.nome)+` <span style="color:${RAR_COR[T.rar]}">${'★'.repeat(T.rar)}</span>`:'Estrela '+(i+1)}</b></button>`}).join('')}
 function addCraque(){
