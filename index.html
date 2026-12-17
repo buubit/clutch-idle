@@ -1058,7 +1058,8 @@ function fimBloco(){
   if(S.run&&S.run.fimPend&&!S.travado){fimRun(S.run.fimPend);return}
   if(S.run&&S.run.oferta&&!S.travado&&!S.evento&&!modalAberto())mostraOferta();
   acaoDono();
-  const vis=visitaAgora(),semAtiv=foraPorVisita(vis);if(S.visita&&S.visita.dia<absDia())S.visita=null;
+  const vis=visitaAgora(),semAtiv=foraPorVisita(vis);
+  if(!vis&&S.visita&&S.visita.dia===absDia()&&S.visita.bloco===S.cal.bloco){diario(`${(NOME_EVENTO[S.visita.tipo]||'Evento').replace('{p}','').replace(/ (de|vem)$/,'')} cancelado: não deu nesse horário`);S.visita=null}if(S.visita&&S.visita.dia<absDia())S.visita=null;
   if(!S.blocoJogo&&festaHoje()&&S.cal.bloco===2)fimFesta();
   else if(!S.blocoJogo){const t=S.cal.subst||blocoAtual().tipo;const ord=S.cal.ordens||{};const gr={};
     for(const p of S.elenco){if(semAtiv.has(p.id))continue;const tp=ord[p.id]&&ATIV[ord[p.id].t]?ord[p.id].t:t;(gr[tp]||(gr[tp]=[])).push(p)}
@@ -1842,11 +1843,18 @@ function fimVisita(v){const p=v.pid!==undefined&&S.elenco.find(x=>x.id===v.pid);
   if(v.tipo==='visita'&&p){p.moral=clamp(p.moral+12,0,100);p.energia=clamp(p.energia+10,0,100);diario(`A família de <b>${esc(p.nick)}</b> passou a tarde aqui: moral lá em cima`)}
   if(v.tipo==='entrevista'&&p){const g=Math.round(60+p.seg*.05);p.seg+=g;S.seg+=Math.round(g*.3);S.hype=Math.min(100,S.hype+4);mudaImagem(2);p.energia=clamp(p.energia-6,0,100);diario(`Entrevista de <b>${esc(p.nick)}</b> no ${esc(v.canal)}: +${fmtN(g)} seguidores`)}
   if(v.tipo==='fotos'){S.grana+=v.valor;S.mes.rec.patroc+=v.valor;S.hype=Math.min(100,S.hype+3);mudaImagem(3);diario(`Sessão de fotos da ${esc(v.marca)}: +${fmt(v.valor)}`)}
+  if(v.custo){S.grana-=v.custo;S.mes.desp[v.tipo==='idolo'?'staff':'festa']+=v.custo}
+  if(v.tipo==='pizza'){for(const x of S.elenco){x.moral=clamp(x.moral+3,0,100);x.energia=clamp(x.energia-4,0,100)}S.quim=Math.min(100,S.quim+3);diario(`Pizza de madrugada: moral +3, química +3 (${fmt(v.custo)})`)}
+  if(v.tipo==='faxina'){for(const k of cmds())if(S.comodos[k]&&'c' in S.comodos[k])S.comodos[k].c=Math.min(100,S.comodos[k].c+20);for(const x of S.elenco)x.energia=clamp(x.energia-5,0,100);diario('Faxina geral: todos os cômodos +20% de conservação')}
+  if(v.tipo==='reuniao'){S.quim=Math.min(100,S.quim+8);for(const x of S.elenco)x.moral=clamp(x.moral+4,0,100);const b=S.elenco.slice().sort((a,b)=>a.moral-b.moral)[0];if(b)b.moral=clamp(b.moral+10,0,100);diario(`Reunião do time: química +8${b?`, ${esc(b.nick)} se animou`:''}`)}
+  if(v.tipo==='idolo'){for(const x of S.elenco)if(!x.lesao)for(const [k] of ATR)cresce(x,k,.35);diario(`Treino com ${esc(v.nome)}: todos os atributos subiram um pouco`)}
+  if(v.tipo==='churras'){for(const x of S.elenco){x.moral=clamp(x.moral+6,0,100);x.energia=clamp(x.energia+8,0,100)}S.quim=Math.min(100,S.quim+4);diario(`Churrasco de domingo: moral +6, energia +8, química +4 (${fmt(v.custo)})`)}
   if(v.tipo==='niver'&&p){for(const x of S.elenco)x.moral=clamp(x.moral+6,0,100);S.quim=Math.min(100,S.quim+4);diario(`Aniversário de <b>${esc(p.nick)}</b> com bolo: moral +6 e química +4`)}
   S.visita=null}
 // quem fica de fora da atividade do bloco por causa do evento
-function foraPorVisita(v){if(!v)return new Set();if(v.tipo==='fotos')return new Set(S.elenco.map(p=>p.id));if(v.tipo==='visita'||v.tipo==='entrevista')return new Set([v.pid]);return new Set()}
-const NPC_VISITA={visita:[['Mãe',4],['Pai',9]],entrevista:[['Repórter',11]],fotos:[['Fotógrafa',6]]};
+function foraPorVisita(v){if(!v)return new Set();if(/fotos|faxina|reuniao|churras/.test(v.tipo))return new Set(S.elenco.map(p=>p.id));if(v.tipo==='visita'||v.tipo==='entrevista')return new Set([v.pid]);return new Set()}
+const NPC_VISITA={visita:[['Mãe',4],['Pai',9]],entrevista:[['Repórter',11]],fotos:[['Fotógrafa',6]],idolo:[['ex-pro',12,'treino']]};
+const NOME_EVENTO={visita:'Família de {p} vem',entrevista:'Entrevista de {p}',fotos:'Sessão de fotos',niver:'Aniversário de {p}',pizza:'Pizza de madrugada',faxina:'Faxina geral',reuniao:'Reunião do time',idolo:'Treino com ex-pro',churras:'Churrasco'};
 // FESTA: sábado ou dia de título. A noite vira festa: sobe moral e química, custa dinheiro e o time acorda cansado.
 const festaHoje=()=>S.cal.festa===S.cal.dia;
 const festaCusto=()=>Math.round((150+S.elenco.length*70)*(S.casa==='quarto'?.5:1)/10)*10;
@@ -1924,7 +1932,7 @@ function agoraOrgHTML(){
     if(x.c==='live'){it('#e11d48',`<b>${esc(x.nick)}</b> em live com ${fmtN(x.ver)} pessoas`,x.nick);continue}
     if(x.npc)continue;
     if(x.c==='lesao'){it('#ef4444',`<b>${esc(x.nick)}</b> ${x.faz==='Gripado, de cama'?'está gripado, de cama':'se recuperando da lesão'}`,x.nick);continue}
-    if(/visita|entrevista/.test(x.c)){it('#f472b6',`<b>${esc(x.nick)}</b> · ${x.faz.charAt(0).toLowerCase()+x.faz.slice(1)}`,x.nick);continue}
+    if(/visita|entrevista/.test(x.c)&&!/anda (faxina|pizza|reuniao|churras)/.test(x.c)){it('#f472b6',`<b>${esc(x.nick)}</b> · ${x.faz.charAt(0).toLowerCase()+x.faz.slice(1)}`,x.nick);continue}
     if(t==='Pausa pro café'){it('#d97706',`<b>${esc(x.nick)}</b> parou pro café`,x.nick);continue}
     if(t==='Acordou tarde'){it('#64748b',`<b>${esc(x.nick)}</b> ainda não acordou`,x.nick);continue}
     if(!t&&k==='treino')t=S.blocoJogo?'Jogando a partida':ATIV[tipo]?ATIV[tipo].nome:'Treinando';
@@ -1932,7 +1940,8 @@ function agoraOrgHTML(){
   for(const [t,ns] of Object.entries(grupos))it(/festa/.test(t)?'#d946ef':t==='Dormindo'?'#475569':/Trein|Scrim|Jogando a|Ranq/.test(t)?'#22c55e':/TV/.test(t)?'#f59e0b':'#60a5fa',`<b>${ns.slice(0,3).map(esc).join(', ')}${ns.length>3?' +'+(ns.length-3):''}</b> · ${t.toLowerCase()}`,ns[0]);
   if(festaHoje()&&S.cal.bloco<2)it('#d946ef','Festa marcada pra hoje à noite');
   const V=S.visita;if(V&&!visitaAgora()&&V.dia>=absDia()){const pv=V.pid!==undefined&&S.elenco.find(x=>x.id===V.pid);const q=(V.dia===absDia()?'hoje ':'amanhã ')+['de manhã','à tarde','à noite'][V.bloco];
-    it('#f472b6',V.tipo==='visita'?`Família de ${esc(pv?pv.nick:'')} vem ${q}`:V.tipo==='entrevista'?`Entrevista de ${esc(pv?pv.nick:'')} ${q}`:V.tipo==='fotos'?`Sessão de fotos ${q}`:`Aniversário de ${esc(pv?pv.nick:'')} ${q}`)}
+    it('#f472b6',(NOME_EVENTO[V.tipo]||'Evento').replace('{p}',esc(pv?pv.nick:''))+' '+q)}
+  if(visitaAgora()&&visitaAgora().tipo==='idolo')it('#fbbf24',`<b>${esc(visitaAgora().nome)}</b> treinando o time`);
   if(!L.length)return '';
   return `<div class="card"><div class="tit">Agora na ORG</div><div class="ag-ls">${L.slice(0,7).join('')}</div></div>`;
 }
@@ -2462,13 +2471,18 @@ function assistindo(p){return Math.max(3,Math.round((8+p.seg*.035)*(.6+p.carisma
 const FALAS_VISITA={visita:[['Que orgulho!','Tá comendo direito?','Trouxe bolo','Arruma esse quarto','Mostra o troféu'],['Saudade, mãe','Tá tudo bem aqui','Olha meu PC','Tô treinando muito']],
   entrevista:[['Qual seu maior sonho?','Como é o dia a dia?','E o próximo campeonato?','Manda um salve'],['Muito treino','O time tá unido','A gente quer o Mundial','Valeu a todos']],
   fotos:[['Sorriam!','Mais uma!','Olha pra câmera','Perfeito!'],['Xiiis','Pose de campeão','Saí bem?']],
-  niver:[[],['Parabéns!','Faz um pedido!','Discurso!','Corta o bolo!','Parabéns pra você']]};
+  niver:[[],['Parabéns!','Faz um pedido!','Discurso!','Corta o bolo!','Parabéns pra você']],
+  pizza:[[],['Calabresa é a melhor','Quem pediu abacaxi?','Só mais um pedaço','Amanhã eu treino dobrado']],
+  faxina:[[],['Quem deixou isso aqui?','Lava a louça!','Achei meu fone','Que cheiro é esse?','Tá brilhando']],
+  reuniao:[[],['Eu errei, foi mal','Bora junto','Precisa comunicar mais','Tamo junto']],
+  idolo:[['Mira na cabeça','Comunica antes','Respira no clutch','Joga pelo time','De novo, mais rápido'],['Valeu, mestre','Agora entendi','Mais uma vez']],
+  churras:[[],['Passa a farofa','Ponto da carne tá top','Bora pra piscina','Melhor domingo']]};
 const CHAT_LIVE=['gg','que mira','bom dia chat','joga ranked','manda salve','kkkkkk','clutch!','faz o 1v5','primeira vez aqui','que jogada','lag?','bora time','mostra o setup','top 1','vamo que vamo'];
 // chat da live sobe em balões em cima de quem está em live (só visual)
 setInterval(()=>{try{
   if(typeof S==='undefined'||!S||!S.org||S.pausa||telaAtual!=='sede'||!S3D||!S3D.montado||!S3D.montado()||document.hidden)return;
-  const V=visitaAgora();if(V&&Math.random()<.55){const g=genteNaCasa().r;const quem=[...g.lazer,...g.cozinha].filter(x=>new RegExp(V.tipo).test(x.c));
-    if(quem.length){const x=quem[Math.floor(Math.random()*quem.length)];const F=FALAS_VISITA[V.tipo][x.npc?0:1];S3D.balao(x.nick,F[Math.floor(Math.random()*F.length)],x.npc?'chat':'z');return}}
+  const V=visitaAgora();if(V&&Math.random()<.55){const g=genteNaCasa().r;const quem=[...g.lazer,...g.cozinha,...g.treino].filter(x=>new RegExp(V.tipo).test(x.c));
+    if(quem.length){const x=quem[Math.floor(Math.random()*quem.length)];const F=/dono/.test(x.c)?['Cada um fala','Somos um time','Ninguém fica pra trás','Vamos virar isso']:FALAS_VISITA[V.tipo][x.npc?0:1];if(!F.length)return;S3D.balao(x.nick,F[Math.floor(Math.random()*F.length)],x.npc?'chat':'z');return}}
   const L=genteNaCasa().r.estudio.filter(x=>/live/.test(x.c));if(!L.length)return;
   const x=L[Math.floor(Math.random()*L.length)],q=Math.random();
   S3D.balao(x.nick,q<.12?'+'+(1+Math.floor(Math.random()*4))+' seguidores':q<.2?'doação R$ '+[2,5,5,10,20][Math.floor(Math.random()*5)]:CHAT_LIVE[Math.floor(Math.random()*CHAT_LIVE.length)],q<.12?'v':q<.2?'o':'chat');
@@ -2492,6 +2506,10 @@ function genteNaCasa(){
     if(p.lesao){k='quartos';c='lesao';if(p.gripe)fz='Gripado, de cama'}
     else if(viagem&&tit.has(p.id)){k='fora';c='fora';fz='No estádio'}
     else if(vis&&vis.tipo==='fotos'){k='lazer';c='anda fotos';fz='Posando pra foto'}
+    else if(vis&&vis.tipo==='faxina'){k=['lazer','cozinha','treino'][S.elenco.indexOf(p)%3];c='anda faxina';fz='Fazendo faxina'}
+    else if(vis&&vis.tipo==='pizza'&&u<0.5){k='cozinha';c='anda pizza';fz='Comendo pizza de madrugada'}
+    else if(vis&&vis.tipo==='reuniao'){k='lazer';c='anda reuniao';fz='Na reunião do time'}
+    else if(vis&&vis.tipo==='churras'){k=hs(p.id+'ch')<0.6?'lazer':'cozinha';c='anda churras';fz='No churrasco'}
     else if(vis&&vis.tipo==='niver'&&u<0.6){k='cozinha';c='anda niver';fz=p.id===vp?'Soprando as velas':'Cantando parabéns'}
     else if(vis&&p.id===vp&&vis.tipo==='visita'){k='lazer';c='anda visita';fz='Recebendo a família'}
     else if(vis&&p.id===vp&&vis.tipo==='entrevista'){k='lazer';c='anda entrevista';fz='Dando entrevista pro '+vis.canal}
@@ -2511,9 +2529,11 @@ function genteNaCasa(){
   if(ceoSala()!=='dono'&&D.en>=15&&!online())[kd,cd]=[ceoSala(),'anda'];
   if(festaHoje()&&b===2&&!S.blocoJogo&&!online())[kd,cd]=['lazer','anda festa'];
   if(viagem)[kd,cd]=['fora','fora'];
-  if(vis&&(vis.tipo==='niver'&&u<0.6||vis.tipo==='fotos')&&!online())[kd,cd]=vis.tipo==='niver'?['cozinha','anda niver']:['lazer','anda fotos'];
-  for(const [nm,lk] of (vis&&NPC_VISITA[vis.tipo])||[]){const dono=vis.pid!==undefined&&S.elenco.find(x=>x.id===vis.pid);
-    r.lazer.push({img:`arte/jog/j${lk}.png`,c:'anda '+vis.tipo+' npc',nick:vis.tipo==='visita'&&dono?`${nm} de ${dono.nick}`:nm,look:lk,hum:'v',npc:true,faz:''})}
+  if(vis&&!online()){const t=vis.tipo;
+    if(t==='niver'&&u<0.6)[kd,cd]=['cozinha','anda niver'];else if(t==='fotos')[kd,cd]=['lazer','anda fotos'];else if(t==='pizza'&&u<0.5)[kd,cd]=['cozinha','anda pizza'];
+    else if(t==='reuniao')[kd,cd]=['lazer','anda reuniao dono'];else if(t==='churras')[kd,cd]=['lazer','anda churras'];}
+  for(const [nm,lk,sala] of (vis&&NPC_VISITA[vis.tipo])||[]){const dono=vis.pid!==undefined&&S.elenco.find(x=>x.id===vis.pid);
+    r[sala||'lazer'].push({img:`arte/jog/j${lk}.png`,c:'anda '+vis.tipo+' npc',nick:vis.tipo==='visita'&&dono?`${nm} de ${dono.nick}`:vis.tipo==='idolo'?vis.nome:nm,look:lk,hum:'v',npc:true,faz:''})}
   r[kd].push({img:'arte/jog/dono.png',c:cd+' dono',nick:D.nick+' (dono)'});
   r.escritorio=genteEscritorio();
   return {r,fora,viagem};
@@ -2604,7 +2624,7 @@ function cardGamehouse(viva){
     <div class="botoes"><button class="btn verde" ${tot?'':'disabled'} onclick="consertarTudo()">${tot?'Consertar tudo · '+fmt(tot):'Tudo conservado'}</button><button class="btn" onclick="mudarCasa()">Mudar de casa</button>${casaTem3D()&&tem3D()&&!falhou3D?`<button class="btn" onclick="troca3D()">${usa3D()?'Ver em 2D':'Ver em 3D'}</button>`:''}</div></div>`;
 }
 /* ---- Sede 3D (etapa A): sede3d.js só é carregado quando a Sede abre no quarto ---- */
-const V3D='v45';   // versão do sede3d.js: subir a cada mudança
+const V3D='v46';   // versão do sede3d.js: subir a cada mudança
 let S3D=null,el3d=null,falhou3D=false,carregando3D=false;
 function tem3D(){if(window.__sem3D||innerWidth<900)return false;if(tem3D.v==null){try{tem3D.v=!!document.createElement('canvas').getContext('webgl2')}catch(e){tem3D.v=false}}return tem3D.v}
 const casaTem3D=()=>!!S&&!!S.casa;          // etapas A, B e D: todas as casas em 3D
@@ -2704,7 +2724,10 @@ function sorteiaEvento(forcado){
     ['viral',6*(1+estE('viral'))],['fa_skin',4],['patroc_rel',4],
     ['pc',S.comodos.treino.c<40?6:1.5],['cano',2],['briga',(3+tox*4-Math.max(0,efC('lazer'))*1.5)*(1-.15*qStaff('psicologo'))*(estE('semBriga')?0:1-estE('calmo'))],['ler',3*(1-.15*qStaff('preparador'))*(1-estE('calmo'))*(1-estE('ler'))],['gripe',3*(1-.15*qStaff('preparador'))*(1-estE('calmo'))],
   ];
-  if(!visitaMarcada()&&!online())L.push(['visita',3],['entrevista',2.5],['fotos',2],['niver',2.5]);
+  if(!visitaMarcada()&&!online()){L.push(['visita',3],['entrevista',2.5],['fotos',2],['niver',2.5],['pizza',3],['idolo',2]);
+    if(cmds().some(k=>S.comodos[k]&&S.comodos[k].c<70))L.push(['faxina',3]);
+    if(S.quim<55)L.push(['reuniao',3.5]);
+    if((S.cal.dia+1)%7===6)L.push(['churras',5]);}
   if(podeEscolha){
     L.push(['aumento',estE('leal')?0:2.5],['patroc_live',3]);if(S.elenco.some(p=>ovr(p)>=40))L.push(['proposta',2]);
     if(!S.camp)L.push(['convite_camp',2]);
@@ -2732,6 +2755,11 @@ const EVENTOS={
   entrevista(){const p=S.elenco.filter(p=>!p.lesao).sort((a,b)=>b.seg-a.seg)[0];if(!p)return;return {escolha:true,tipo:'entrevista',pid:p.id,canal:pick(['Canal Arena','Podcast Clutch','Mesa Gamer','Papo de Pro','Rádio Respawn'])}},
   fotos(){const v=Math.round((200+S.seg*.03)/50)*50;return {escolha:true,tipo:'fotos',valor:v,marca:pick(['Mouse Raio','Cadeira Trono','Energético Pulso','Teclado Kraft','Fone Eco'])}},
   niver(){const p=jogadorAleatorio(p=>!p.lesao);if(!p)return;marcaVisita({tipo:'niver',pid:p.id,bloco:2});diario(`Amanhã é aniversário de <b>${esc(p.nick)}</b>: bolo à noite na cozinha`);toast(`Amanhã é aniversário de ${esc(p.nick)}`)},
+  pizza(){const c=Math.round((60+S.elenco.length*15)/10)*10;marcaVisita({tipo:'pizza',bloco:2,custo:c});diario(`O time combinou pizza de madrugada amanhã (${fmt(c)})`);toast('Amanhã tem pizza de madrugada')},
+  faxina(){return {escolha:true,tipo:'faxina'}},
+  reuniao(){return {escolha:true,tipo:'reuniao'}},
+  idolo(){const v=Math.round((300+S.seg*.02)/50)*50;return {escolha:true,tipo:'idolo',valor:v,nome:pick(['Tio Kaze','Mestre Vulto','Dona Mira','Capitão Bala','Velho Lince'])}},
+  churras(){const c=Math.round((120+S.elenco.length*30)/10)*10;return {escolha:true,tipo:'churras',valor:c}},
   so_live(){const p=S.elenco.filter(p=>p.traco==='Streamer'||p.seg>1500).sort((a,b)=>b.seg-a.seg)[0];return {escolha:true,tipo:'so_live',pid:p.id}},
 };
 function mostraEvento(){
@@ -2746,6 +2774,10 @@ function mostraEvento(){
   if(E.tipo==='visita')h=`<h3>Visita da família</h3><p class="narr">A família de ${esc(p.nick)} quer passar a tarde de amanhã na gamehouse.</p><p class="mut mini">Se liberar, ${esc(p.nick)} não faz a atividade da tarde, mas volta com a moral lá em cima. Se negar, fica chateado.</p><div class="botoes">${op('Liberar a visita','sim','verde')}${op('Negar','nao')}</div>`;
   if(E.tipo==='entrevista')h=`<h3>Pedido de entrevista</h3><p class="narr">O ${esc(E.canal)} quer entrevistar ${esc(p.nick)} na gamehouse amanhã de manhã.</p><p class="mut mini">${esc(p.nick)} perde a atividade da manhã e cansa um pouco, mas ganha seguidores e a ORG ganha hype.</p><div class="botoes">${op('Aceitar','sim','verde')}${op('Recusar','nao')}</div>`;
   if(E.tipo==='fotos')h=`<h3>Dia de fotos</h3><p class="narr">A ${esc(E.marca)} quer fotografar o time com os produtos dela amanhã à tarde e paga <b style="color:#4ade80">${fmt(E.valor)}</b>.</p><p class="mut mini">O time inteiro perde a atividade da tarde. Sobe a imagem e o hype da ORG.</p><div class="botoes">${op('Aceitar','sim','verde')}${op('Recusar','nao')}</div>`;
+  if(E.tipo==='faxina')h=`<h3>Faxina geral</h3><p class="narr">A gamehouse está bagunçada. O time topa uma faxina amanhã de manhã.</p><p class="mut mini">Todos os cômodos ganham +20% de conservação. O time perde a atividade da manhã e cansa um pouco.</p><div class="botoes">${op('Fazer a faxina','sim','verde')}${op('Deixar pra depois','nao')}</div>`;
+  if(E.tipo==='reuniao')h=`<h3>Reunião do time</h3><p class="narr">O clima tá pesado (química ${Math.round(S.quim)}). Que tal sentar todo mundo na sala amanhã à tarde e conversar?</p><p class="mut mini">O time perde a atividade da tarde. A química sobe 8 e quem está mais pra baixo se anima.</p><div class="botoes">${op('Fazer a reunião','sim','verde')}${op('Não precisa','nao')}</div>`;
+  if(E.tipo==='idolo')h=`<h3>Treino com um ex-pro</h3><p class="narr">${esc(E.nome)}, ex-campeão aposentado, oferece passar a manhã de amanhã treinando com o time por <b style="color:#fde68a">${fmt(E.valor)}</b>.</p><p class="mut mini">Todos os atributos de quem treinar sobem um pouco a mais.</p><div class="botoes">${op('Contratar · '+fmt(E.valor),'sim','verde')}${op('Recusar','nao')}</div>`;
+  if(E.tipo==='churras')h=`<h3>Churrasco de domingo</h3><p class="narr">O time quer fazer churrasco amanhã à tarde, com piscina e música.</p><p class="mut mini">Custa <b style="color:#fde68a">${fmt(E.valor)}</b>. O time perde a atividade da tarde, mas descansa: moral +6, energia +8, química +4.</p><div class="botoes">${op('Fazer o churrasco','sim','verde')}${op('Agora não','nao')}</div>`;
   if(E.tipo==='so_live')h=`<h3>${esc(p.nick)} quer largar o competitivo</h3><p class="narr">"Minha live tá bombando (${fmtN(p.seg)} seguidores). Acho que vou só fazer live."</p><div class="botoes">${op('Deixar ir','sim')}${op('Bônus de '+fmt(300)+' pra ficar','bonus','verde')}${op('Segurar no contrato','nao')}</div><p class="mut mini">Deixar: sai sem multa. Bônus: moral +8. Segurar: moral −20.</p>`;
   modal(h);
 }
@@ -2757,6 +2789,10 @@ function resolveEvento(r){
   if(E.tipo==='convite_camp'&&r==='sim')marcaCamp('capital',true);
   if(E.tipo==='visita'){if(r==='sim'){marcaVisita({tipo:'visita',pid:p.id,bloco:1});diario(`A família de ${esc(p.nick)} vem amanhã à tarde`)}else{p.moral=clamp(p.moral-6,0,100);diario(`Você negou a visita da família de ${esc(p.nick)}`)}}
   if(E.tipo==='entrevista'&&r==='sim'){marcaVisita({tipo:'entrevista',pid:p.id,bloco:0,canal:E.canal});diario(`${esc(p.nick)} dá entrevista pro ${esc(E.canal)} amanhã de manhã`)}
+  if(E.tipo==='faxina'&&r==='sim'){marcaVisita({tipo:'faxina',bloco:0});diario('Faxina geral marcada pra amanhã de manhã')}
+  if(E.tipo==='reuniao'&&r==='sim'){marcaVisita({tipo:'reuniao',bloco:1});diario('Reunião do time marcada pra amanhã à tarde')}
+  if(E.tipo==='idolo'&&r==='sim'){if(S.grana<E.valor){toast('Sem dinheiro pro treino');}else{marcaVisita({tipo:'idolo',bloco:0,nome:E.nome,custo:E.valor});diario(`${esc(E.nome)} vem treinar o time amanhã de manhã (${fmt(E.valor)})`)}}
+  if(E.tipo==='churras'&&r==='sim'){marcaVisita({tipo:'churras',bloco:1,custo:E.valor});diario('Churrasco marcado pra amanhã à tarde')}
   if(E.tipo==='fotos'&&r==='sim'){marcaVisita({tipo:'fotos',bloco:1,valor:E.valor,marca:E.marca});diario(`Sessão de fotos da ${esc(E.marca)} amanhã à tarde`)}
   if(E.tipo==='so_live'){if(r==='sim'){removeJogador(p);diario(`<b>${esc(p.nick)}</b> saiu pra fazer só live`)}else if(r==='bonus'){S.grana-=300;S.mes.desp.multas+=300;p.moral=clamp(p.moral+8,0,100);diario(`${esc(p.nick)} ficou com bônus de ${fmt(300)}`)}else{p.moral=clamp(p.moral-20,0,100);diario(`${esc(p.nick)} ficou, mas a contragosto`)}}
   salvar();fechaModal(true);renderTudo();

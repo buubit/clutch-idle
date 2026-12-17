@@ -155,10 +155,12 @@ export async function monta(el, opc) {
       if (p.anda) passoAnda(p, dt, t);
       if (p.sai && !p.anda) { p.sai = false; p.o.removeFromParent(); continue; }
       if (p.deitado) p.reage = null; else if (p.reage) passoReage(p, t); else if (!p.anda && p.o.position.y) p.o.position.y = 0;
-      const danca = !p.anda && !p.deitado && /festa|fotos|niver/.test(p.c || '');
+      const danca = !p.anda && !p.deitado && /festa|fotos|niver|faxina|reuniao dono|idolo npc/.test(p.c || '');
       if (danca !== !!p.dancando) { p.dancando = danca; if (danca) { p.aSent?.stop(); p.aPar?.play(); p.o.position.z = p.mod && p.mod.k === 'cozinha' ? -0.32 : 0.55; } else { p.aPar?.stop(); p.aSent?.play(); p.o.position.z = 0; } }
       if (danca && !/festa/.test(p.c)) {                                                         // fotos: pose parada; aniversário: bate palma
-        if (/niver/.test(p.c)) { const k = Math.max(0, Math.sin(t * 9 + p.fase)); mexe(p, 'L_Upperarm', 0, -0.5 - k * 0.25, -0.3); mexe(p, 'R_Upperarm', 0, 0.5 + k * 0.25, 0.3); }
+        if (/faxina/.test(p.c)) { const k = Math.sin(t * 3.2 + p.fase); mexe(p, 'L_Upperarm', k * 0.35, 0, -0.25); mexe(p, 'R_Upperarm', k * 0.35, 0, 0.25); mexe(p, 'Spine02', 0.08, 0, 0); p.o.rotation.y = Math.sin(t * 0.4 + p.fase) * 1.2; }
+        else if (/reuniao/.test(p.c)) { const k = Math.max(0, Math.sin(t * 2.4)); mexe(p, 'R_Upperarm', -0.6 * k, 0, 0.5 + 0.3 * k); p.o.rotation.y = Math.PI; }
+        else if (/niver/.test(p.c)) { const k = Math.max(0, Math.sin(t * 9 + p.fase)); mexe(p, 'L_Upperarm', 0, -0.5 - k * 0.25, -0.3); mexe(p, 'R_Upperarm', 0, 0.5 + k * 0.25, 0.3); }
         else if (!/npc/.test(p.c)) { mexe(p, 'L_Upperarm', 0, 0, -0.35); mexe(p, 'R_Upperarm', 0, 0, 1.2); }
       } else
       if (danca) {                                                                                 // FESTA: pula no ritmo (125 bpm) e alterna os braços
@@ -262,7 +264,7 @@ function quintal(r, mods) {
   for (let x = x0 - 20; x < x1 + 20; x += 1.6) { const f = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.01, 0.08), new THREE.MeshBasicMaterial({ color: 0xd8d2a8 })); f.position.set(x, -0.155, z1 + 1.95); g.add(f); }
   r.rua = { x: px, frente: new THREE.Vector3(px, 0, zf + 0.6), porta: new THREE.Vector3(px, 0, z1 + 0.35), zVan: z1 + 1.15 };   // DIA DE CAMPEONATO: a van para aqui
   for (const s of [-1, 1]) peca(r, 'canteiro', g, fx + 0.75 * s, Y, zf + 0.3);
-  peca(r, 'churrasqueira', g, fx, Y, zf + 2.5);
+  peca(r, 'churrasqueira', g, fx, Y, zf + 2.5); r.churras = new THREE.Vector3(fx, Y, zf + 2.5);
   peca(r, 'arbusto', g, x1 - 0.6, Y, zf - 1.2, 0.7, 0.85); peca(r, 'arbusto', g, x1 - 0.6, Y, zf - 2.6, 2.1, 1.0);
 }
 // placa de cada divisão: fundo escuro, faixa na cor e o nome
@@ -1044,12 +1046,30 @@ function mostraEvento(r, tipo) {
     }
   }
   const P = r.evProps; if (!P) return;
+  if (!P.baldes) {                                                                     // faxina: balde com rodo em 3 cômodos
+    P.baldes = [];
+    for (const k of ['lazer', 'cozinha', 'treino']) { const m = r.mods[k]; if (!m) continue;
+      const b = new THREE.Group(); b.position.set(MOD / 2 - 0.55, 0, MOD / 2 - 0.5); m.g.add(b); P.baldes.push(b);
+      const bd = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.13, 0.26, 14), std(0x2f7fd8)); bd.position.y = 0.13; b.add(bd);
+      const ag = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.145, 0.01, 14), std(0xbfe3ff, { roughness: 0.1 })); ag.position.y = 0.23; b.add(ag);
+      const cabo = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1.25, 6), std(0xd7c08a)); cabo.position.set(0.22, 0.62, 0); cabo.rotation.z = -0.25; b.add(cabo);
+      const rodo = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.05, 0.06), std(0x2a2733)); rodo.position.set(0.07, 0.03, 0); b.add(rodo); }
+    if (r.churras) {                                                                    // churrasco: brasa e fumaça
+      const f = P.fumaca = new THREE.Group(); f.position.copy(r.churras); r.scene.add(f);
+      P.brasa = new THREE.PointLight(0xff6a1a, 0, 3, 1.6); P.brasa.position.set(0, 1.0, 0); f.add(P.brasa);
+      P.bolhas = []; for (let i = 0; i < 9; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6), new THREE.MeshBasicMaterial({ color: 0xcfcfd6, transparent: true, opacity: 0.4, depthWrite: false })); f.add(b); P.bolhas.push({ b, f: i / 9 }); }
+    }
+  }
   P.cam.visible = tipo === 'entrevista' || tipo === 'fotos'; if (P.bolo) P.bolo.visible = tipo === 'niver';
+  for (const b of P.baldes) b.visible = tipo === 'faxina';
+  if (P.fumaca) P.fumaca.visible = tipo === 'churras';
+  if (r.mods.cozinha && r.mods.cozinha.pizza) r.mods.cozinha.pizza.visible = tipo === 'pizza' || !!r.festaOn;
   P.flash.intensity = 0;
 }
 function passoEvento(r, t) {
   const P = r.evProps; if (!P || !r.eventoTipo) return;
   if (r.eventoTipo === 'fotos') { const k = (t * 0.55) % 1; P.flash.intensity = k < 0.05 ? 14 : 0; }     // flash a cada ~2 s
+  if (r.eventoTipo === 'churras' && P.bolhas) { P.brasa.intensity = 1.6 + Math.sin(t * 11) * 0.5; for (const o of P.bolhas) { const k = (t * 0.25 + o.f) % 1; o.b.position.set(Math.sin(k * 6 + o.f * 9) * 0.15, 1.1 + k * 2.2, Math.cos(k * 5) * 0.1); o.b.scale.setScalar(0.6 + k * 1.8); o.b.material.opacity = 0.45 * (1 - k); } }
   if (r.eventoTipo === 'niver' && P.chamas) P.chamas.forEach((c, i) => { c.scale.set(1, 1.4 + Math.sin(t * 13 + i * 2) * 0.35, 1); });
 }
 function musicaFesta(r, on) {
