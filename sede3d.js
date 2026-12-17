@@ -147,10 +147,13 @@ export async function monta(el, opc) {
     if (!r.opc.ativo || !r.opc.ativo()) return;     // só desenha com a Sede na tela
     const dt = Math.min(Math.max(timer.getDelta(), 0), 0.1); r.t += dt; const t = r.t;
     if (r.casa !== 'quarto' && t > (r.proxPasseio ??= t + 8)) { r.proxPasseio = t + 7 + Math.random() * 6; passeia(r); }
+    passoVan(r, t);
     for (const p of r.gente) {
       if (!p.o.parent) continue;
+      if (p.espera) { if (t < p.espera) { p.o.visible = false; continue; } p.espera = 0; p.o.visible = true; }
       desmexe(p); p.mixer.update(dt);
       if (p.anda) passoAnda(p, dt, t);
+      if (p.sai && !p.anda) { p.sai = false; p.o.removeFromParent(); continue; }
       if (p.deitado) p.reage = null; else if (p.reage) passoReage(p, t); else if (!p.anda && p.o.position.y) p.o.position.y = 0;
       const danca = !p.anda && !p.deitado && /festa/.test(p.c || '');
       if (danca !== !!p.dancando) { p.dancando = danca; if (danca) { p.aSent?.stop(); p.aPar?.play(); p.o.position.z = 0.55; } else { p.aPar?.stop(); p.aSent?.play(); p.o.position.z = 0; } }
@@ -214,6 +217,11 @@ function aplica(r, e) {
   if (e.trofeus != null && r.trofeus) r.trofeus.forEach((m, i) => { m.visible = i < e.trofeus; });
   if (e.podeMudar != null && r.portaBrilho) r.portaBrilho.visible = e.podeMudar;
   if (e.deco) { if (r.decoAr) r.decoAr.visible = !!e.deco.ar; if (r.decoQuadro) r.decoQuadro.visible = !!e.deco.quadro; }
+  if (e.fora != null) {
+    if (r.foraAntes != null && e.fora !== r.foraAntes && r.rua) { r.vanAnim = { modo: e.fora ? 'ida' : 'volta', t0: r.t || 0 }; const v = fazVan(r); if (r.ultimo.corOrg) v.userData.faixa.color.set(r.ultimo.corOrg); }
+    r.foraAntes = e.fora;
+  }
+  if ('tv' in e) desenhaTV(r, e.tv);
   if (e.gente || e.corOrg || e.corCamiseta) poeGente(r, r.ultimo.gente || [], r.ultimo);
   if (e.gente && r.mods.estudio) pintaNeon(r.mods.estudio, e.gente.some(g => g.k === 'estudio' && /live/.test(g.c)));
   if (e.gente) ligaFesta(r, e.gente.some(g => /festa/.test(g.c)));
@@ -244,6 +252,10 @@ function quintal(r, mods) {
   for (let i = 0; i < n; i++) peca(r, 'pedras', g, px, Y, zf + 0.15 + (i + 0.5) * L / n, (i % 2) * Math.PI).scale.z = L / n;
   for (const s of [-1, 1]) { peca(r, 'poste', g, px + 0.7 * s, Y, z1 - 0.5); peca(r, 'arbusto', g, px + 0.95 * s, Y, zf + 0.4, s, 0.9 + 0.15 * (s > 0)); }
   peca(r, 'correio', g, px + 1.25, Y, z1 - 0.35);
+  const asf = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0 + 40, 0.06, 2.1), new THREE.MeshStandardMaterial({ color: 0x2b2a33, roughness: 1 }));   // rua
+  asf.position.set((x0 + x1) / 2, -0.19, z1 + 1.15); asf.receiveShadow = true; g.add(asf);
+  for (let x = x0 - 20; x < x1 + 20; x += 1.6) { const f = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.01, 0.08), new THREE.MeshBasicMaterial({ color: 0xd8d2a8 })); f.position.set(x, -0.155, z1 + 1.95); g.add(f); }
+  r.rua = { x: px, frente: new THREE.Vector3(px, 0, zf + 0.6), porta: new THREE.Vector3(px, 0, z1 + 0.35), zVan: z1 + 1.15 };   // DIA DE CAMPEONATO: a van para aqui
   for (const s of [-1, 1]) peca(r, 'canteiro', g, fx + 0.75 * s, Y, zf + 0.3);
   peca(r, 'churrasqueira', g, fx, Y, zf + 2.5);
   peca(r, 'arbusto', g, x1 - 0.6, Y, zf - 1.2, 0.7, 0.85); peca(r, 'arbusto', g, x1 - 0.6, Y, zf - 2.6, 2.1, 1.0);
@@ -634,6 +646,9 @@ const CONTEUDO = {
     for (const x of [-0.7, 0, 0.7]) assento(m, x, sz, 0, 0, { semBanco: true });
     peca(r, 'mesinha', m.g, 0, 0, 0.35);
     peca(r, 'racktv', m.g, 0, 0, 1.5, Math.PI);                                                        // rack com TV e videogame
+    const cvt = document.createElement('canvas'); cvt.width = 256; cvt.height = 144; const ttv = new THREE.CanvasTexture(cvt); ttv.colorSpace = THREE.SRGBColorSpace;
+    m.tv = new THREE.Mesh(new THREE.PlaneGeometry(0.86, 0.48), new THREE.MeshBasicMaterial({ map: ttv }));               // DIA DE CAMPEONATO: o jogo na TV
+    m.tv.position.set(0, TV_Y, 1.5 - TV_Z); m.tv.rotation.y = Math.PI; m.tv.visible = false; m.tv.userData = { cv: cvt, tex: ttv }; m.g.add(m.tv);
     for (const [x, rot] of [[-1.35, Math.PI / 2], [1.35, -Math.PI / 2]]) peca(r, 'pufe', assento(m, x, 0.35, rot, 0, { semBanco: true }), 0, 0, 0, 0, 1.1);
     const tap = peca(r, 'tapetesala', m.g, 0, 0, 0.3); m.porNivel.push([2, tap]);
     if (r.quintal) nivel3(m, g3 => {                                                     // Piscina: no quintal, na frente da sala
@@ -825,6 +840,41 @@ function deita(p, s) {
   if (s) { p.aSent?.stop(); p.aPar?.play(); } else { p.aPar?.stop(); p.aSent?.play(); }
 }
 const std = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.7, ...o });
+const TV_Y = 0.98, TV_Z = 0.07;
+function desenhaTV(r, tv) {
+  const m = r.mods.lazer; if (!m || !m.tv) return; m.tv.visible = !!tv; if (!tv) return;
+  const chave = JSON.stringify(tv); if (m.tv.userData.chave === chave) return; m.tv.userData.chave = chave;
+  const { cv, tex } = m.tv.userData, c = cv.getContext('2d');
+  const gr = c.createLinearGradient(0, 0, 0, 144); gr.addColorStop(0, '#1d1636'); gr.addColorStop(1, '#0b0814'); c.fillStyle = gr; c.fillRect(0, 0, 256, 144);
+  c.fillStyle = '#ff3b4f'; c.beginPath(); c.arc(18, 16, 5, 0, 7); c.fill(); c.font = '700 13px system-ui, sans-serif'; c.fillStyle = '#ffd0d5'; c.fillText('AO VIVO · ' + (tv.nome || 'CAMPEONATO'), 28, 21, 220);
+  for (const [i, sig, cor] of [[0, tv.eu, tv.c1], [1, tv.riv, tv.c2]]) {
+    const x = i ? 140 : 20; c.fillStyle = cor || '#7c3aed'; c.fillRect(x, 44, 96, 30);
+    const lum = parseInt((cor || '#7c3aed').slice(1, 3), 16) * 0.3 + parseInt((cor || '#7c3aed').slice(3, 5), 16) * 0.59 + parseInt((cor || '#7c3aed').slice(5, 7), 16) * 0.11;
+    c.fillStyle = lum > 150 ? '#111' : '#fff'; c.font = '800 18px system-ui, sans-serif'; c.textAlign = 'center'; c.fillText(sig || '', x + 48, 66, 90);
+  }
+  c.fillStyle = '#fff'; c.font = '800 44px system-ui, sans-serif'; c.textAlign = 'center'; c.fillText(tv.placar[0] + '  :  ' + tv.placar[1], 128, 124); c.textAlign = 'left';
+  tex.needsUpdate = true;
+}
+// DIA DE CAMPEONATO: van que leva e traz o time
+function fazVan(r) {
+  if (r.van) return r.van;
+  const g = new THREE.Group(), cor = new THREE.MeshStandardMaterial({ color: 0xf2f0f7, roughness: 0.5 }), vid = new THREE.MeshStandardMaterial({ color: 0x1a2030, roughness: 0.2, metalness: 0.3 });
+  const faixa = new THREE.MeshStandardMaterial({ color: 0x7c3aed, roughness: 0.6 }); g.userData.faixa = faixa;
+  const caixa = (w, h, d, mt, x, y, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mt); b.position.set(x, y, z); b.castShadow = true; g.add(b); return b; };
+  caixa(2.5, 1.05, 1.15, cor, 0, 0.78, 0); caixa(0.7, 0.75, 1.13, cor, 1.5, 0.62, 0);
+  caixa(2.52, 0.16, 1.17, faixa, 0, 0.62, 0);
+  caixa(0.05, 0.4, 1.0, vid, 1.86, 0.82, 0); for (const z of [-0.58, 0.58]) { caixa(1.9, 0.36, 0.02, vid, -0.1, 1.0, z); caixa(0.5, 0.32, 0.02, vid, 1.45, 0.85, z); }
+  for (const x of [-0.85, 1.25]) for (const z of [-0.52, 0.52]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.16, 14), new THREE.MeshStandardMaterial({ color: 0x15131c })); w.rotation.x = Math.PI / 2; w.position.set(x, 0.24, z); g.add(w); }
+  g.visible = false; r.scene.add(g); r.van = g; return g;
+}
+function passoVan(r, t) {
+  const A = r.vanAnim; if (!A || !r.rua) return; const u = t - A.t0, fim = A.modo === 'ida' ? 9 : 7, van = fazVan(r), X = r.rua.x;
+  van.visible = u < fim + 2.2; if (!van.visible) { r.vanAnim = null; return; }
+  const ease = k => k * k * (3 - 2 * k);
+  const x = u < 2 ? X - 14 * (1 - ease(u / 2)) : u < fim ? X : X + 14 * ease(Math.min(1, (u - fim) / 2.2));
+  van.position.set(x, -0.12, r.rua.zVan);
+  if (A.modo === 'ida' && u >= fim) for (const p of r.gente) if (p.sai) { p.sai = false; p.anda = null; p.o.removeFromParent(); }   // quem não chegou embarca
+}
 const vagaVale = (m, v) => (!v.min || m.nivel >= v.min) && (!v.max || m.nivel <= v.max);   // vaga de móvel que só existe em certo nível
 // cada um vai pro lugar do que está fazendo: PC (joga/live), assento (folga) ou cama (dorme/lesão)
 function poeGente(r, gente, e) {
@@ -833,7 +883,7 @@ function poeGente(r, gente, e) {
   const antes = {};                                   // FASE 4: onde cada um estava, pra andar até o lugar novo
   for (const nick in r.porNick) { const a = r.porNick[nick]; if (a && a.obj && a.obj.parent && a.obj.visible !== false) antes[nick] = a.obj.getWorldPosition(new THREE.Vector3()); }
   for (const m of Object.values(r.mods)) for (const v of m.vagas) { v.ocupada = false; if (v.cob) v.cob.visible = false; }
-  for (const p of r.gente) { p.o.removeFromParent(); p.digita = false; paraDeAndar(p); }
+  for (const p of r.gente) { p.o.removeFromParent(); p.digita = false; paraDeAndar(p); p.o.visible = true; p.espera = 0; p.sai = false; }
   r.porNick = {};
   // ROTINA: quem continua no mesmo cômodo fica no mesmo lugar (não troca de cadeira quando outro sai pro café)
   const tipoDe = pe => /dorme|lesao/.test(pe.c) ? 'cama' : /joga|live/.test(pe.c) ? 'pc' : 'sofa';
@@ -872,8 +922,24 @@ function poeGente(r, gente, e) {
     pinta(p, pe, e); deita(p, false); p.digita = v.tipo === 'pc' && !v.semPc; v.obj.add(p.o); p.o.position.set(0, 0, 0); p.o.rotation.set(0, 0, 0);
     p.nick = pe.nick; p.c = pe.c; p.vaga = v; p.mod = m; p.div = !!pe.div;
     if (pe.nick) r.porNick[pe.nick] = { obj: p.o, off: new THREE.Vector3(0, 1.5, 0) };
-    if (pe.nick && antes[pe.nick] && r.pronto) andaAte(r, p, antes[pe.nick]);
+    const volta = r.vanAnim && r.vanAnim.modo === 'volta' && r.t - r.vanAnim.t0 < 0.5 && pe.nick && !antes[pe.nick] && r.rua;
+    if (volta) {                                                                     // desce da van e entra em casa
+      p.espera = r.t + 2 + usados * 0.35; andaAte(r, p, r.rua.porta.clone());
+      if (p.anda) p.anda.pts.splice(1, 0, r.rua.frente.clone(), new THREE.Vector3(m.g.position.x, 0, m.g.position.z));
+    } else if (pe.nick && antes[pe.nick] && r.pronto) andaAte(r, p, antes[pe.nick]);
   }
+  if (r.vanAnim && r.vanAnim.modo === 'ida' && r.t - r.vanAnim.t0 < 0.5 && r.rua) {     // quem foi pro campeonato sai andando até a van
+    const ficam = new Set(gente.map(g => g.nick));
+    for (const pe of r.gentePrev || []) {
+      if (!pe.nick || ficam.has(pe.nick) || !antes[pe.nick] || /dorme|lesao/.test(pe.c) || usados >= MAX_GENTE) continue;
+      const p = r.gente[usados] || pessoa(r); usados++;
+      pinta(p, pe, e); deita(p, false); p.digita = false; p.nick = null; p.c = 'sai'; p.vaga = null; p.mod = null; p.sai = true;
+      r.scene.add(p.o); const de = antes[pe.nick].clone().setY(0), md = modDoPonto(r, de);
+      p.anda = { pts: [de, ...(md ? [new THREE.Vector3(md.g.position.x, 0, md.g.position.z)] : []), r.rua.frente.clone(), r.rua.porta.clone()], i: 0, u: 0 };
+      p.aSent?.stop(); p.aPar?.play(); posAnda(p);
+    }
+  }
+  r.gentePrev = gente;
   marcas(r, gente);
 }
 
