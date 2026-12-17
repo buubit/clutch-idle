@@ -152,11 +152,23 @@ export async function monta(el, opc) {
       desmexe(p); p.mixer.update(dt);
       if (p.anda) passoAnda(p, dt, t);
       if (p.deitado) p.reage = null; else if (p.reage) passoReage(p, t); else if (!p.anda && p.o.position.y) p.o.position.y = 0;
+      const danca = !p.anda && !p.deitado && /festa/.test(p.c || '');
+      if (danca !== !!p.dancando) { p.dancando = danca; if (danca) { p.aSent?.stop(); p.aPar?.play(); p.o.position.z = 0.55; } else { p.aPar?.stop(); p.aSent?.play(); p.o.position.z = 0; } }
+      if (danca) {                                                                                // FESTA: pula no ritmo (125 bpm) e alterna os braços
+        const bt = t * 2.083 * Math.PI + p.fase, s = Math.abs(Math.sin(bt));
+        p.o.position.y = s * 0.1; p.o.rotation.y = Math.sin(t * 0.9 + p.fase) * 0.6;
+        mexe(p, 'L_Upperarm', 0, 0, -0.4 - 0.8 * Math.max(0, Math.sin(bt))); mexe(p, 'R_Upperarm', 0, 0, 0.4 + 0.8 * Math.max(0, -Math.sin(bt)));
+        mexe(p, 'Spine02', 0, 0, Math.sin(bt) * 0.12);
+      }
       mexe(p, 'Spine02', Math.sin(t * 1.6 + p.fase) * 0.015, 0, 0);                   // respira
       if (p.digita && !p.anda) {                                                                  // digita (cabeça parada)
         mexe(p, 'L_Hand', Math.max(0, Math.sin(t * 14 + p.fase)) * 0.12, 0, 0);
         mexe(p, 'R_Hand', 0, 0, Math.sin(t * 3.1 + p.fase) * 0.08);
       }
+    }
+    if (r.festaOn && r.festaG) {
+      r.festaG.children.forEach((o, i) => { if (o.isPointLight) { const a = t * 1.3 + i * 2.1; o.position.set(Math.cos(a) * 1.1, 2.1, Math.sin(a) * 1.1); o.intensity = 2.2 + Math.sin(t * 8.3 + i * 2) * 0.9; } });
+      if (r.globo) r.globo.rotation.y = t * 1.4;
     }
     // foco: a câmera vai até um cômodo por alguns segundos e volta
     const foco = r.foco && t < r.foco.ate ? r.foco : null;
@@ -203,6 +215,8 @@ function aplica(r, e) {
   if (e.podeMudar != null && r.portaBrilho) r.portaBrilho.visible = e.podeMudar;
   if (e.deco) { if (r.decoAr) r.decoAr.visible = !!e.deco.ar; if (r.decoQuadro) r.decoQuadro.visible = !!e.deco.quadro; }
   if (e.gente || e.corOrg || e.corCamiseta) poeGente(r, r.ultimo.gente || [], r.ultimo);
+  if (e.gente && r.mods.estudio) pintaNeon(r.mods.estudio, e.gente.some(g => g.k === 'estudio' && /live/.test(g.c)));
+  if (e.gente) ligaFesta(r, e.gente.some(g => /festa/.test(g.c)));
   if (e.divs && r.mods.escritorio) placas(r, e.divs);
   if (e.org) desenhaBanner(r, e.org);
   if (e.foco) focaEm(r, e.foco, 3);
@@ -249,6 +263,7 @@ function placas(r, divs) {
 }
 
 export function desmonta() {
+  if (R && R.musica) musicaFesta(R, false);
   if (!R) return;
   const r = R; R = null; r.vivo = false;
   r.renderer?.setAnimationLoop(null);
@@ -539,12 +554,11 @@ const CONTEUDO = {
       peca(r, 'ringlight', m.g, x, 0, -MOD / 2 + 0.2);                                   // ring light no tripé, atrás do monitor
     }
     const neon = grupo(m.g, 0, -MOD / 2 + 0.05); neon.position.y = 2.45;
-    const cvn = document.createElement('canvas'); cvn.width = 128; cvn.height = 40; const c = cvn.getContext('2d');
-    c.fillStyle = '#14111c'; c.fillRect(0, 0, 128, 40); c.font = '700 26px Chakra Petch, sans-serif'; c.textAlign = 'center';
-    c.fillStyle = '#22e07a'; c.fillText('AO VIVO', 64, 29);
+    const cvn = document.createElement('canvas'); cvn.width = 128; cvn.height = 40;
     const tn = new THREE.CanvasTexture(cvn); tn.colorSpace = THREE.SRGBColorSpace;
     neon.add(new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.34), new THREE.MeshBasicMaterial({ map: tn })));
-    const pn = new THREE.PointLight(0x22e07a, 1.2, 3.5, 2); pn.position.set(0, 2.2, -1.2); m.g.add(pn); m.porNivel.push([2, pn]);
+    const pn = new THREE.PointLight(0xff3b4f, 0, 3.5, 2); pn.position.set(0, 2.2, -1.2); m.g.add(pn);
+    m.neon = { cv: cvn, tex: tn, luz: pn, on: null }; pintaNeon(m, false);
     nivel3(m, g3 => {                                                                    // Estúdio com luz: 2 softboxes + LED
       for (const x of [-MOD / 2 + 0.45, MOD / 2 - 0.45]) peca(r, 'softbox', g3, x, 0, -0.2, x < 0 ? 0.5 : -0.5);
       ledAlto(m, g3, 0xb36bff);
@@ -597,6 +611,14 @@ const CONTEUDO = {
     const mz = 0.45;
     peca(r, 'mesajantar', g, 0, 0, mz);
     for (const x of [-0.35, 0.35]) for (const [z, rot] of [[mz - 0.75, 0], [mz + 0.75, Math.PI]]) peca(r, 'cadeirajantar', assento(m, x, z, rot, 0, { semBanco: true }));
+    const pz = grupo(m.g, 0, 0); pz.visible = false; m.pizza = pz;                                     // FESTA: 2 pizzas e copos na mesa
+    for (const [x, rot] of [[-0.28, 0.3], [0.3, 1.2]]) {
+      const cx = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.03, 0.5), std(0xc9a26b)); cx.position.set(x, 0.92, mz); cx.rotation.y = rot; pz.add(cx);
+      const mass = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.21, 0.03, 18), std(0xe0a44a)); mass.position.set(x, 0.95, mz); pz.add(mass);
+      const molho = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.012, 18), std(0xd9452b)); molho.position.set(x, 0.968, mz); pz.add(molho);
+      for (let i = 0; i < 6; i++) { const q = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.012, 8), std(i % 2 ? 0x8a1f1f : 0xf3d36b)); q.position.set(x + Math.cos(i + rot) * 0.1, 0.978, mz + Math.sin(i + rot) * 0.1); pz.add(q); }
+    }
+    for (const [x, z, c] of [[-0.62, mz - 0.25, 0xff3b6b], [0.65, mz + 0.22, 0x3bb2ff], [0.02, mz + 0.3, 0x22e07a]]) { const cp = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.035, 0.13, 10), std(c)); cp.position.set(x, 0.97, z); pz.add(cp); }
     const fr = grupo(m.g, 0, 0); m.porNivel.push([2, fr]);                                              // fruteira (nível 2)
     peca(r, 'fruteira', fr, 0, 0.905, mz);
     nivel3(m, g3 => {                                                                    // Cozinheira: ilha com banquetas e luminárias
@@ -802,6 +824,7 @@ function deita(p, s) {
   if (!!p.deitado === s) return; p.deitado = s;
   if (s) { p.aSent?.stop(); p.aPar?.play(); } else { p.aPar?.stop(); p.aSent?.play(); }
 }
+const std = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.7, ...o });
 const vagaVale = (m, v) => (!v.min || m.nivel >= v.min) && (!v.max || m.nivel <= v.max);   // vaga de móvel que só existe em certo nível
 // cada um vai pro lugar do que está fazendo: PC (joga/live), assento (folga) ou cama (dorme/lesão)
 function poeGente(r, gente, e) {
@@ -812,16 +835,21 @@ function poeGente(r, gente, e) {
   for (const m of Object.values(r.mods)) for (const v of m.vagas) { v.ocupada = false; if (v.cob) v.cob.visible = false; }
   for (const p of r.gente) { p.o.removeFromParent(); p.digita = false; paraDeAndar(p); }
   r.porNick = {};
+  // ROTINA: quem continua no mesmo cômodo fica no mesmo lugar (não troca de cadeira quando outro sai pro café)
+  const tipoDe = pe => /dorme|lesao/.test(pe.c) ? 'cama' : /joga|live/.test(pe.c) ? 'pc' : 'sofa';
+  const modDe = pe => { const m = r.mods[pe.k]; return pe.ceo && (tipoDe(pe) === 'cama' || pe.k === 'dono' || !m) ? r.mods.dono : m; };
+  const velha = r.vagaDe || {}, reserva = new Map(); r.vagaDe = {};
+  for (const pe of gente) { const v = velha[pe.nick], m = modDe(pe); if (v && m && m.vagas.includes(v) && v.tipo === tipoDe(pe) && vagaVale(m, v)) reserva.set(v, pe.nick); }
   let usados = 0;
   for (const pe of gente) {
-    const tipo = /dorme|lesao/.test(pe.c) ? 'cama' : /joga|live/.test(pe.c) ? 'pc' : 'sofa';
-    let m = r.mods[pe.k];
-    if (pe.ceo && (tipo === 'cama' || pe.k === 'dono' || !m)) m = r.mods.dono;
+    const tipo = tipoDe(pe), m = modDe(pe);
     if (!m) continue;
-    const v = m.vagas.find(v => v.tipo === tipo && !v.ocupada && vagaVale(m, v) && (pe.ceo ? true : !v.soCeo) && (!pe.ceo || m.k !== 'dono' || v.soCeo))
+    const minha = velha[pe.nick] && reserva.get(velha[pe.nick]) === pe.nick && !velha[pe.nick].ocupada ? velha[pe.nick] : null;
+    const v = minha || m.vagas.find(v => v.tipo === tipo && !v.ocupada && !reserva.has(v) && vagaVale(m, v) && (pe.ceo ? true : !v.soCeo) && (!pe.ceo || m.k !== 'dono' || v.soCeo))
+      || m.vagas.find(v => v.tipo === tipo && !v.ocupada && vagaVale(m, v) && (pe.ceo ? true : !v.soCeo) && (!pe.ceo || m.k !== 'dono' || v.soCeo))
       || (pe.ceo && m.vagas.find(v => v.soCeo && !v.ocupada && v.tipo === 'pc'));
     if (!v) continue;
-    v.ocupada = true;
+    v.ocupada = true; if (pe.nick) r.vagaDe[pe.nick] = v;
     if (pe.nick) r.porNick[pe.nick] = v.tipo === 'cama' ? { obj: v.cob, off: new THREE.Vector3(0, 0.45, -0.55) } : null;
     if (v.tipo === 'cama') {
       const l = numLook(pe.look);
@@ -892,7 +920,7 @@ function passeia(r) {
   if (!livres.length) return; const p = livres[Math.floor(Math.random() * livres.length)];
   const ops = []; for (const k of ['lazer', 'cozinha', 'academia', 'recepcao']) { const m = r.mods[k]; if (m) for (const v of m.vagas) if (v.tipo === 'sofa' && !v.ocupada && vagaVale(m, v)) ops.push([m, v]); }
   if (!ops.length) return; const [m, v] = ops[Math.floor(Math.random() * ops.length)];
-  const de = p.o.getWorldPosition(new THREE.Vector3()); p.vaga.ocupada = false; v.ocupada = true; p.vaga = v; p.mod = m;
+  const de = p.o.getWorldPosition(new THREE.Vector3()); p.vaga.ocupada = false; v.ocupada = true; p.vaga = v; p.mod = m; if (r.vagaDe && p.nick) r.vagaDe[p.nick] = v;
   v.obj.add(p.o); andaAte(r, p, de);
 }
 export function reage(nick, tipo) { if (!R) return; const p = R.gente.find(x => x.nick === nick && x.o.parent); if (p) p.reage = { tipo, t0: R.t }; }
@@ -904,6 +932,49 @@ function passoReage(p, t) {
 
 // ---------------------------------------------------------------- camada por cima: humor (losango), CEO e balões
 const HUM = { v: '#22c55e', a: '#fbbf24', r: '#ef4444' };
+// placa AO VIVO do estúdio: apagada sem live, vermelha e piscando com alguém em live
+// FESTA: luzes coloridas girando e globo no lazer, pizza na cozinha, sala escura e música
+function ligaFesta(r, on) {
+  if (!!r.festaOn === on) return; r.festaOn = on;
+  const lz = r.mods.lazer;
+  if (on && lz && !r.festaG) {
+    const g = new THREE.Group(); lz.g.add(g); r.festaG = g;
+    for (const c of [0xff2bd6, 0x2bd9ff, 0x9dff2b]) g.add(new THREE.PointLight(c, 2.2, 5, 1.6));
+    r.globo = new THREE.Mesh(new THREE.IcosahedronGeometry(0.17, 1), new THREE.MeshStandardMaterial({ color: 0xdfe6f2, metalness: 0.9, roughness: 0.15, flatShading: true, emissive: 0x404858 }));
+    r.globo.position.set(0, 2.35, 0); g.add(r.globo);
+    const fio = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.3, 4), std(0x222222)); fio.position.set(0, 2.58, 0); g.add(fio);
+  }
+  if (r.festaG) r.festaG.visible = on;
+  if (r.mods.cozinha && r.mods.cozinha.pizza) r.mods.cozinha.pizza.visible = on;
+  musicaFesta(r, on);
+}
+function musicaFesta(r, on) {
+  if (r.musica) { clearInterval(r.musica.iv); try { r.musica.ctx.close(); } catch (e) {} r.musica = null; }
+  if (!on || localStorage.getItem('cluchk_som') === '0') return;
+  const ctx = new (window.AudioContext || window.webkitAudioContext)(), saida = ctx.createGain(); saida.gain.value = 0.16; saida.connect(ctx.destination);
+  document.addEventListener('pointerdown', () => ctx.resume(), { once: true }); ctx.resume();
+  const ruido = ctx.createBuffer(1, ctx.sampleRate * 0.2, ctx.sampleRate), d = ruido.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const BPM = 125, passo = 60 / BPM / 2, BAIXO = [55, 55, 65.4, 49];                      // colcheias; baixo em lá, dó, sol
+  let n = 0, prox = ctx.currentTime + 0.1;
+  const toca = () => {
+    if (r !== R) return; saida.gain.value = document.hidden || (r.opc && r.opc.ativo && !r.opc.ativo()) ? 0 : 0.16;   // fora da Sede fica mudo
+    while (prox < ctx.currentTime + 0.3) {
+      const t = prox, bt = n % 8;
+      if (bt % 2 === 0) { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.12); g.gain.setValueAtTime(1, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22); o.connect(g).connect(saida); o.start(t); o.stop(t + 0.24); }
+      else { const f = ctx.createBufferSource(); f.buffer = ruido; const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 7000; const g = ctx.createGain(); g.gain.setValueAtTime(0.35, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.05); f.connect(hp).connect(g).connect(saida); f.start(t); f.stop(t + 0.06); }
+      if (bt === 4) { const f = ctx.createBufferSource(); f.buffer = ruido; const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1800; const g = ctx.createGain(); g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.15); f.connect(bp).connect(g).connect(saida); f.start(t); f.stop(t + 0.16); }
+      if (bt % 2 === 1) { const o = ctx.createOscillator(), g = ctx.createGain(), lp = ctx.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.value = BAIXO[Math.floor(n / 8) % 4]; lp.type = 'lowpass'; lp.frequency.value = 400; g.gain.setValueAtTime(0.35, t); g.gain.exponentialRampToValueAtTime(0.001, t + passo * 0.9); o.connect(lp).connect(g).connect(saida); o.start(t); o.stop(t + passo); }
+      prox += passo; n++;
+    }
+  };
+  r.musica = { ctx, iv: setInterval(toca, 100) };
+}
+function pintaNeon(m, on) {
+  const N = m.neon; if (!N || N.on === on) return; N.on = on;
+  const c = N.cv.getContext('2d'); c.fillStyle = '#14111c'; c.fillRect(0, 0, 128, 40); c.font = '700 26px Chakra Petch, sans-serif'; c.textAlign = 'center';
+  if (on) { c.fillStyle = '#ff3b4f'; c.beginPath(); c.arc(13, 20, 6, 0, 7); c.fill(); }
+  c.fillStyle = on ? '#ffd0d5' : '#3a3550'; c.fillText('AO VIVO', 68, 29); N.tex.needsUpdate = true;
+}
 function marcas(r, gente) {
   const vivos = new Set();
   for (const pe of gente) {
@@ -911,8 +982,9 @@ function marcas(r, gente) {
     vivos.add(pe.nick);
     let el = r.marcas.get(pe.nick);
     if (!el) { el = document.createElement('span'); r.camada.appendChild(el); r.marcas.set(pe.nick, el); }
-    el.className = pe.ceo ? 'mk3d ceo' : 'mk3d';
-    if (pe.ceo) el.textContent = 'CEO'; else { el.textContent = ''; el.style.background = HUM[pe.hum] || HUM.v; }
+    el.className = pe.ver ? 'mk3d live' : pe.ceo ? 'mk3d ceo' : 'mk3d'; el.dataset.ver = pe.ver || '';
+    if (pe.ver) { el.textContent = 'AO VIVO · ' + pe.ver; el.style.background = ''; }
+    else if (pe.ceo) el.textContent = 'CEO'; else { el.textContent = ''; el.style.background = HUM[pe.hum] || HUM.v; }
     el.title = pe.nick;
   }
   for (const [n, el] of r.marcas) if (!vivos.has(n)) { el.remove(); r.marcas.delete(n); }
@@ -923,7 +995,10 @@ function tela(r, v) {                                  // posição no mundo -> 
   const c = r.renderer.domElement; return [(v.x + 1) / 2 * c.clientWidth, (1 - v.y) / 2 * c.clientHeight, v.z < 1];
 }
 function desenhaCamada(r, t) {
+  const N = r.mods.estudio && r.mods.estudio.neon; if (N) N.luz.intensity = N.on ? 1.1 + Math.sin(t * 5) * 0.5 : 0;
+  const novoVer = t - (r.tVer || 0) > 1.2; if (novoVer) r.tVer = t;
   for (const [n, el] of r.marcas) {
+    if (novoVer && el.dataset.ver) { const v = +el.dataset.ver; el.textContent = 'AO VIVO · ' + Math.max(1, Math.round(v * (1 + 0.07 * Math.sin(t * 0.35 + n.length)) + (Math.random() - 0.5) * v * 0.03)); }
     const a = r.porNick[n]; if (!a || !a.obj.parent || !a.obj.visible) { el.style.display = 'none'; continue; }
     _v.copy(a.off); a.obj.localToWorld(_v); const [x, y, ok] = tela(r, _v);
     el.style.display = ok ? '' : 'none'; el.style.transform = `translate(${x}px,${y}px)`;
@@ -1003,7 +1078,6 @@ export async function montaPalco(el, op) {
   const gk = await Promise.all(PECAS_CABECA.map(a => carrega('cabeca/' + a + '.glb')));
   if (!r.vivo) return;
   r.glb = { ceo, cadeira, mesa, kit }; r.glbCasa = { pedestal, trofeu }; r.glbCab = Object.fromEntries(PECAS_CABECA.map((a, i) => [a, gk[i]]));
-  const std = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.7, ...o });
   const brilha = c => new THREE.MeshBasicMaterial({ color: c });
   const bx = (w, h, d, m, x, y, z, pai = scene) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); pai.add(o); return o; };
 
@@ -1337,3 +1411,4 @@ export function fotoPalco(w = 1280, h = 720, modo = null) {
   r.renderer.setSize(w, h, false); r.camera.aspect = w / h; r.camera.updateProjectionMatrix(); r.renderer.render(r.scene, r.camera);
   const u = c.toDataURL('image/jpeg', 0.9); redimPalco(r); return u;
 }
+export const _r3d = () => R;   // só pra testes

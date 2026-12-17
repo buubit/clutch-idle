@@ -458,6 +458,7 @@ body.lobby nav{display:none}
 .sv-al{display:flex;align-items:center;gap:6px;border-radius:7px;padding:5px 9px;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer;background:#2b1d06;border:1px solid #92400e;color:#fde68a}
 .sv-al.r{background:#2a0f14;border-color:#7f1d1d;color:#fecaca}
 .sv-al svg{width:14px;height:14px;flex:none}
+.sv-al.f{background:#2a1040;border-color:#7e22ce;color:#f0abfc}
 .sv-al.ok{background:#0f2a1a;border-color:#166534;color:#bbf7d0;cursor:default}
 .sv-casa #slot3d{height:clamp(360px,calc(100dvh - 330px),660px)}
 .sv-casa #slot3d .casa3d{height:100%}
@@ -545,6 +546,8 @@ body.lobby nav{display:none}
 .palco-rot{position:absolute;left:10px;top:10px;font:800 11px var(--fonte-texto);letter-spacing:.08em;text-transform:uppercase;color:#f5f3ff;background:#0d0b14cc;border:1px solid #ef4444;border-radius:999px;padding:3px 10px;display:flex;gap:6px;align-items:center}
 .palco-som{position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:50%;border:1px solid #3a3550;background:#0d0b14cc;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}.palco-som:hover{border-color:#a855f7}
 .palco-rot i{width:7px;height:7px;border-radius:50%;background:#ef4444;animation:pisca 1.2s infinite}@keyframes pisca{50%{opacity:.25}}
+@keyframes festa2d{0%{translate:0 0}100%{translate:0 -5px}}.pz.festa img{animation:festa2d .32s ease-in-out infinite alternate!important}
+.bal3d.chat{background:#1c1830;color:#e9e5f5;border-color:#4b4560;font-weight:600}.mk3d.live{clip-path:none;margin:0;translate:-50% -60%;width:auto;height:auto;padding:1px 7px;border-radius:999px;background:#e11d48;color:#fff;font:800 10px var(--fonte-texto);white-space:nowrap;border:1px solid #fecdd3}
 .bal3d.nome{background:#2e1065;color:#ede9fe;border-color:#a78bfa}
 @media (min-width:900px){
   .sede-viva{grid-template-columns:minmax(0,1fr) 300px;align-items:start}
@@ -890,7 +893,7 @@ function cresce(p,k,g){p[k]=Math.min(99,p[k]+g)}
 
 /* ================= ESTADO ================= */
 let S=null;
-const novoMes=(ini)=>({ini:ini||0,horasLive:0,copas:0,segIni:S&&S.seg||0,vitIni:S&&S.st?S.st.vit:0,rec:{premios:0,lives:0,skins:0,vendas:0,patroc:0,emprestimo:0,liga:0},desp:{salarios:0,aluguel:0,contas:0,inscr:0,multas:0,luvas:0,montagem:0,skins:0,conserto:0,obra:0,camp:0,emprestimo:0,staff:0,invest:0,transf:0,arena:0}});
+const novoMes=(ini)=>({ini:ini||0,horasLive:0,copas:0,segIni:S&&S.seg||0,vitIni:S&&S.st?S.st.vit:0,rec:{premios:0,lives:0,skins:0,vendas:0,patroc:0,emprestimo:0,liga:0},desp:{salarios:0,aluguel:0,contas:0,inscr:0,multas:0,luvas:0,montagem:0,skins:0,conserto:0,obra:0,camp:0,emprestimo:0,staff:0,invest:0,transf:0,arena:0,festa:0}});
 const copaVazia=()=>({ins:false,fase:0,elim:false,adv:[]});
 function novoEstado(){
   S={v:'f1',etapa:'lobby',run:null,deco:{},pecas:[],pecaUid:1,org:null,casa:null,grana:0,seg:0,hype:0,uid:1,pid:1,boostAte:0,ultimo:Date.now(),vel:2,pausa:false,travado:false,
@@ -1054,7 +1057,8 @@ function fimBloco(){
   if(S.run&&S.run.fimPend&&!S.travado){fimRun(S.run.fimPend);return}
   if(S.run&&S.run.oferta&&!S.travado&&!S.evento&&!modalAberto())mostraOferta();
   acaoDono();
-  if(!S.blocoJogo){const t=S.cal.subst||blocoAtual().tipo;const ord=S.cal.ordens||{};const gr={};
+  if(!S.blocoJogo&&festaHoje()&&S.cal.bloco===2)fimFesta();
+  else if(!S.blocoJogo){const t=S.cal.subst||blocoAtual().tipo;const ord=S.cal.ordens||{};const gr={};
     for(const p of S.elenco){const tp=ord[p.id]&&ATIV[ord[p.id].t]?ord[p.id].t:t;(gr[tp]||(gr[tp]=[])).push(p)}
     aplicaAtividade(t,gr[t]||[],true);for(const tp in gr)if(tp!==t)aplicaAtividade(tp,gr[tp],false)}
   S.blocoJogo=false;S.cal.subst=null;S.cal.ordens={};
@@ -1145,7 +1149,7 @@ function modalMes(){
   modal(`<h3>Fim do mês ${f.mes}</h3>
     ${f.mes===1?`<div class="resp" style="border-left-color:${f.metaOk?'#4ade80':'#ef4444'}">${f.metaOk?'<b>Meta cumprida:</b> sobreviveu ao mês 1 e fechou no azul. Ganhou 1 caixa rara.':'<b>Meta perdida:</b> o caixa ficou negativo. Salários atrasaram.'}</div>`:''}
     <div class="rot" style="margin-top:10px">Entrou</div><div class="lista">${L('Prêmios (parte da ORG)',fmt(m.rec.premios),'#4ade80')}${L('Lives (parte da ORG)',fmt(m.rec.lives),'#4ade80')}${m.rec.skins?L('Venda de skins',fmt(m.rec.skins),'#4ade80'):''}${m.rec.vendas?L('Venda de jogador',fmt(m.rec.vendas),'#4ade80'):''}${m.rec.patroc?L('Patrocínios',fmt(m.rec.patroc),'#4ade80'):''}${m.rec.liga?L('Bolsa da Liga',fmt(m.rec.liga),'#4ade80'):''}${m.rec.emprestimo?L('Empréstimo',fmt(m.rec.emprestimo),'#4ade80'):''}</div>
-    <div class="rot" style="margin-top:10px">Saiu</div><div class="lista">${m.desp.montagem?L('Montagem da gamehouse','-'+fmt(m.desp.montagem),'#fca5a5'):''}${L('Salários','-'+fmt(m.desp.salarios),'#fca5a5')}${m.desp.staff?L('Staff','-'+fmt(m.desp.staff),'#fca5a5'):''}${m.desp.arena?L('Salários das divisões','-'+fmt(m.desp.arena),'#fca5a5'):''}${m.desp.invest?L('Investimentos','-'+fmt(m.desp.invest),'#fca5a5'):''}${m.desp.transf?L('Multas de transferência','-'+fmt(m.desp.transf),'#fca5a5'):''}${L('Aluguel','-'+fmt(m.desp.aluguel),'#fca5a5')}${L('Contas (luz, internet, comida)','-'+fmt(m.desp.contas),'#fca5a5')}${m.desp.inscr?L('Inscrições','-'+fmt(m.desp.inscr),'#fca5a5'):''}${m.desp.luvas?L('Luvas','-'+fmt(m.desp.luvas),'#fca5a5'):''}${m.desp.skins?L('Compra de skins','-'+fmt(m.desp.skins),'#fca5a5'):''}${m.desp.conserto?L('Consertos','-'+fmt(m.desp.conserto),'#fca5a5'):''}${m.desp.obra?L('Obras e mudança','-'+fmt(m.desp.obra),'#fca5a5'):''}${m.desp.camp?L('Camps','-'+fmt(m.desp.camp),'#fca5a5'):''}${m.desp.emprestimo?L('Parcela do empréstimo','-'+fmt(m.desp.emprestimo),'#fca5a5'):''}${m.desp.multas?L('Multas','-'+fmt(m.desp.multas),'#fca5a5'):''}</div>
+    <div class="rot" style="margin-top:10px">Saiu</div><div class="lista">${m.desp.montagem?L('Montagem da gamehouse','-'+fmt(m.desp.montagem),'#fca5a5'):''}${L('Salários','-'+fmt(m.desp.salarios),'#fca5a5')}${m.desp.festa?L('Festas','-'+fmt(m.desp.festa),'#fca5a5'):''}${m.desp.staff?L('Staff','-'+fmt(m.desp.staff),'#fca5a5'):''}${m.desp.arena?L('Salários das divisões','-'+fmt(m.desp.arena),'#fca5a5'):''}${m.desp.invest?L('Investimentos','-'+fmt(m.desp.invest),'#fca5a5'):''}${m.desp.transf?L('Multas de transferência','-'+fmt(m.desp.transf),'#fca5a5'):''}${L('Aluguel','-'+fmt(m.desp.aluguel),'#fca5a5')}${L('Contas (luz, internet, comida)','-'+fmt(m.desp.contas),'#fca5a5')}${m.desp.inscr?L('Inscrições','-'+fmt(m.desp.inscr),'#fca5a5'):''}${m.desp.luvas?L('Luvas','-'+fmt(m.desp.luvas),'#fca5a5'):''}${m.desp.skins?L('Compra de skins','-'+fmt(m.desp.skins),'#fca5a5'):''}${m.desp.conserto?L('Consertos','-'+fmt(m.desp.conserto),'#fca5a5'):''}${m.desp.obra?L('Obras e mudança','-'+fmt(m.desp.obra),'#fca5a5'):''}${m.desp.camp?L('Camps','-'+fmt(m.desp.camp),'#fca5a5'):''}${m.desp.emprestimo?L('Parcela do empréstimo','-'+fmt(m.desp.emprestimo),'#fca5a5'):''}${m.desp.multas?L('Multas','-'+fmt(m.desp.multas),'#fca5a5'):''}</div>
     <div class="lista" style="margin-top:10px">${L('Começou o mês com',fmt(m.ini),'#ece8f6')}${L('<b>Resultado do mês</b>',(rec-desp>=0?'+':'')+fmt(rec-desp),rec-desp>=0?'#4ade80':'#ef4444')}${L('<b>Caixa agora</b>',fmt(S.grana),S.grana<0?'#ef4444':'#4ade80')}${L('Conta do próximo mês',fmt(gastoMes()),'#ece8f6')}</div>
     ${f.pt&&(f.pt.ok.length||f.pt.falhou.length)?`<div class="mut mini" style="margin-top:6px">${f.pt.ok.length?'Meta batida: '+f.pt.ok.map(esc).join(', ')+'. ':''}${f.pt.falhou.length?'Meta perdida: '+f.pt.falhou.map(esc).join(', ')+'.':''}${f.pt.saiu.length?' Saíram: '+f.pt.saiu.map(esc).join(', ')+'.':''}</div>`:''}
     ${f.atrasou?'<div class="resp" style="border-left-color:#ef4444">Caixa negativo: a moral de todo mundo caiu. Venda skins, dispense alguém ou corte gastos.</div>':''}
@@ -1353,7 +1357,7 @@ function fimPartida(){const h0=S.hype;
   }else{
     const C=COPAS[j.id],cs=S.copas[j.id];
     if(venceu){cs.fase=j.fase;segOrg=20;
-      if(j.fase===3){premio=C.premio[0];segOrg=C.seg;S.hype=Math.min(100,S.hype+C.hype);S.caixas.rara+=C.cx;S.st.titulos[j.id]++;extras.push(C.cx>1?`+${C.cx} caixas raras`:'+1 caixa rara');mudaImagem(j.id==='mundial'?15:j.id==='major'?12:j.id==='quali'?6:3);if(j.id==='quali'){S.st.liga=(S.st.liga||0)+1;S.liga.vagaMes=S.cal.mes+1;extras.push('vaga na Liga');diario('<b>Vaga na Liga Regional!</b> Ela começa no mês que vem.')}for(const p of tit)p.seg+=C.seg*.2*(p.traco==='Estrela'?2:1);diario(`<b>CAMPEÃO da ${C.nome}!</b>`)}
+      if(j.fase===3){S.festaTit=S.cal.dia;premio=C.premio[0];segOrg=C.seg;S.hype=Math.min(100,S.hype+C.hype);S.caixas.rara+=C.cx;S.st.titulos[j.id]++;extras.push(C.cx>1?`+${C.cx} caixas raras`:'+1 caixa rara');mudaImagem(j.id==='mundial'?15:j.id==='major'?12:j.id==='quali'?6:3);if(j.id==='quali'){S.st.liga=(S.st.liga||0)+1;S.liga.vagaMes=S.cal.mes+1;extras.push('vaga na Liga');diario('<b>Vaga na Liga Regional!</b> Ela começa no mês que vem.')}for(const p of tit)p.seg+=C.seg*.2*(p.traco==='Estrela'?2:1);diario(`<b>CAMPEÃO da ${C.nome}!</b>`)}
     }else{cs.elim=true;
       if(j.fase===3){premio=C.premio[1];segOrg=Math.round(C.seg*.35);S.hype=Math.min(100,S.hype+C.hype*.4);cxComum();extras.push('vice · +1 caixa comum');diario(`Vice da ${C.nome}`)}
       else if(j.fase===2){premio=C.premio[2];segOrg=Math.round(C.seg*.12);diario(`Caiu na semifinal da ${C.nome}`)}
@@ -1818,10 +1822,24 @@ function alertas(){
   for(const k of DIV_ORDEM)if(DV()[k]&&!divCompleta(k))a.push({g:'a',ic:'contrato',txt:`${DIVS[k].nome}: faltam jogadores`,fn:`divVer='${k}';vai('divs')`});
   if(S.camp&&!S.camp.plano&&!S.camp.foto)a.push({g:'a',ic:'contrato',txt:'Escolha o plano do camp',fn:"vai('agenda')"});
   if(!focoHoje())a.unshift({g:'a',ic:'alerta',txt:'Escolha o foco de hoje',fn:"rolaPara('c-dia')"});
+  if(festaPode())a.push({g:'f',ic:'festa',txt:`${S.festaTit===S.cal.dia?'Comemorar o título':'Sábado'}: dar festa hoje à noite`,fn:'darFesta()'});
+  else if(festaHoje()&&S.cal.bloco<2)a.push({g:'f',ic:'festa',txt:'Festa marcada pra hoje à noite',fn:"rolaPara('c-dia')"});
   if(S.resumo&&S.resumo.dec&&S.resumo.dec.feito===undefined&&txtDecisao(S.resumo.dec))a.unshift({g:'a',ic:'contrato',txt:'Uma decisão espera você',fn:"abreResumo()"});
   return a;
 }
+// FESTA: sábado ou dia de título. A noite vira festa: sobe moral e química, custa dinheiro e o time acorda cansado.
+const festaHoje=()=>S.cal.festa===S.cal.dia;
+const festaCusto=()=>Math.round((150+S.elenco.length*70)*(S.casa==='quarto'?.5:1)/10)*10;
+function festaPode(){return !!S.org&&!online()&&!festaHoje()&&S.cal.bloco<=2&&!S.blocoJogo&&blocoAtual().camp!=='capital'&&(S.cal.dia%7===5||S.festaTit===S.cal.dia)&&S.elenco.length>0}
+function darFesta(){const c=festaCusto();
+  modal(`<h3>Dar festa hoje à noite</h3><p class="mut">A sala vira festa: luz colorida, música, pizza e todo mundo dançando. O bloco da noite vira a festa (não tem treino nem live).</p>
+    <div class="lista"><div class="lin"><b>Moral</b><span class="esp"></span><b style="color:#4ade80">+10 em todos</b></div><div class="lin"><b>Química do time</b><span class="esp"></span><b style="color:#4ade80">+5</b></div><div class="lin"><b>Amanhã</b><span class="esp"></span><b style="color:#fbbf24">acordam cansados (−12 energia)</b></div><div class="lin"><b>Custo</b><span class="esp"></span><b style="color:${S.grana>=c?'#fde68a':'#fca5a5'}">${fmt(c)}</b></div></div>
+    <div class="botoes"><button class="btn" onclick="fechaModal(true)">Agora não</button><button class="btn pri" ${S.grana>=c?'':'disabled'} onclick="confirmaFesta()">Dar festa · ${fmt(c)}</button></div>`)}
+function confirmaFesta(){const c=festaCusto();if(S.grana<c||!festaPode())return;S.grana-=c;S.mes.desp.festa=(S.mes.desp.festa||0)+c;S.cal.festa=S.cal.dia;diario(`Festa marcada pra hoje à noite (${fmt(c)})`);toast('Festa marcada pra hoje à noite');salvar();fechaModal(true);renderTudo()}
+function fimFesta(){for(const p of S.elenco){p.moral=clamp(p.moral+10,0,100);p.energia=clamp(p.energia-12,0,100)}S.quim=Math.min(100,S.quim+5);
+  const D=S.dono;if(D)D.en=clamp(D.en-8,0,100);diario('Festa na ORG: moral +10, química +5. O time vai acordar cansado.');S.cal.festa=null}
 const IC_AL={
+  festa:'<path d="M4 20l5-13 8 8z"/><path d="M13 4v2M19 10h2M16 6l1.5-1.5M15 3l.5 1M20 13l1 .5"/>',
   din:'<path d="M3 6h18v12H3z"/><path d="M12 9v6M9.5 10.5h4a1.5 1.5 0 010 3h-3"/>',
   alerta:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 17.5v.5"/>',
   contrato:'<path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6M9 18h3"/>'};
@@ -1837,10 +1855,10 @@ function focaGente(nick){if(S3D&&S3D.montado&&S3D.montado()&&usa3D())S3D.focaPes
 // painel do time + staff
 function painelTime(){
   const {r}=genteNaCasa();const a=blocoAtual();const tipo=S.cal.subst||a.tipo;
-  const onde={};for(const k in r)for(const x of r[k])onde[x.nick]={k,c:x.c};
+  const onde={};for(const k in r)for(const x of r[k])onde[x.nick]={k,c:x.c,faz:x.faz};
   const tit=new Set(titulares().map(p=>p.id));const ord=S.cal.ordens||{};
   const linhas=S.elenco.map(p=>{const o=onde[p.nick];const [h,mot]=humor(p);
-    const faz=online()?(o?fazendoAgora(o.c,tipo)+' · de casa':'De casa'):(o?fazendoAgora(o.c,tipo):'Fora (camp)');
+    const faz=online()?(o?fazendoAgora(o.c,tipo)+' · de casa':'De casa'):(o?o.faz||fazendoAgora(o.c,tipo):'Fora (camp)');
     const lugar=online()?'online':o?ROT_K[o.k]||'':'';
     return `<div class="sv-p" data-nick="${esc(p.nick)}" draggable="true" ondragstart="arrastaIni(event,'${p.id}')" onclick="focaGente('${esc(p.nick)}')" title="${mot?esc(p.nick)+': '+mot:esc(p.nick)}">
       <div class="sv-av">${retrato(p)}<span class="sv-hum" style="background:${HUM_COR[h]}"></span></div>
@@ -2387,25 +2405,45 @@ function lookDe(p){if(p.astro)try{const T=ITENS[p.astro];if(T&&p.look!==T.look){
   if(p.look==null)p.look=hashS(p.nick||p.id)%N_LOOK;return p.look}
 function arrumaLooks(){const us=new Set();for(const p of S.elenco){lookDe(p);if(!p.astro&&us.has(p.look)&&us.size<N_LOOK){p.look=[...Array(N_LOOK).keys()].find(i=>!us.has(i))}us.add(p.look)}}
 const retrato=p=>`<img class="rt" src="arte/jog/r${lookDe(p)}.png"${p.hue?` style="filter:hue-rotate(${p.hue}deg)"`:''} alt="">`;
+// LIVE: quantas pessoas assistem (fica igual no bloco; o 3D faz subir e descer um pouco)
+function assistindo(p){return Math.max(3,Math.round((8+p.seg*.035)*(.6+p.carisma/120)*(1+S.hype/100)*(p.traco==='Streamer'?1.8:1)*(p.energia<20?.6:1)))}
+const CHAT_LIVE=['gg','que mira','bom dia chat','joga ranked','manda salve','kkkkkk','clutch!','faz o 1v5','primeira vez aqui','que jogada','lag?','bora time','mostra o setup','top 1','vamo que vamo'];
+// chat da live sobe em balões em cima de quem está em live (só visual)
+setInterval(()=>{try{
+  if(typeof S==='undefined'||!S||!S.org||S.pausa||telaAtual!=='sede'||!S3D||!S3D.montado||!S3D.montado()||document.hidden)return;
+  const L=genteNaCasa().r.estudio.filter(x=>/live/.test(x.c));if(!L.length)return;
+  const x=L[Math.floor(Math.random()*L.length)],q=Math.random();
+  S3D.balao(x.nick,q<.12?'+'+(1+Math.floor(Math.random()*4))+' seguidores':q<.2?'doação R$ '+[2,5,5,10,20][Math.floor(Math.random()*5)]:CHAT_LIVE[Math.floor(Math.random()*CHAT_LIVE.length)],q<.12?'v':q<.2?'o':'chat');
+}catch(e){}},1500);
+// ROTINA: cada um faz a sua coisa dentro do bloco. Só muda onde a pessoa aparece e o texto do painel, nunca treino, energia ou dinheiro.
+const hs=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);h^=h>>>16;h=Math.imul(h,0x85ebca6b);h^=h>>>13;h=Math.imul(h,0xc2b2ae35);h^=h>>>16;return (h>>>0)/4294967296};
+function rotinaFolga(p,b,u){const h=hs(p.id+':f:'+S.cal.dia+':'+b+':'+Math.floor(S.cal.t/12));
+  if(b===2)return u<0.4&&h<0.45?(h<0.25?['lazer','anda','Vendo série no sofá']:['cozinha','anda','Lanche da noite']):['quartos','dorme','Dormindo'];
+  if(b===0)return h<0.45?['cozinha','anda','Café da manhã']:h<0.85?['lazer','anda','Videogame no sofá']:['cozinha','anda','Cozinhando'];
+  return h<0.55?['lazer','anda',S.comodos.lazer&&S.comodos.lazer.n>=3&&h<0.3?'Tomando sol na piscina':'Videogame no sofá']:h<0.8?['cozinha','anda','Lanchando']:['lazer','anda','Conversando'];}
 function genteNaCasa(){
   const r={quartos:[],estudio:[],dono:[],treino:[],cozinha:[],lazer:[]};
-  const a=blocoAtual();const tipo=S.cal.subst||a.tipo;const b=S.cal.bloco;
+  const a=blocoAtual();const tipo=S.cal.subst||a.tipo;const b=S.cal.bloco;const u=S.cal.t/BLOCO_SEG;
   const fora=a.camp==='capital';const tit=new Set(titulares().map(p=>p.id));
-  const folga=()=>b===2?['quartos','dorme']:b===0?['cozinha','anda']:['lazer','anda'];
+  let fz='';const folgaDe=p=>{const x=rotinaFolga(p,b,u);fz=x[2];return [x[0],x[1]]};
   const ord=S.cal.ordens||{};
   if(!fora)for(const p of S.elenco){
-    let k,c='';const o=ord[p.id];
+    let k,c='';const o=ord[p.id];fz='';
     if(p.lesao){k='quartos';c='lesao'}
     else if(o&&!S.blocoJogo){k=o.k;c=o.k==='quartos'?'dorme':o.t==='live'?'live':o.t==='descanso'?'anda':'joga'}
-    else if(tipo==='live'){if(S.cal.faltas.includes(p.id))[k,c]=folga();else{k='estudio';c='live'}}
-    else if(tipo==='descanso')[k,c]=folga();
-    else if(S.blocoJogo&&!tit.has(p.id)){k='lazer';c='anda'}
+    else if(festaHoje()&&b===2&&!S.blocoJogo){k=hs(p.id+':festa')<0.7?'lazer':'cozinha';c='anda festa';fz=k==='lazer'?'Dançando na festa':'Comendo pizza na festa'}
+    else if(!S.blocoJogo&&b===0&&u<0.3&&p.energia<45&&tipo!=='live'){k='quartos';c='dorme';fz='Acordou tarde'}
+    else if(tipo==='live'){if(S.cal.faltas.includes(p.id))[k,c]=folgaDe(p);else{k='estudio';c='live'}}
+    else if(tipo==='descanso')[k,c]=folgaDe(p);
+    else if(S.blocoJogo&&!tit.has(p.id)){k='lazer';c='anda';fz='Assistindo o jogo'}
+    else if(!S.blocoJogo&&ATIV[tipo]&&ATIV[tipo].attrs&&hs(p.id+':cafe:'+S.cal.dia+':'+b+':'+Math.floor(S.cal.t/6))<0.11){k='cozinha';c='anda';fz='Pausa pro café'}
     else{k='treino';c='joga'}
-    r[k].push({img:`arte/jog/j${lookDe(p)}.png`,c,nick:p.nick,look:lookDe(p),hum:humor(p)[0]});
+    r[k].push({img:`arte/jog/j${lookDe(p)}.png`,c,nick:p.nick,look:lookDe(p),hum:humor(p)[0],faz:fz,ver:c==='live'?assistindo(p):0});
   }
   const D=S.dono;let m=D.modo;if(m!=='descanso'&&D.en<15)m='descanso';
   let [kd,cd]=m==='live'?['estudio','live']:m==='descanso'?folga():['dono','joga'];
   if(ceoSala()!=='dono'&&D.en>=15&&!online())[kd,cd]=[ceoSala(),'anda'];
+  if(festaHoje()&&b===2&&!S.blocoJogo&&!online())[kd,cd]=['lazer','anda festa'];
   r[kd].push({img:'arte/jog/dono.png',c:cd+' dono',nick:D.nick+' (dono)'});
   r.escritorio=genteEscritorio();
   return {r,fora};
@@ -2496,7 +2534,7 @@ function cardGamehouse(viva){
     <div class="botoes"><button class="btn verde" ${tot?'':'disabled'} onclick="consertarTudo()">${tot?'Consertar tudo · '+fmt(tot):'Tudo conservado'}</button><button class="btn" onclick="mudarCasa()">Mudar de casa</button>${casaTem3D()&&tem3D()&&!falhou3D?`<button class="btn" onclick="troca3D()">${usa3D()?'Ver em 2D':'Ver em 3D'}</button>`:''}</div></div>`;
 }
 /* ---- Sede 3D (etapa A): sede3d.js só é carregado quando a Sede abre no quarto ---- */
-const V3D='v40';   // versão do sede3d.js: subir a cada mudança
+const V3D='v43';   // versão do sede3d.js: subir a cada mudança
 let S3D=null,el3d=null,falhou3D=false,carregando3D=false;
 function tem3D(){if(window.__sem3D||innerWidth<900)return false;if(tem3D.v==null){try{tem3D.v=!!document.createElement('canvas').getContext('webgl2')}catch(e){tem3D.v=false}}return tem3D.v}
 const casaTem3D=()=>!!S&&!!S.casa;          // etapas A, B e D: todas as casas em 3D
@@ -2505,7 +2543,7 @@ function estado3D(){const t=S.st.titulos;const quarto=S.casa==='quarto';
   const prox=quarto?CASAS.apto.entrada:CASAS.casa.entrada-Math.round(casa().entrada/2);
   const niveis={};for(const k of cmds())if(S.comodos[k])niveis[k]=S.comodos[k].n;
   const {r}=genteNaCasa();const gente=[];
-  for(const k in r)for(const x of r[k]){const ceo=/dono/.test(x.c);if(quarto&&!ceo)continue;gente.push({k,c:x.c,look:x.look,ceo,nick:x.nick,hum:x.hum||'v',div:x.div,cor:x.cor})}
+  for(const k in r)for(const x of r[k]){const ceo=/dono/.test(x.c);if(quarto&&!ceo)continue;gente.push({k,c:x.c,look:x.look,ceo,nick:x.nick,hum:x.hum||'v',div:x.div,cor:x.cor,ver:x.ver||0})}
   if(!quarto&&divsAbertas().length){niveis.escritorio=2}
   return {niveis,divs:divsAbertas().map(k=>({nome:DIVS[k].nome,cor:DIVS[k].cor})),nomes:Object.assign(Object.fromEntries(cmds().map(k=>[k,defC(k).nome])),{escritorio:'Escritório · Divisões',recepcao:'Recepção · Troféus',academia:'Academia'}),org:S.org&&{nome:S.org.nome,cor:S.org.c1},gente,corOrg:S.org&&S.org.c1,
     corCamiseta:(CEO[S.run&&S.run.ceo]||CEO.neg).cor,noite:S.cal.bloco===2,trofeus:Object.values(t).reduce((a,b)=>a+b,0),podeMudar:S.grana>=prox,
