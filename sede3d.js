@@ -52,7 +52,7 @@ const MAX_GENTE = 18;
 let R = null;                                      // tudo da cena montada (null = desmontado)
 
 export function pode3D() {
-  if (innerWidth < 900) return false;
+  if (navigator.deviceMemory && navigator.deviceMemory < 4) return false;      // celular fraco fica no 2D
   try { return !!document.createElement('canvas').getContext('webgl2'); } catch (e) { return false; }
 }
 
@@ -1167,9 +1167,10 @@ function marca(r, nome, e) {
   if (nome && e) { const b = r.el.getBoundingClientRect(); r.dica.style.left = (e.clientX - b.left + 14) + 'px'; r.dica.style.top = (e.clientY - b.top + 10) + 'px'; }
 }
 
+const PR_MAX = () => innerWidth < 900 ? 1.25 : 1.5;    // celular: menos pixel, mesmo desenho
 function redimensiona(r) {
   const w = r.el.clientWidth || 600, alto = r.el.dataset.alto === '1' ? r.el.clientHeight : 0, h = alto > 200 ? alto : Math.round(w * 0.56);
-  r.renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+  r.renderer.setPixelRatio(Math.min(devicePixelRatio, PR_MAX()));
   r.renderer.setSize(w, h, false);
   r.renderer.domElement.style.width = '100%'; r.renderer.domElement.style.height = h + 'px';
   r.camera.aspect = w / h; r.camera.updateProjectionMatrix();
@@ -1427,7 +1428,7 @@ function poseCam(r, modo, ang) {
 }
 function redimPalco(r) {
   const w = r.el.clientWidth || 600, h = r.el.clientHeight || Math.round(w * 0.5);
-  r.renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); r.renderer.setSize(w, h, false);
+  r.renderer.setPixelRatio(Math.min(devicePixelRatio, PR_MAX())); r.renderer.setSize(w, h, false);
   r.renderer.domElement.style.width = '100%'; r.renderer.domElement.style.height = h + 'px';
   r.camera.aspect = w / h; r.camera.updateProjectionMatrix();
 }

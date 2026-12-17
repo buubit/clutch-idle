@@ -462,6 +462,7 @@ body.lobby nav{display:none}
 .sv-al.ok{background:#0f2a1a;border-color:#166534;color:#bbf7d0;cursor:default}
 .sv-casa #slot3d{height:clamp(360px,calc(100dvh - 330px),660px)}
 .sv-casa #slot3d .casa3d{height:100%}
+.cena3d{touch-action:pan-y}@media(max-width:899px){.sv-casa #slot3d{height:clamp(250px,82vw,420px)}#palco3d{height:clamp(240px,62vw,360px)!important}}
 .sv-lado{display:flex;flex-direction:column;gap:12px;min-width:0}
 .sv-lado>.card,.sv-lado>div>.card{margin-bottom:0}.sv-lado>div:empty{display:none}
 .ag-ls{display:flex;flex-direction:column;gap:7px}.ag-l{display:flex;gap:8px;align-items:center;font-size:12.5px;line-height:1.3;cursor:pointer;border-radius:6px;padding:2px 4px;margin:0 -4px}.ag-l:hover{background:#ffffff0a}.ag-l i{flex:none;width:8px;height:8px;border-radius:50%}
@@ -2619,14 +2620,15 @@ function cardGamehouse(viva){
   const pior=cmds().filter(k=>S.comodos[k].c<50);
   return `<div class="card ${viva?'sv-casa':''}"><div class="tit">${online()?'Seu quarto':'Gamehouse'}<span class="esp"></span><span class="dir">${C.nome} · ${S.elenco.length}/${vagas()} vagas</span></div>
     ${usa3D()?`<div id="slot3d"${viva?' data-alto="1"':''}></div>`:`<div id="casa2d">${casaCena()}</div>`}
-    ${online()?`<div class="mut mini" style="margin-top:6px">${usa3D()?'Clique no PC (Mercado), na porta (Mudar de casa), na estante (Troféus), no mural (Agenda) ou na cama (seu quarto). Arraste pra girar.':'Seu quarto: toque nele pra melhorar ou decorar.'} O time joga online, cada um da própria casa.</div>`:`<div class="mut mini" style="margin-top:6px">Cada um aparece no cômodo do que está fazendo agora. ${usa3D()?'Clique num cômodo pra consertar, melhorar ou decorar. Na Sala do CEO: PC (Mercado), porta (Mudar de casa), estante (Troféus) e mural (Agenda). Arraste pra girar.':'Toque num cômodo pra consertar, melhorar ou decorar. Borda verde = conservado, amarela = abaixo de 50% (bônus pela metade), vermelha = quase quebrado.'}${pior.length?` <b style="color:#fde68a">Precisa de conserto: ${pior.map(k=>COMODOS[k].nome).join(', ')}.</b>`:''}</div>`}
+    ${online()?`<div class="mut mini" style="margin-top:6px">${usa3D()?(TOQUE()?'Toque':'Clique')+' no PC (Mercado), na porta (Mudar de casa), na estante (Troféus), no mural (Agenda) ou na cama (seu quarto). Arraste pra girar.':'Seu quarto: toque nele pra melhorar ou decorar.'} O time joga online, cada um da própria casa.</div>`:`<div class="mut mini" style="margin-top:6px">Cada um aparece no cômodo do que está fazendo agora. ${usa3D()?(TOQUE()?'Toque':'Clique')+' num cômodo pra consertar, melhorar ou decorar. Na Sala do CEO: PC (Mercado), porta (Mudar de casa), estante (Troféus) e mural (Agenda). Arraste pra girar.':'Toque num cômodo pra consertar, melhorar ou decorar. Borda verde = conservado, amarela = abaixo de 50% (bônus pela metade), vermelha = quase quebrado.'}${pior.length?` <b style="color:#fde68a">Precisa de conserto: ${pior.map(k=>COMODOS[k].nome).join(', ')}.</b>`:''}</div>`}
     <div class="lin2" style="margin-top:8px"><span class="mut mini">Química do time</span>${barra(S.quim,'#22c55e')}<b style="font-size:12px">${Math.round(S.quim)}</b></div>
     <div class="botoes"><button class="btn verde" ${tot?'':'disabled'} onclick="consertarTudo()">${tot?'Consertar tudo · '+fmt(tot):'Tudo conservado'}</button><button class="btn" onclick="mudarCasa()">Mudar de casa</button>${casaTem3D()&&tem3D()&&!falhou3D?`<button class="btn" onclick="troca3D()">${usa3D()?'Ver em 2D':'Ver em 3D'}</button>`:''}</div></div>`;
 }
 /* ---- Sede 3D (etapa A): sede3d.js só é carregado quando a Sede abre no quarto ---- */
-const V3D='v46';   // versão do sede3d.js: subir a cada mudança
+const V3D='v47';   // versão do sede3d.js: subir a cada mudança
 let S3D=null,el3d=null,falhou3D=false,carregando3D=false;
-function tem3D(){if(window.__sem3D||innerWidth<900)return false;if(tem3D.v==null){try{tem3D.v=!!document.createElement('canvas').getContext('webgl2')}catch(e){tem3D.v=false}}return tem3D.v}
+const TOQUE=()=>matchMedia('(pointer:coarse)').matches;
+function tem3D(){if(window.__sem3D||navigator.deviceMemory&&navigator.deviceMemory<4)return false;if(tem3D.v==null){try{tem3D.v=!!document.createElement('canvas').getContext('webgl2')}catch(e){tem3D.v=false}}return tem3D.v}
 const casaTem3D=()=>!!S&&!!S.casa;          // etapas A, B e D: todas as casas em 3D
 const usa3D=()=>casaTem3D()&&!!M&&M.casa3d!==false&&tem3D()&&!falhou3D;
 function estado3D(){const t=S.st.titulos;const quarto=S.casa==='quarto';
