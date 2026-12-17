@@ -681,7 +681,7 @@ const CORES_LOOK = {
 };
 // peças de cabeça das estrelas (tools3d/blender_cabeca.py): [peça, cor, cor2, virado pra trás]
 const CABECA_LOOK = {
-  L4: [['bone', 0xf4f4f4, 0x4e6b2f]],
+  L4: [['bone', 0xf4f4f4, 0x4e6b2f], ['fone', 0x1c1c22, 0xf0b020]],
   S18: [['boina', 0x596639, 0x3d4a22]],
   S23: [['capuz', 0x478947, 0x478947]],
   S25: [['capuz', 0x533868, 0x533868]],
@@ -696,9 +696,19 @@ const CABECA_LOOK = {
   S51: [['capuz', 0xdbb1e4, 0xdbb1e4], ['orelhagato', 0xdbb1e4, 0xf2b8d8]],
   S53: [['tangerina', 0xf59d3c, 0xf59d3c]],
   S57: [['capacete', 0xfdd036, 0xfdd036]],
-  S58: [['capuz', 0xcb854c, 0xcb854c], ['orelharedonda', 0xcb854c, 0xd8a070]]
+  S58: [['capuz', 0xcb854c, 0xcb854c], ['orelharedonda', 0xcb854c, 0xd8a070]],
+  L2: [['fone', 0x1c1c22, 0xf0b020]],
+  L3: [['fone', 0x1c1c22, 0xf0b020]],
+  L7: [['fone', 0x1c1c22, 0xf0b020]],
+  S19: [['fone', 0x22222a, 0x2e2e3a]],
+  S20: [['fone', 0x2a2a34, 0x3c3c4c]],
+  S35: [['fone', 0x6a5a80, 0x8a7aa0], ['oculos', 0x8a8a90, 0x8a8a90]],
+  S39: [['fone', 0x2a2420, 0x3a302a]],
+  S22: [['oculos', 0x1c1c22, 0x1c1c22]],
+  S29: [['oculos', 0x2a2420, 0x2a2420]],
+  S49: [['oculos', 0x8a6a4a, 0x8a6a4a]]
 };
-const PECAS_CABECA = ['bone', 'boina', 'quepe', 'capuz', 'orelharedonda', 'orelhagato', 'bandana', 'gorropinguim', 'chapeupalha', 'tangerina', 'capacete'];
+const PECAS_CABECA = ['bone', 'boina', 'quepe', 'capuz', 'orelharedonda', 'orelhagato', 'bandana', 'gorropinguim', 'chapeupalha', 'tangerina', 'capacete', 'fone', 'oculos'];
 // a textura do boneco (uma só pro corpo todo) já tem cor; cor média (linear) de cada parte, medida no ceo.glb.
 // Dividir por ela faz a cor final sair igual à do desenho, mantendo o desenho da textura (olhos, dobras).
 const MEDIA_TEX = { Cabelo: [0.087, 0.06, 0.053], Pele: [0.309, 0.116, 0.067], Camiseta: [0.532, 0.51, 0.496], Calca: [0.07, 0.065, 0.069], Meia: [0.033, 0.03, 0.034] };
