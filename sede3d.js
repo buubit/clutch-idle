@@ -92,6 +92,9 @@ export async function monta(el, opc) {
   const gc = await Promise.all(PECAS_CASA.map(n => carrega('casa/' + n + '.glb')));   // peças das casas grandes (fichas D.1 a D.13)
   if (!r.vivo) return;
   r.glbCasa = Object.fromEntries(PECAS_CASA.map((n, i) => [n, gc[i]]));
+  const gk = await Promise.all(PECAS_CABECA.map(n => carrega('cabeca/' + n + '.glb')));  // chapéus, capuzes e orelhas das estrelas
+  if (!r.vivo) return;
+  r.glbCab = Object.fromEntries(PECAS_CABECA.map((n, i) => [n, gk[i]]));
 
   r.quintal = !!P.quintal;
   if (P.quintal) quintal(r, P.mods);
@@ -613,7 +616,7 @@ function desenhaBanner(r, org) {
 // ---------------------------------------------------------------- o time (corpo do CEO, DESIGN-QUARTO 4.4)
 function pessoa(r) {
   const o = clonaGlb(r.glb.ceo, true);
-  const p = { o, mats: {}, base: {}, ossos: {}, mexidos: new Set(), mixer: new THREE.AnimationMixer(o), fase: r.gente.length * 1.7 };
+  const p = { r, o, mats: {}, base: {}, ossos: {}, mexidos: new Set(), mixer: new THREE.AnimationMixer(o), fase: r.gente.length * 1.7 };
   o.traverse(x => {
     if (x.isBone) p.ossos[x.name] = x;
     if (x.isMesh) { x.raycast = () => {}; for (const m of [].concat(x.material)) if (m.name.startsWith('CEO_')) { p.mats[m.name.slice(4)] = m; p.base[m.name.slice(4)] = m.color.getHex(); } }
@@ -629,53 +632,73 @@ const CORES_LOOK = {
   L1: [0x342e36, 0xfbdfc1, 0x2b272f, 0x556a8f, 0x2b272f],
   L2: [0x342e36, 0xfbdfc1, 0xf9f7f6, 0x342e36, 0x2b272f],
   L3: [0x38343e, 0xfbdfc1, 0xf9f7f6, 0x556a8f, 0x2b272f],
-  L4: [0xf9f7f6, 0xfbdfc1, 0x6a783b, 0x556a8f, 0x2b272f],
+  L4: [0x9a4a30, 0xfbdfc1, 0x6a783b, 0x556a8f, 0x2b272f],
   L5: [0x342e36, 0xfbdfc1, 0xd2cfd3, 0x556a8f, 0x2b272f],
   L6: [0xf9f7f6, 0xfbdfc1, 0x774380, 0x556a8f, 0x2b272f],
   L7: [0x38343e, 0xfbdfc1, 0x38343e, 0x556a8f, 0x2b272f],
   L8: [0x38343e, 0xfbdfc1, 0xf9f7f6, 0x4b5774, 0x2b272f],
   S16: [0xfc4719, 0xfbcfa3, 0xe42f1c, 0x1b1716, 0xad817a],
-  S18: [0x596639, 0xffc896, 0x4f5330, 0x464731, 0x1e1b19],
+  S18: [0x3a2a1e, 0xffc896, 0x4f5330, 0x464731, 0x1e1b19],
   S19: [0x46bcec, 0xffd8a9, 0xffe551, 0x3975b1, 0x767c8d],
   S20: [0x2baaa0, 0xffcfa0, 0x838c94, 0x42404c, 0x8b989f],
   S21: [0x9ed67e, 0xffdebe, 0xf4f7f0, 0x2a2b38, 0x7c937c],
   S22: [0x29272f, 0xfdd2a2, 0x2b3a5b, 0x2a395a, 0x5a555b],
-  S23: [0x478947, 0xfed2a0, 0x488647, 0x355244, 0x355244],
-  S25: [0x533868, 0xf3dcc8, 0x3b294b, 0x4d345f, 0x6f5c6b],
+  S23: [0x2a2420, 0xfed2a0, 0x488647, 0x355244, 0x355244],
+  S25: [0x1e1a26, 0xf3dcc8, 0x3b294b, 0x4d345f, 0x6f5c6b],
   S26: [0xe3e3e7, 0xffcf9e, 0x4e525f, 0x273045, 0x2a262e],
   S27: [0x2c2b31, 0xfed1a1, 0x845482, 0xfefefe, 0x454044],
   S28: [0xb87e55, 0xfec795, 0xfd8715, 0xfd8715, 0x7f6654],
   S29: [0x4e3321, 0xffcd9c, 0x74af63, 0x3e554b, 0x979089],
-  S30: [0x634836, 0xf1caa6, 0x693f28, 0x352925, 0x1c1411],
-  S31: [0x797674, 0xf3dcc8, 0xb4babb, 0x29292d, 0x29292d],
+  S30: [0x3a2a1e, 0xf1caa6, 0x693f28, 0x352925, 0x1c1411],
+  S31: [0x8a8a8a, 0xf3dcc8, 0xb4babb, 0x29292d, 0x29292d],
   S32: [0xffcf33, 0xfcce9f, 0x322e2d, 0x3e4449, 0x978770],
   S33: [0x6f432b, 0xfcdcbb, 0x885433, 0x9d633c, 0xbc9375],
-  S34: [0x34353a, 0xffd09d, 0xfafaf8, 0x2b2c33, 0x8c6e66],
+  S34: [0x22201f, 0xffd09d, 0xfafaf8, 0x2b2c33, 0x8c6e66],
   S35: [0xbfbdbb, 0xf9c39b, 0xa46c9b, 0x4a384d, 0x302b3a],
   S36: [0xd1f0f6, 0xffdeba, 0xf1f8fa, 0x373b49, 0x262532],
   S37: [0xb1572d, 0xfacca5, 0xfefaef, 0xfdf8ef, 0x592518],
   S38: [0x3b3642, 0xfecda3, 0x3d5478, 0x3d5478, 0x807f87],
   S39: [0x39271d, 0xd28051, 0xfbc833, 0x28272e, 0x6d6665],
   S40: [0x2b3443, 0xffc290, 0x2a2932, 0x34363f, 0x2a2932],
-  S41: [0xda4739, 0xfdc998, 0x877552, 0x877552, 0x4a3427],
+  S41: [0x6b4426, 0xfdc998, 0x877552, 0x877552, 0x4a3427],
   S42: [0xe1a257, 0xf8ddc0, 0xe2a559, 0xd18d43, 0x6f371a],
   S43: [0xab744c, 0xffd0a5, 0x558b82, 0xd59b74, 0x5e3624],
   S44: [0xefb7b5, 0xffe4c9, 0x3f4b7d, 0x312c43, 0xa3929b],
-  S45: [0x333238, 0xfadcbf, 0x323238, 0x25232b, 0x8e8c8e],
-  S46: [0xa7a6a8, 0xffd3a9, 0x9ea2a6, 0x22212c, 0x22212c],
+  S45: [0x1e1c20, 0xfadcbf, 0x323238, 0x25232b, 0x8e8c8e],
+  S46: [0x3a2a1e, 0xffd3a9, 0x9ea2a6, 0x22212c, 0x22212c],
   S47: [0x473830, 0xfec59a, 0xe2332a, 0xe2332a, 0x73493e],
   S48: [0x25242a, 0xfce0bf, 0x3d3332, 0x25242a, 0x111016],
   S49: [0x71442b, 0xf0d5be, 0xb58f77, 0x3a2e2b, 0x978477],
-  S50: [0xc79245, 0xffcb99, 0xb5823b, 0x4a627b, 0x613919],
+  S50: [0x6b4426, 0xffcb99, 0xb5823b, 0x4a627b, 0x613919],
   S51: [0xdbb1e4, 0xf3dcc8, 0xdbb1e4, 0x42364d, 0x846991],
   S52: [0x61412e, 0xffd2a6, 0xdcbd97, 0x473023, 0x37251b],
   S53: [0xf59d3c, 0xf7cea4, 0xc9834a, 0xc6824a, 0x634636],
   S54: [0x794429, 0xffca9b, 0xd26354, 0x41444e, 0x41444e],
   S55: [0xfb5e26, 0xf8cba4, 0x3d2d2b, 0x483b38, 0x371c14],
   S56: [0x67ab49, 0xfcca99, 0x398e47, 0x3b7a3f, 0x404f3c],
-  S57: [0xfdd036, 0xffbb81, 0xef6e13, 0x6d4b34, 0x4e3122],
-  S58: [0xcb854c, 0xffcf9f, 0xcc864d, 0x9b5e3b, 0x4f2516]
+  S57: [0x6b4426, 0xffbb81, 0xef6e13, 0x6d4b34, 0x4e3122],
+  S58: [0x4a2e1e, 0xffcf9f, 0xcc864d, 0x9b5e3b, 0x4f2516]
 };
+// peças de cabeça das estrelas (tools3d/blender_cabeca.py): [peça, cor, cor2, virado pra trás]
+const CABECA_LOOK = {
+  L4: [['bone', 0xf4f4f4, 0x4e6b2f]],
+  S18: [['boina', 0x596639, 0x3d4a22]],
+  S23: [['capuz', 0x478947, 0x478947]],
+  S25: [['capuz', 0x533868, 0x533868]],
+  S30: [['quepe', 0x634836, 0x634836]],
+  S31: [['capuz', 0x797674, 0x797674]],
+  S33: [['orelharedonda', 0x6f432b, 0xc89060]],
+  S34: [['bone', 0x34353a, 0x34353a, 1]],
+  S41: [['bandana', 0xda4739, 0xda4739]],
+  S45: [['gorropinguim', 0x26262b, 0x26262b]],
+  S46: [['capuz', 0xa7a6a8, 0xa7a6a8], ['orelharedonda', 0xa7a6a8, 0xe8a0a8]],
+  S50: [['chapeupalha', 0xc79245, 0xc79245]],
+  S51: [['capuz', 0xdbb1e4, 0xdbb1e4], ['orelhagato', 0xdbb1e4, 0xf2b8d8]],
+  S53: [['tangerina', 0xf59d3c, 0xf59d3c]],
+  S57: [['capacete', 0xfdd036, 0xfdd036]],
+  S58: [['capuz', 0xcb854c, 0xcb854c], ['orelharedonda', 0xcb854c, 0xd8a070]]
+};
+const PECAS_CABECA = ['bone', 'boina', 'quepe', 'capuz', 'orelharedonda', 'orelhagato', 'bandana', 'gorropinguim', 'chapeupalha', 'tangerina', 'capacete'];
 // a textura do boneco (uma só pro corpo todo) já tem cor; cor média (linear) de cada parte, medida no ceo.glb.
 // Dividir por ela faz a cor final sair igual à do desenho, mantendo o desenho da textura (olhos, dobras).
 const MEDIA_TEX = { Cabelo: [0.087, 0.06, 0.053], Pele: [0.309, 0.116, 0.067], Camiseta: [0.532, 0.51, 0.496], Calca: [0.07, 0.065, 0.069], Meia: [0.033, 0.03, 0.034] };
@@ -683,6 +706,7 @@ function tingeTex(m, k, hex) { if (!m) return; const t = MEDIA_TEX[k]; m.color.s
 const numLook = v => Math.abs(parseInt(String(v ?? 0).replace(/\D/g, ''), 10) || 0);
 function pinta(p, pe, e) {
   for (const k in p.base) p.mats[k].color.setHex(p.base[k]);
+  poeCabeca(p, pe.ceo ? null : CABECA_LOOK[pe.look]);
   if (pe.ceo) { if (e.corCamiseta) p.mats.Camiseta?.color.set(e.corCamiseta); return; }
   const l = numLook(pe.look), d = CORES_LOOK[pe.look];
   if (d) { ['Cabelo', 'Pele', 'Camiseta', 'Calca', 'Meia'].forEach((k, i) => tingeTex(p.mats[k], k, d[i])); return; }
@@ -690,6 +714,23 @@ function pinta(p, pe, e) {
   tingeTex(p.mats.Pele, 'Pele', PELES[l % PELES.length]);
   tingeTex(p.mats.Cabelo, 'Cabelo', CABELOS[(l * 3 + 1) % CABELOS.length]);
   tingeTex(p.mats.Calca, 'Calca', 0x2b2838);
+}
+// chapéu/capuz preso no osso da cabeça: as peças foram feitas no espaço do boneco parado, então
+// o inverso do osso na pose de ligação leva elas pro espaço do osso
+function poeCabeca(p, lista) {
+  const chave = JSON.stringify(lista || null); if (p.chaveCab === chave) return; p.chaveCab = chave;
+  if (p.cab) { p.cab.removeFromParent(); p.cab = null; }
+  const osso = p.ossos.Head; if (!lista || !osso || !p.r.glbCab) return;
+  let sk = null; p.o.traverse(x => { if (x.isSkinnedMesh && !sk) sk = x.skeleton; });
+  const i = sk ? sk.bones.indexOf(osso) : -1; if (i < 0) return;
+  const g = new THREE.Group();
+  for (const [nome, c1, c2, tras] of lista) {
+    const o = clonaGlb(p.r.glbCab[nome]); if (tras) o.rotation.y = Math.PI;
+    o.traverse(x => { if (!x.isMesh) return; x.raycast = () => {}; const m = x.material;
+      if (m.name === 'Acc_Cor') m.color.setHex(c1); else if (m.name === 'Acc_Cor2') m.color.setHex(c2); });
+    g.add(o);
+  }
+  g.applyMatrix4(sk.boneInverses[i]); osso.add(g); p.cab = g;
 }
 const vagaVale = (m, v) => (!v.min || m.nivel >= v.min) && (!v.max || m.nivel <= v.max);   // vaga de móvel que só existe em certo nível
 // cada um vai pro lugar do que está fazendo: PC (joga/live), assento (folga) ou cama (dorme/lesão)
