@@ -122,10 +122,24 @@ export async function monta(el, opc) {
   });
   cv.addEventListener('pointerup', e => {
     const parado = baixo && Math.hypot(e.clientX - baixo.x, e.clientY - baixo.y) < 6; baixo = null;
-    if (parado) { const a = acha(e); if (a) clica(a); }
+    if (parado) {
+      const q = achaPessoa(e);                         // clicou num jogador: a câmera vai pro rosto dele
+      if (q) { focaPessoa(q.nick); balao(q.nick, q.nick, 'nome'); return; }
+      const a = acha(e); if (a) clica(a);
+    }
   });
   cv.addEventListener('pointerleave', () => marca(r, null));
   r.acha = acha;
+  const achaPessoa = e => {                            // caixa invisível em volta de cada boneco (o corpo animado é caro de testar)
+    const b = cv.getBoundingClientRect();
+    ptr.set((e.clientX - b.left) / b.width * 2 - 1, -(e.clientY - b.top) / b.height * 2 + 1);
+    ray.setFromCamera(ptr, camera);
+    const vivos = r.gente.filter(p => p.o.parent && p.nick && p.hit);
+    const hp = ray.intersectObjects(vivos.map(p => p.hit), false)[0]; if (!hp) return null;
+    const hc = ray.intersectObjects(r.alvos, true)[0];
+    if (hc && hc.distance < hp.distance - 0.3) return null;   // tem parede/móvel na frente
+    return vivos.find(p => p.hit === hp.object) || null;
+  };
 
   const timer = r.timer = new THREE.Timer(); timer.connect(document);
   renderer.setAnimationLoop(() => {
@@ -137,7 +151,7 @@ export async function monta(el, opc) {
       if (!p.o.parent) continue;
       desmexe(p); p.mixer.update(dt);
       if (p.anda) passoAnda(p, dt, t);
-      if (p.reage) passoReage(p, t); else if (!p.anda && p.o.position.y) p.o.position.y = 0;
+      if (p.deitado) p.reage = null; else if (p.reage) passoReage(p, t); else if (!p.anda && p.o.position.y) p.o.position.y = 0;
       mexe(p, 'Spine02', Math.sin(t * 1.6 + p.fase) * 0.015, 0, 0);                   // respira
       if (p.digita && !p.anda) {                                                                  // digita (cabeça parada)
         mexe(p, 'L_Hand', Math.max(0, Math.sin(t * 14 + p.fase)) * 0.12, 0, 0);
@@ -209,6 +223,16 @@ function quintal(r, mods) {
   }
   const arvore = (x, z, s) => peca(r, 'arvore', g, x, -0.12, z, x * 1.7 + z, s);
   arvore(x1 - 0.7, z1 - 0.9, 1.1); arvore(x0 + 0.8, z1 - 0.8, 0.9); arvore(x1 - 0.7, z0 + 0.9, 1.0);
+  // peças G.1-G.6: caminho de pedras da cozinha até a cerca, postes, correio, canteiros, arbustos e churrasqueira
+  const Y = -0.12, zf = Math.max(...zs) + MOD / 2, frente = mods.filter(m => m.z === Math.max(...zs));
+  const px = (mods.find(m => m.k === 'cozinha') || frente[0]).x, fx = Math.min(...frente.map(m => m.x));
+  const L = z1 - zf - 0.3, n = Math.max(1, Math.round(L));
+  for (let i = 0; i < n; i++) peca(r, 'pedras', g, px, Y, zf + 0.15 + (i + 0.5) * L / n, (i % 2) * Math.PI).scale.z = L / n;
+  for (const s of [-1, 1]) { peca(r, 'poste', g, px + 0.7 * s, Y, z1 - 0.5); peca(r, 'arbusto', g, px + 0.95 * s, Y, zf + 0.4, s, 0.9 + 0.15 * (s > 0)); }
+  peca(r, 'correio', g, px + 1.25, Y, z1 - 0.35);
+  for (const s of [-1, 1]) peca(r, 'canteiro', g, fx + 0.75 * s, Y, zf + 0.3);
+  peca(r, 'churrasqueira', g, fx, Y, zf + 2.5);
+  peca(r, 'arbusto', g, x1 - 0.6, Y, zf - 1.2, 0.7, 0.85); peca(r, 'arbusto', g, x1 - 0.6, Y, zf - 2.6, 2.1, 1.0);
 }
 // placa de cada divisão: fundo escuro, faixa na cor e o nome
 function placas(r, divs) {
@@ -271,7 +295,7 @@ export function focaPessoa(nick) {
   }
   (p.ossos.Head || p.o).getWorldPosition(cab); cab.y += 0.12;
   if (r.giro && r.giro.v === v) aplicaGiro(v, 0);
-  r.foco = { alvo: cab, raio: 2.5, alt: cab.y + 1.0, ate: (r.t || 0) + SEG };
+  r.foco = { alvo: cab, raio: 3.4, alt: cab.y + 1.35, ate: (r.t || 0) + SEG };
 }
 const ZC = () => EST.cadeiraZ;
 function aplicaGiro(v, th) {                         // cadeira e boneco giram juntos em volta do centro do assento
@@ -379,7 +403,7 @@ function textura(r, tipo) {
 }
 
 // ---------------------------------------------------------------- peças
-const PECAS_CASA = ['piscina', 'espreguicadeira', 'arvore', 'cerca', 'esteira', 'supino', 'halteres', 'balcao', 'vaso', 'pedestal', 'telao', 'softbox', 'ilha',
+const PECAS_CASA = ['pedras', 'canteiro', 'arbusto', 'poste', 'churrasqueira', 'correio', 'piscina', 'espreguicadeira', 'arvore', 'cerca', 'esteira', 'supino', 'halteres', 'balcao', 'vaso', 'pedestal', 'telao', 'softbox', 'ilha',
   'beliche', 'guardaroupa', 'colchao', 'ringlight', 'roteador', 'poltrona', 'banco', 'bancada', 'geladeira', 'mesajantar', 'cadeirajantar', 'sofa', 'racktv', 'pufe', 'mesinha', 'mural', 'trofeu',
   'divisoria', 'criadomudo', 'fruteira', 'bagunca', 'tapetequarto', 'tapeteceo', 'tapetesala', 'espelho'];
 // peça aprovada das casas (D.1-D.13), do apartamento (E.1-E.17) e pequenas (F.1-F.8), já em tamanho final; entra no pai na posição/giro dados
@@ -430,7 +454,7 @@ function lugarCama(m, pai, x, y, z, op = {}) {
   const cab = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 12), pele); cab.position.set(0, 0.12, -0.55); cab.castShadow = true; cob.add(cab);
   const cabelo = new THREE.MeshStandardMaterial({ color: CABELOS[0], roughness: 0.8 });
   const tc = new THREE.Mesh(new THREE.SphereGeometry(0.135, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2), cabelo); tc.position.copy(cab.position); tc.rotation.x = -0.5; cob.add(tc);
-  const vaga = { tipo: 'cama', cob, mat, pele, cabelo, soCeo: !!op.soCeo }; m.vagas.push(vaga); return vaga;
+  const vaga = { tipo: 'cama', cob, mat, pele, cabelo, corpo, cab, tc, soCeo: !!op.soCeo }; m.vagas.push(vaga); return vaga;
 }
 
 // ---------------------------------------------------------------- o que tem em cada cômodo
@@ -650,6 +674,8 @@ function pessoa(r) {
   });
   const sent = r.glb.ceo.animations.find(c => c.name === 'Sentado'); if (sent) { p.aSent = p.mixer.clipAction(sent); p.aSent.play(); }
   const par = r.glb.ceo.animations.find(c => c.name === 'Parado'); if (par) p.aPar = p.mixer.clipAction(par);
+  p.hit = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.7, 0.95), new THREE.MeshBasicMaterial({ visible: false }));
+  p.hit.position.y = 0.85; o.add(p.hit);
   r.gente.push(p); return p;
 }
 const corDe = s => new THREE.Color(s || '#7c3aed').getHex();
@@ -743,7 +769,8 @@ function tingeTex(m, k, hex) { if (!m) return; const t = MEDIA_TEX[k]; m.color.s
 const numLook = v => Math.abs(parseInt(String(v ?? 0).replace(/\D/g, ''), 10) || 0);
 function pinta(p, pe, e) {
   for (const k in p.base) p.mats[k].color.setHex(p.base[k]);
-  poeCabeca(p, pe.ceo ? null : CABECA_LOOK[pe.look]);
+  const dorme = /dorme|lesao/.test(pe.c || ''), lista = pe.ceo ? null : CABECA_LOOK[pe.look];
+  poeCabeca(p, lista && dorme ? lista.filter(x => /capuz|orelha|gorro/.test(x[0])) : lista);   // na cama: sem chapéu, boné, óculos e fone
   if (pe.ceo) { if (e.corCamiseta) p.mats.Camiseta?.color.set(e.corCamiseta); return; }
   const l = numLook(pe.look), d = CORES_LOOK[pe.look];
   if (d) { ['Cabelo', 'Pele', 'Camiseta', 'Calca', 'Meia'].forEach((k, i) => tingeTex(p.mats[k], k, d[i])); return; }
@@ -768,6 +795,12 @@ function poeCabeca(p, lista) {
     g.add(o);
   }
   g.applyMatrix4(sk.boneInverses[i]); osso.add(g); p.cab = g;
+}
+// deitado: o boneco em pé (pose Parado) girado de costas na cama; cabeça no travesseiro (z -0,55 da cama)
+const DEITA = { y: 0.3, z: 0.9 };
+function deita(p, s) {
+  if (!!p.deitado === s) return; p.deitado = s;
+  if (s) { p.aSent?.stop(); p.aPar?.play(); } else { p.aPar?.stop(); p.aSent?.play(); }
 }
 const vagaVale = (m, v) => (!v.min || m.nivel >= v.min) && (!v.max || m.nivel <= v.max);   // vaga de móvel que só existe em certo nível
 // cada um vai pro lugar do que está fazendo: PC (joga/live), assento (folga) ou cama (dorme/lesão)
@@ -796,11 +829,19 @@ function poeGente(r, gente, e) {
       const d = !pe.ceo && CORES_LOOK[pe.look];
       v.pele.color.setHex(pe.ceo ? (r.gente[0]?.base.Pele ?? PELES[0]) : d ? d[1] : PELES[l % PELES.length]);
       v.cabelo.color.setHex(pe.ceo ? (r.gente[0]?.base.Cabelo ?? CABELOS[0]) : d ? d[0] : CABELOS[(l * 3 + 1) % CABELOS.length]);
-      v.cob.visible = true; continue;
+      v.cob.visible = true;
+      if (usados < MAX_GENTE) {                       // boneco de verdade deitado de barriga pra cima, coberta até o peito
+        const p = r.gente[usados] || pessoa(r); usados++;
+        pinta(p, pe, e); p.digita = false; deita(p, true);
+        v.cob.add(p.o); p.o.position.set(0, DEITA.y, DEITA.z); p.o.rotation.set(-Math.PI / 2, 0, 0);
+        v.cab.visible = v.tc.visible = false; v.corpo.position.set(0, 0.3, 0.4); v.corpo.scale.set(2.35, 0.9, 1.5);
+        p.nick = pe.nick; p.c = pe.c; p.vaga = v; p.mod = m; p.div = !!pe.div;
+      } else { v.cab.visible = v.tc.visible = true; v.corpo.position.set(0, 0.1, 0.25); v.corpo.scale.set(1.25, 1, 0.55); }
+      continue;
     }
     if (usados >= MAX_GENTE) continue;
     const p = r.gente[usados] || pessoa(r); usados++;
-    pinta(p, pe, e); p.digita = v.tipo === 'pc' && !v.semPc; v.obj.add(p.o); p.o.position.set(0, 0, 0); p.o.rotation.set(0, 0, 0);
+    pinta(p, pe, e); deita(p, false); p.digita = v.tipo === 'pc' && !v.semPc; v.obj.add(p.o); p.o.position.set(0, 0, 0); p.o.rotation.set(0, 0, 0);
     p.nick = pe.nick; p.c = pe.c; p.vaga = v; p.mod = m; p.div = !!pe.div;
     if (pe.nick) r.porNick[pe.nick] = { obj: p.o, off: new THREE.Vector3(0, 1.5, 0) };
     if (pe.nick && antes[pe.nick] && r.pronto) andaAte(r, p, antes[pe.nick]);
