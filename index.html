@@ -543,6 +543,7 @@ body.lobby nav{display:none}
 .bal3d.z{background:#1e1b4b;color:#c7d2fe;border-color:#6366f1}
 #p-palco[hidden]{display:none}#p-palco{grid-column:1/-1;order:-1;padding:0;overflow:hidden;position:relative}#palco3d{height:clamp(240px,34vw,440px);position:relative}#palco3d canvas{display:block}
 .palco-rot{position:absolute;left:10px;top:10px;font:800 11px var(--fonte-texto);letter-spacing:.08em;text-transform:uppercase;color:#f5f3ff;background:#0d0b14cc;border:1px solid #ef4444;border-radius:999px;padding:3px 10px;display:flex;gap:6px;align-items:center}
+.palco-som{position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:50%;border:1px solid #3a3550;background:#0d0b14cc;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}.palco-som:hover{border-color:#a855f7}
 .palco-rot i{width:7px;height:7px;border-radius:50%;background:#ef4444;animation:pisca 1.2s infinite}@keyframes pisca{50%{opacity:.25}}
 .bal3d.nome{background:#2e1065;color:#ede9fe;border-color:#a78bfa}
 @media (min-width:900px){
@@ -580,7 +581,7 @@ body.lobby nav{display:none}
       </div>
     </div>
     <div id="p-ceo"></div>
-    <div class="card" id="p-palco" hidden><div id="palco3d"></div><div class="palco-rot" id="palco-rot"></div></div>
+    <div class="card" id="p-palco" hidden><div id="palco3d"></div><div class="palco-rot" id="palco-rot"></div><button class="palco-som" id="palco-som" onclick="trocaSomPalco()" title="Som da torcida"></button></div>
     <div class="card" style="padding:8px">
       <canvas id="mapa"></canvas>
       <div class="feed" id="feed"></div>
@@ -1449,6 +1450,8 @@ function corRival(){const o=P.rival.org||{},d=(a,b)=>{const x=parseInt(String(a)
   for(const c of [o.c1,o.c2,'#3b82f6','#ef4444','#e5e7eb'])if(c&&/^#[0-9a-f]{6}$/i.test(c)&&d(c,S.org.c1)>140)return c;return '#3b82f6'}   // torcida rival em cor bem diferente da sua
 function siglaRival(n){const w=String(n||'RIV').split(/\s+/).filter(Boolean);return (w.length>1?w.map(x=>x[0]).join(''):w[0]).slice(0,4).toUpperCase()}
 let palcoAte=0,palcoCarr=false;
+const SOM_SVG=on=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e9e5f5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/>${on?'<path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>':'<path d="M17 9l5 6M22 9l-5 6"/>'}</svg>`;
+function trocaSomPalco(){import('./sede3d.js?v='+V3D).then(m=>{const on=m.somPalco(!m.somPalco());$('#palco-som').innerHTML=SOM_SVG(on)})}
 setInterval(()=>{if(typeof S!=='undefined'&&S&&S.org)palco3D()},700);
 function palco3D(){
   const card=$('#p-palco');if(!card)return;
@@ -1460,9 +1463,9 @@ function palco3D(){
   if(palcoCarr)return;palcoCarr=true;
   import('./sede3d.js?v='+V3D).then(m=>{
     if(m.palcoMontado()===chave){m.atualizaPalco(P.placar);return}
-    $('#palco-rot').innerHTML=`<i></i>${NOME_PALCO[n]} · ${esc(nomeJogo(P.jogo))}`;
+    $('#palco-rot').innerHTML=`<i></i>${NOME_PALCO[n]} · ${esc(nomeJogo(P.jogo))}`;$('#palco-som').innerHTML=SOM_SVG(m.somPalco());
     const g=l=>l.map(p=>({look:lookDe(p),nick:p.nick}));
-    return m.montaPalco($('#palco3d'),{chave,nivel:n,final:P.jogo.fase===3||P.jogo.rod===7,mapa:$('#mapa'),placar:P.placar.slice(),
+    return m.montaPalco($('#palco3d'),{chave,nivel:n,entrada:P.placar[0]+P.placar[1]===0,final:P.jogo.fase===3||P.jogo.rod===7,mapa:$('#mapa'),placar:P.placar.slice(),
       ativo:()=>telaAtual==='partida'&&!document.hidden&&!$('#p-palco').hidden,corCeo:(CEO[S.run&&S.run.ceo]||CEO.neg).cor,
       eu:{sigla:S.org.sigla,cor:S.org.c1,gente:g(titulares())},riv:{sigla:siglaRival(P.rival.nome),cor:corRival(),gente:g(P.rival.jogadores)}});
   }).catch(e=>{console.warn('palco 3D',e);card.hidden=true}).finally(()=>{palcoCarr=false});
@@ -2493,7 +2496,7 @@ function cardGamehouse(viva){
     <div class="botoes"><button class="btn verde" ${tot?'':'disabled'} onclick="consertarTudo()">${tot?'Consertar tudo · '+fmt(tot):'Tudo conservado'}</button><button class="btn" onclick="mudarCasa()">Mudar de casa</button>${casaTem3D()&&tem3D()&&!falhou3D?`<button class="btn" onclick="troca3D()">${usa3D()?'Ver em 2D':'Ver em 3D'}</button>`:''}</div></div>`;
 }
 /* ---- Sede 3D (etapa A): sede3d.js só é carregado quando a Sede abre no quarto ---- */
-const V3D='v38';   // versão do sede3d.js: subir a cada mudança
+const V3D='v40';   // versão do sede3d.js: subir a cada mudança
 let S3D=null,el3d=null,falhou3D=false,carregando3D=false;
 function tem3D(){if(window.__sem3D||innerWidth<900)return false;if(tem3D.v==null){try{tem3D.v=!!document.createElement('canvas').getContext('webgl2')}catch(e){tem3D.v=false}}return tem3D.v}
 const casaTem3D=()=>!!S&&!!S.casa;          // etapas A, B e D: todas as casas em 3D

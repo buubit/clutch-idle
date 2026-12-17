@@ -1084,7 +1084,7 @@ export async function montaPalco(el, op) {
       if (Math.random() < 0.06) continue;                              // lugar vazio
       const lado = a > A * 0.45 ? 1 : 0, u = Math.random();
       const cam = lado ? (u < 0.6 ? corRiv : u < 0.85 ? corEu : outras[k % 5]) : (u < 0.62 ? corEu : u < 0.75 ? corRiv : outras[k % 5]);
-      r.fas.push({ x: Math.sin(a) * rr, y, z: zc + Math.cos(a) * rr, rot: a + Math.PI, lado, ph: Math.random() * 7, v: 4 + Math.random() * 3, cam, pele: PELES[(k * 7 + j * 3) % PELES.length], bast: Math.random() < 0.18 });
+      r.fas.push({ a, x: Math.sin(a) * rr, y, z: zc + Math.cos(a) * rr, rot: a + Math.PI, lado, band: Math.random() < 0.045, ph: Math.random() * 7, v: 4 + Math.random() * 3, cam, pele: PELES[(k * 7 + j * 3) % PELES.length], bast: Math.random() < 0.18 });
     }
   }
   const NF = r.fas.length, d = new THREE.Object3D();
@@ -1098,7 +1098,11 @@ export async function montaPalco(el, op) {
     r.iCorpo.setColorAt(i, cc.setHex(f.cam)); r.iCab.setColorAt(i, cc.setHex(f.pele));
     if (f.bast) { f.ib = ib; r.iBast.setColorAt(ib++, cc.setHex(f.lado ? corRiv : (ib % 3 ? corEu : 0xb36bff))); }
   });
-  for (const m of [r.iCorpo, r.iCab, r.iBast]) { m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(m); }
+  const nbd = r.fas.filter(f => f.band).length, gb = new THREE.PlaneGeometry(0.62, 0.4); gb.translate(0.31, 0, 0);
+  r.iBand = new THREE.InstancedMesh(gb, new THREE.MeshStandardMaterial({ color: 0xffffff, side: THREE.DoubleSide, roughness: 0.8 }), Math.max(1, nbd));
+  r.iMastro = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.012, 0.012, 0.9, 4), std(0xd9d6e0), Math.max(1, nbd));
+  let ibd = 0; r.fas.forEach(f => { if (f.band) { f.ibd = ibd; r.iBand.setColorAt(ibd++, cc.setHex(f.lado ? corRiv : corEu)); } });
+  for (const m of [r.iCorpo, r.iCab, r.iBast, r.iBand, r.iMastro]) { m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; scene.add(m); }
   r.dummy = d;
   // confete (só aparece na vitória)
   const NC = 500, pc = new Float32Array(NC * 3), cc2 = new Float32Array(NC * 3), paleta = [new THREE.Color(corEu), new THREE.Color(0xb36bff), new THREE.Color(0xffffff), new THREE.Color(0xfbbf24)];
@@ -1106,15 +1110,41 @@ export async function montaPalco(el, op) {
   for (let i = 0; i < NC; i++) { const c = paleta[i % 4]; cc2.set([c.r, c.g, c.b], i * 3); }
   const gcf = new THREE.BufferGeometry(); gcf.setAttribute('position', new THREE.BufferAttribute(pc, 3)); gcf.setAttribute('color', new THREE.BufferAttribute(cc2, 3));
   r.conf = new THREE.Points(gcf, new THREE.PointsMaterial({ size: 0.14, vertexColors: true })); r.conf.visible = false; r.conf.frustumCulled = false; scene.add(r.conf);
+  // jatos de fogo na beira do palco (ponto do seu time) e fogos de artifício no céu (começo e vitória)
+  r.jatos = [];
+  const fogo = new THREE.ConeGeometry(0.45, 3.6, 10, 1, true); fogo.translate(0, 1.8, 0); fogo.rotateX(Math.PI); fogo.translate(0, 3.6, 0);   // bico fino embaixo, abre em cima
+  for (const x of n >= 2 ? [-6.2, -4.2, 4.2, 6.2] : [-6.2, 6.2]) {
+    bx(0.4, 0.25, 0.4, std(0x222028), x, H + 0.12, 3.9);
+    const cha = new THREE.Mesh(fogo, new THREE.MeshBasicMaterial({ color: 0xffa23a, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false }));
+    cha.position.set(x, H + 0.25, 3.9); cha.scale.set(1, 0.001, 1); cha.visible = false; scene.add(cha);
+    const nucleo = new THREE.Mesh(fogo, new THREE.MeshBasicMaterial({ color: 0xfff1b0, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }));
+    nucleo.scale.set(0.45, 0.8, 0.45); cha.add(nucleo);
+    r.jatos.push({ cha, t0: -9 });
+  }
+  r.luzFogo = new THREE.PointLight(0xffa23a, 0, 16, 1.5); r.luzFogo.position.set(0, H + 2.5, 4.5); scene.add(r.luzFogo);
+  r.fogos = [];
+  for (let k = 0; k < 6; k++) {
+    const NP = 140, g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.BufferAttribute(new Float32Array(NP * 3), 3));
+    const pt = new THREE.Points(g2, new THREE.PointsMaterial({ size: 0.75, color: 0xffffff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+    pt.frustumCulled = false; scene.add(pt); r.fogos.push({ pt, vel: new Float32Array(NP * 3), t0: -9 });
+  }
+  r.coresFogo = [corEu, 0xb36bff, 0xffffff, 0xfbbf24, 0x22e07a];
 
   // os 10 jogadores de uniforme e o CEO na beira do palco
-  const poe = (pe, v, cor) => {
+  // entrada: cada um sobe pela lateral do palco, anda por trás das cadeiras e senta (um atrás do outro)
+  const poe = (pe, v, cor, i, s) => {
     const p = pessoa(r); pinta(p, Object.assign({ c: 'joga' }, pe), { corOrg: cor });
     tingeTex(p.mats.Camiseta, 'Camiseta', corDe(cor));                 // uniforme do time
-    v.obj.add(p.o); p.digita = true; p.nick = pe.nick; p.lado = cor === op.eu.cor ? 0 : 1; return p;
+    v.obj.add(p.o); p.nick = pe.nick; p.lado = s < 0 ? 0 : 1; p.vaga = v;
+    if (op.entrada === false) { p.digita = true; return p; }
+    scene.updateMatrixWorld(true);
+    const ate = v.obj.getWorldPosition(new THREE.Vector3());
+    p.entra = { t: 1.2 + i * 0.7 + (s > 0 ? 0.35 : 0), pts: [new THREE.Vector3(6.9 * s, H, 3.6), new THREE.Vector3(3.75 * s, H, 3.6), new THREE.Vector3(3.75 * s, H, ate.z), ate.clone()] };
+    p.o.visible = false; return p;
   };
-  op.eu.gente.slice(0, 5).forEach((pe, i) => poe(pe, mEu.vagas[i], op.eu.cor));
-  op.riv.gente.slice(0, 5).forEach((pe, i) => poe(pe, mRiv.vagas[i], op.riv.cor));
+  op.eu.gente.slice(0, 5).forEach((pe, i) => poe(pe, mEu.vagas[i], op.eu.cor, i, -1));
+  op.riv.gente.slice(0, 5).forEach((pe, i) => poe(pe, mRiv.vagas[i], op.riv.cor, i, 1));
+  if (op.entrada !== false) { r.festa = [0.8, 0.6]; r.modo = 'medio'; r.ateModo = 7; r.proxFogo = 1.5; }
   const c = pessoa(r); pinta(c, { ceo: true }, { corCamiseta: op.corCeo }); deita(c, true); c.deitado = false; c.ceoPalco = true;
   c.o.position.set(-4.6, 0, 5.2); c.o.rotation.y = 0.35; scene.add(c.o);
 
@@ -1125,21 +1155,51 @@ export async function montaPalco(el, op) {
     if (!r.op.ativo || !r.op.ativo()) return;
     const dt = Math.min(Math.max(timer.getDelta(), 0), 0.1); r.t += dt; const t = r.t;
     for (const p of r.gente) {
+      if (p.entra && t >= p.entra.t) { p.o.visible = true; p.anda = { pts: p.entra.pts, i: 0, u: 0 }; p.entra = null; p.aSent?.stop(); p.aPar?.play(); posAnda(p); }
+      if (!p.o.visible) continue;
       desmexe(p); p.mixer.update(dt);
+      if (p.anda) { passoAnda(p, dt, t); if (!p.anda) p.digita = true; continue; }
       if (p.reage) passoReage(p, t); else if (p.o.position.y) p.o.position.y = 0;
       mexe(p, 'Spine02', Math.sin(t * 1.6 + p.fase) * 0.015, 0, 0);
       if (p.digita && !p.reage) { mexe(p, 'L_Hand', Math.max(0, Math.sin(t * 14 + p.fase)) * 0.12, 0, 0); mexe(p, 'R_Hand', 0, 0, Math.sin(t * 3.1 + p.fase) * 0.08); }
     }
     // torcida: pula mais quando o seu lado faz ponto
     r.festa[0] *= Math.exp(-dt * 0.45); r.festa[1] *= Math.exp(-dt * 0.45);
+    // ola: de vez em quando uma onda corre a arquibancada de ponta a ponta
+    if (t > (r.proxOla ??= 14)) { r.ola = t; r.proxOla = t + 22 + Math.random() * 14; somPalmas(r, 3); }
+    const oc = r.ola != null && t - r.ola < 5 ? -T.arco * 1.2 + (t - r.ola) / 5 * T.arco * 2.4 : null;
     let ib2 = 0;
     for (let i = 0; i < r.fas.length; i++) {
-      const f = r.fas[i], amp = 0.03 + (r.festa[f.lado] + (r.vitoria && !f.lado ? 0.8 : 0)) * 0.32, pulo = Math.max(0, Math.sin(t * f.v + f.ph)) * amp;
+      const f = r.fas[i], amp = 0.03 + (r.festa[f.lado] + (r.vitoria && !f.lado ? 0.8 : 0)) * 0.32;
+      let pulo = Math.max(0, Math.sin(t * f.v + f.ph)) * amp;
+      if (oc != null) { const q = (f.a - oc) / 0.13; pulo += 0.5 * Math.exp(-q * q); }
       d.position.set(f.x, f.y + 0.4 + pulo, f.z); d.rotation.set(0, f.rot, 0); d.updateMatrix(); r.iCorpo.setMatrixAt(i, d.matrix);
       d.position.y = f.y + 0.82 + pulo; d.updateMatrix(); r.iCab.setMatrixAt(i, d.matrix);
       if (f.bast) { d.position.y = f.y + 1.12 + pulo; d.rotation.set(0, f.rot, Math.sin(t * 2.2 + f.ph) * 0.5); d.updateMatrix(); r.iBast.setMatrixAt(ib2++, d.matrix); }
+      if (f.band) {
+        const bal = Math.sin(t * 1.8 + f.ph) * 0.55;
+        d.position.set(f.x, f.y + 1.25 + pulo, f.z); d.rotation.set(0, f.rot, bal * 0.5); d.updateMatrix(); r.iMastro.setMatrixAt(f.ibd, d.matrix);
+        d.position.y = f.y + 1.55 + pulo; d.rotation.set(0, f.rot + bal + Math.PI / 2, 0); d.updateMatrix(); r.iBand.setMatrixAt(f.ibd, d.matrix);
+      }
     }
-    r.iCorpo.instanceMatrix.needsUpdate = r.iCab.instanceMatrix.needsUpdate = r.iBast.instanceMatrix.needsUpdate = true;
+    r.iCorpo.instanceMatrix.needsUpdate = r.iCab.instanceMatrix.needsUpdate = r.iBast.instanceMatrix.needsUpdate = r.iBand.instanceMatrix.needsUpdate = r.iMastro.instanceMatrix.needsUpdate = true;
+    // jatos de fogo
+    let brilhoFogo = 0;
+    for (const j of r.jatos) {
+      const u = t - j.t0, on = u >= 0 && u < 1.1; j.cha.visible = on; if (!on) continue;
+      const e = u < 0.15 ? u / 0.15 : Math.max(0, 1 - (u - 0.15) / 0.95);
+      j.cha.scale.set(0.8 + 0.4 * e + Math.random() * 0.08, Math.max(0.001, e * (0.9 + Math.random() * 0.2)), 0.8 + 0.4 * e); brilhoFogo = Math.max(brilhoFogo, e);
+    }
+    r.luzFogo.intensity = brilhoFogo * 60;
+    // fogos de artifício
+    if (r.proxFogo != null && t > r.proxFogo) { soltaFogo(r); r.proxFogo = r.fogosAte && t < r.fogosAte ? t + 0.45 + Math.random() * 0.5 : r.fogosAte == null && t < 6 ? t + 0.9 : null; }
+    for (const fg of r.fogos) {
+      const u = t - fg.t0; if (u > 2.4) { fg.pt.material.opacity = 0; continue; }
+      const a = fg.pt.geometry.attributes.position.array;
+      for (let k = 0; k < a.length; k += 3) { a[k] += fg.vel[k] * dt; a[k + 1] += (fg.vel[k + 1] -= 3.2 * dt) * dt; a[k + 2] += fg.vel[k + 2] * dt; fg.vel[k] *= 0.985; fg.vel[k + 2] *= 0.985; }
+      fg.pt.geometry.attributes.position.needsUpdate = true; fg.pt.material.opacity = Math.max(0, 1 - u / 2.4);
+    }
+    passoSom(r, dt);
     for (const fc of r.fachos) fc.fx.rotation.set(Math.sin(t * 0.6 + fc.f) * 0.35 + 0.25, 0, Math.cos(t * 0.45 + fc.f) * 0.3);
     if (r.trofeu) r.trofeu.rotation.y = t * 0.5;
     if (r.texMapa && (quadro++ % 3 === 0)) r.texMapa.needsUpdate = true;
@@ -1153,6 +1213,7 @@ export async function montaPalco(el, op) {
     renderer.render(scene, camera);
   });
   r.pronto = true;
+  ligaSom(r); if (op.entrada !== false) somGrito(r, 0.8);
   atualizaPalco(op.placar || [0, 0]);
 }
 const _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3();
@@ -1183,6 +1244,58 @@ function desenhaPlacar(r) {
   g.fillStyle = '#ffffff'; g.font = '900 104px system-ui, sans-serif'; g.fillText(`${r.placar[0]}  :  ${r.placar[1]}`, 512, 86);
   r.texPlacar.needsUpdate = true;
 }
+function soltaFogo(r) {
+  const fg = r.fogos.find(f => r.t - f.t0 > 2.4) || r.fogos[0], a = fg.pt.geometry.attributes.position.array, alto = 9 + r.n * 2.5;
+  const cx = (Math.random() - 0.5) * (10 + r.n * 5), cy = alto + Math.random() * 4, cz = -3 + Math.random() * (6 + r.n * 2), vel = 4 + Math.random() * 2.5;
+  for (let k = 0; k < a.length; k += 3) {
+    const u = Math.random() * 2 - 1, th = Math.random() * Math.PI * 2, rr = Math.sqrt(1 - u * u);
+    a[k] = cx; a[k + 1] = cy; a[k + 2] = cz; fg.vel[k] = rr * Math.cos(th) * vel; fg.vel[k + 1] = u * vel; fg.vel[k + 2] = rr * Math.sin(th) * vel;
+  }
+  fg.pt.material.color.setHex(r.coresFogo[Math.floor(Math.random() * r.coresFogo.length)]); fg.t0 = r.t;
+  somEstouro(r);
+}
+// ---------------- som da torcida (gerado no navegador; o botão do cartão liga e desliga)
+let SOM_PALCO = localStorage.getItem('cluchk_som') !== '0';
+export function somPalco(on) { if (on != null) { SOM_PALCO = !!on; localStorage.setItem('cluchk_som', on ? '1' : '0'); if (RP) ligaSom(RP); } return SOM_PALCO; }
+function ligaSom(r) {
+  if (!SOM_PALCO) { if (r.som) r.som.mestre.gain.setTargetAtTime(0, r.som.ctx.currentTime, 0.1); return; }
+  if (!r.som) {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)(), mestre = ctx.createGain(); mestre.gain.value = 0; mestre.connect(ctx.destination);
+    const buf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = buf.getChannelData(0);
+    let ult = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; ult = (ult + 0.04 * w) / 1.04; d[i] = ult * 3.2 + w * 0.12; }   // ruído marrom: murmúrio de gente
+    const fonte = ctx.createBufferSource(); fonte.buffer = buf; fonte.loop = true;
+    const banda = ctx.createBiquadFilter(); banda.type = 'bandpass'; banda.frequency.value = 650; banda.Q.value = 0.6;
+    const base = ctx.createGain(); base.gain.value = 0.2; fonte.connect(banda).connect(base).connect(mestre); fonte.start();
+    r.som = { ctx, mestre, base, buf };
+    const destrava = () => ctx.resume(); document.addEventListener('pointerdown', destrava, { once: true }); ctx.resume();
+  }
+  r.som.mestre.gain.setTargetAtTime(0.5, r.som.ctx.currentTime, 0.3);
+}
+function passoSom(r, dt) {
+  if (!r.som) return;
+  const alvo = (0.12 + Math.max(r.festa[0], r.festa[1]) * 0.35 + (r.vitoria ? 0.25 : 0)) * (0.7 + r.n * 0.1);
+  r.som.base.gain.setTargetAtTime(alvo, r.som.ctx.currentTime, 0.4);
+}
+function ruido(r, ini, dur, freq, q, vol, ataque = 0.02) {
+  const s = r.som; if (!s || !SOM_PALCO) return; const c = s.ctx, t = c.currentTime + ini;
+  const f = c.createBufferSource(); f.buffer = s.buf; const b = c.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = freq; b.Q.value = q;
+  const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + ataque); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  f.connect(b).connect(g).connect(s.mestre); f.start(t, Math.random()); f.stop(t + dur + 0.05);
+}
+function somGrito(r, forca) { ruido(r, 0, 2.6, 900, 0.5, 0.9 * forca * (0.7 + r.n * 0.1), 0.18); ruido(r, 0.05, 2.0, 2200, 0.8, 0.35 * forca, 0.2); }
+function somPalmas(r, vezes) {            // "pá pá, pá-pá-pá" da torcida
+  const ritmo = [0, 0.38, 0.95, 1.15, 1.35];
+  for (let v = 0; v < vezes; v++) for (const x of ritmo) ruido(r, v * 1.9 + x, 0.14, 1500, 1.2, 0.5, 0.005);
+}
+function somEstouro(r) { ruido(r, 0, 0.5, 300, 0.7, 0.6, 0.004); ruido(r, 0.02, 1.1, 3500, 0.5, 0.12, 0.05); }
+function somBuzina(r) {
+  const s = r.som; if (!s || !SOM_PALCO) return; const c = s.ctx, t = c.currentTime;
+  for (const [fq, ini] of [[233, 0], [233, 0.45], [311, 0.9]]) {
+    const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = fq; const g = c.createGain();
+    g.gain.setValueAtTime(0, t + ini); g.gain.linearRampToValueAtTime(0.12, t + ini + 0.03); g.gain.setValueAtTime(0.12, t + ini + 0.32); g.gain.linearRampToValueAtTime(0, t + ini + 0.4);
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1800; o.connect(lp).connect(g).connect(s.mestre); o.start(t + ini); o.stop(t + ini + 0.42);
+  }
+}
 function passoConfete(r, dt) {
   const p = r.conf.geometry.attributes.position, a = p.array;
   for (let i = 0; i < r.confV.length; i++) {
@@ -1200,9 +1313,10 @@ export function atualizaPalco(placar) {
   if (a < a0 || b < b0) return;                                       // partida nova
   const lado = a > a0 ? 0 : 1; r.festa[lado] = 1;
   for (const p of r.gente) if (p.lado === lado || (lado === 0 && p.ceoPalco)) p.reage = { tipo: 'comemora', t0: r.t };
-  if (lado === 0) { r.modo = 'nos'; r.ateModo = r.t + 4; }
+  if (lado === 0) { r.modo = 'nos'; r.ateModo = r.t + 4; r.jatos.forEach((j, i) => { j.t0 = r.t + i * 0.08; }); }
+  somGrito(r, lado === 0 ? 1 : 0.55);
   if (a >= 7 && !r.vitoria) {
-    r.vitoria = true; r.conf.visible = true;
+    r.vitoria = true; r.conf.visible = true; r.fogosAte = r.t + 14; r.proxFogo = r.t; somBuzina(r); somPalmas(r, 6);
     const p = r.conf.geometry.attributes.position.array;
     for (let i = 0; i < r.confV.length; i++) { p[i * 3] = (Math.random() - 0.5) * 18; p[i * 3 + 1] = 3 + Math.random() * 9; p[i * 3 + 2] = -5 + Math.random() * 16; r.confV[i] = 0.8 + Math.random() * 1.2; }
   }
@@ -1210,6 +1324,7 @@ export function atualizaPalco(placar) {
 export function desmontaPalco() {
   if (!RP) return;
   const r = RP; RP = null; r.vivo = false;
+  if (r.som) { try { r.som.ctx.close(); } catch (e) {} r.som = null; }
   if (r.renderer) { r.renderer.setAnimationLoop(null); r.timer?.dispose(); r.ro?.disconnect(); }
   r.scene?.traverse(o => { o.geometry?.dispose(); for (const m of [].concat(o.material || [])) m.dispose?.(); });
   for (const t of r.tex) t.dispose();
