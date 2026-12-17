@@ -977,3 +977,248 @@ function redimensiona(r) {
   r.fatorAsp = fatorAsp(r, w / h);
 }
 const fatorAsp = (r, asp) => r.casa === 'quarto' ? 1 : Math.min(1.7, Math.max(0.8, 1.8 / asp));
+
+// ================================================================ PALCO (16/12): estádio das partidas presenciais
+// nível 1 = ginásio (Copa Aberta, final da Liga) · 2 = arena (Qualificatória) · 3 = arena grande (Supercopa) · 4 = estádio (Copa Mundial)
+// op: {chave, nivel, final, mapa (canvas do mapa), eu/riv: {sigla, nome, cor, gente:[{look,nick}]}, corCeo, ativo()}
+let RP = null;
+export const palcoMontado = () => RP ? RP.chave : null;
+const TAM_PALCO = [null, { fil: 4, arco: 0.55, luz: 4 }, { fil: 6, arco: 0.95, luz: 6 }, { fil: 9, arco: 1.25, luz: 8 }, { fil: 13, arco: 1.5, luz: 10 }];
+export async function montaPalco(el, op) {
+  if (RP) desmontaPalco();
+  const n = Math.max(1, Math.min(4, op.nivel || 1)), T = TAM_PALCO[n];
+  const r = RP = { el, op, chave: op.chave, n, gente: [], vivo: true, t: 0, placar: [0, 0], festa: [0, 0], fas: [], modo: 'aberto', ateModo: 6, tex: [] };
+  const renderer = r.renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.domElement.className = 'cena3d'; el.appendChild(renderer.domElement);
+  const scene = r.scene = new THREE.Scene(); scene.background = new THREE.Color(0x07060d); scene.fog = new THREE.Fog(0x07060d, 34, 90);
+  const camera = r.camera = new THREE.PerspectiveCamera(36, 16 / 9, 0.1, 160);
+  r.ro = new ResizeObserver(() => redimPalco(r)); r.ro.observe(el); redimPalco(r);
+  scene.add(new THREE.HemisphereLight(0x9a8cff, 0x140e20, 0.7));
+  const key = new THREE.DirectionalLight(0xfff1e0, 1.5); key.position.set(4, 14, 12); scene.add(key);
+  const corEu = corDe(op.eu.cor), corRiv = corDe(op.riv.cor);
+  for (const [x, c] of [[-3.2, corEu], [3.2, corRiv]]) { const l = new THREE.PointLight(c, 18, 9, 1.6); l.position.set(x, 3.6, 1.5); scene.add(l); }
+
+  const loader = new GLTFLoader(), carrega = arq => new Promise((ok, erro) => loader.load('arte/3d/' + arq, ok, undefined, erro));
+  const [ceo, cadeira, mesa, kit, pedestal, trofeu] = await Promise.all(['ceo', 'cadeira', 'mesa', 'kit', 'casa/pedestal', 'casa/trofeu'].map(a => carrega(a + '.glb')));
+  const gk = await Promise.all(PECAS_CABECA.map(a => carrega('cabeca/' + a + '.glb')));
+  if (!r.vivo) return;
+  r.glb = { ceo, cadeira, mesa, kit }; r.glbCasa = { pedestal, trofeu }; r.glbCab = Object.fromEntries(PECAS_CABECA.map((a, i) => [a, gk[i]]));
+  const std = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.7, ...o });
+  const brilha = c => new THREE.MeshBasicMaterial({ color: c });
+  const bx = (w, h, d, m, x, y, z, pai = scene) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); pai.add(o); return o; };
+
+  // chão, palco e LEDs
+  const chao = new THREE.Mesh(new THREE.PlaneGeometry(220, 220), std(0x0c0a13, { roughness: 0.95 })); chao.rotation.x = -Math.PI / 2; scene.add(chao);
+  const H = 0.7;
+  bx(13.5, H, 8.6, std(0x1b1726), 0, H / 2, 0);
+  bx(13.5, 0.06, 0.06, brilha(0xb36bff), 0, H, 4.3); bx(13.5, 0.05, 0.06, brilha(corEu), 0, 0.08, 4.32);
+  for (let i = 0; i < 3; i++) { const h = H * (i + 1) / 4; bx(3.2, h, 0.4, std(0x2a2438), 0, h / 2, 4.3 + (3 - i) * 0.4 - 0.2); }   // escadinha
+  const pg = new THREE.Group(); pg.position.y = H; scene.add(pg);
+  const mEu = { g: pg, vagas: [] }, mRiv = { g: pg, vagas: [] };
+  for (let i = 0; i < 5; i++) { const z = -2.8 + i * 1.4; estacao(r, mEu, -2.7, z, Math.PI / 2); estacao(r, mRiv, 2.7, z, -Math.PI / 2); }
+  // fundo de cada time: painel escuro com faixa na cor e placa com a sigla
+  const placaTime = (t, cor) => {
+    const cv = document.createElement('canvas'); cv.width = 512; cv.height = 128; const g = cv.getContext('2d');
+    g.fillStyle = '#0d0b14'; g.fillRect(0, 0, 512, 128); g.fillStyle = cor; g.fillRect(0, 0, 512, 10); g.fillRect(0, 118, 512, 10);
+    g.fillStyle = '#f5f3ff'; g.font = '900 64px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText((t.sigla || '').toUpperCase(), 256, 66, 480);
+    const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; r.tex.push(tx); return tx;
+  };
+  for (const [s, t, cor] of [[-1, op.eu, corEu], [1, op.riv, corRiv]]) {
+    bx(0.25, 2.6, 7.6, std(0x14111d), 4.35 * s, H + 1.3, -0.2);
+    bx(0.08, 0.08, 7.6, brilha(cor), 4.2 * s, H + 2.55, -0.2); bx(0.08, 0.08, 7.6, brilha(cor), 4.2 * s, H + 0.12, -0.2);
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.85), new THREE.MeshBasicMaterial({ map: placaTime(t, '#' + new THREE.Color(cor).getHexString()), fog: false }));
+    pl.position.set(2.9 * s, H + 3.4, -0.6); scene.add(pl);
+  }
+  // telão com o mapa ao vivo e placar em cima
+  const TW = 7 + n * 0.8, TH = TW * 0.5625, TY = H + 1.2 + TH / 2;
+  bx(TW + 0.3, TH + 0.3, 0.2, std(0x15121c), 0, TY, -4.9);
+  if (op.mapa) {
+    const tm = r.texMapa = new THREE.CanvasTexture(op.mapa); tm.colorSpace = THREE.SRGBColorSpace; tm.repeat.set(1, 0.5625); tm.offset.set(0, 0.22); r.tex.push(tm);
+    const tela = new THREE.Mesh(new THREE.PlaneGeometry(TW, TH), new THREE.MeshBasicMaterial({ map: tm, fog: false })); tela.position.set(0, TY, -4.78); scene.add(tela);
+  }
+  const cvP = r.cvPlacar = document.createElement('canvas'); cvP.width = 1024; cvP.height = 160;
+  const tp = r.texPlacar = new THREE.CanvasTexture(cvP); tp.colorSpace = THREE.SRGBColorSpace; r.tex.push(tp);
+  const pla = new THREE.Mesh(new THREE.PlaneGeometry(TW * 0.62, TW * 0.62 * 0.156), new THREE.MeshBasicMaterial({ map: tp, fog: false })); pla.position.set(0, TY + TH / 2 + 0.75, -4.78); scene.add(pla);
+  bx(TW * 0.62 + 0.2, TW * 0.0967 + 0.2, 0.15, std(0x15121c), 0, TY + TH / 2 + 0.75, -4.9);
+  desenhaPlacar(r);
+  // treliça de luzes com fachos coloridos
+  const trel = std(0x55525e, { metalness: 0.6, roughness: 0.4 }), LX = 7.2, LY = TY + TH / 2 + 2.2;
+  for (const s of [-1, 1]) bx(0.25, LY, 0.25, trel, LX * s, LY / 2, -4.6);
+  bx(LX * 2 + 0.25, 0.25, 0.25, trel, 0, LY, -4.6); bx(LX * 2 + 0.25, 0.25, 0.25, trel, 0, LY, 1.2);
+  for (const s of [-1, 1]) bx(0.25, 0.25, 5.8, trel, LX * s, LY, -1.7);
+  r.fachos = [];
+  for (let i = 0; i < T.luz; i++) {
+    const x = -LX + 0.8 + i * (LX * 2 - 1.6) / (T.luz - 1), cor = i % 2 ? corEu : 0xb36bff;
+    const fx = new THREE.Group(); fx.position.set(x, LY - 0.15, 1.2); scene.add(fx);
+    bx(0.3, 0.3, 0.3, std(0x222028), 0, 0, 0, fx);
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(1.3, LY, 16, 1, true), new THREE.MeshBasicMaterial({ color: cor, transparent: true, opacity: 0.05, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+    cone.position.y = -LY / 2; fx.add(cone); r.fachos.push({ fx, f: i * 1.3 });
+  }
+  // troféu na frente do palco nas finais
+  if (op.final) { const tg = new THREE.Group(); tg.position.set(0, H, 3.4); pg.parent.add(tg); peca(r, 'pedestal', tg, 0, 0, 0); peca(r, 'trofeu', tg, 0, 1.05, 0, 0, 1.6); r.trofeu = tg; }
+
+  // arquibancada: degraus em volta (torno) e a torcida em instâncias
+  const zc = -1, R0 = 10.5, PASSO = 0.95, SUB = 0.5, A = T.arco, perfil = [new THREE.Vector2(R0 - 0.6, 0)];
+  for (let j = 0; j < T.fil; j++) { const y = 0.35 + j * SUB; perfil.push(new THREE.Vector2(R0 - 0.6 + j * PASSO, y), new THREE.Vector2(R0 - 0.6 + (j + 1) * PASSO, y)); }
+  perfil.push(new THREE.Vector2(R0 - 0.6 + T.fil * PASSO, 0));
+  const arq = new THREE.Mesh(new THREE.LatheGeometry(perfil, 48, -A, 2 * A), std(0x1a1624, { side: THREE.DoubleSide, roughness: 0.9 }));
+  arq.position.z = zc; scene.add(arq);
+  for (let j = 0; j < T.fil; j += 3) {                                 // faixa de LED na beira de alguns degraus
+    const rr = R0 - 0.6 + j * PASSO, led = new THREE.Mesh(new THREE.TorusGeometry(rr, 0.03, 4, 64, 2 * A), brilha(j % 2 ? corEu : 0xb36bff));
+    led.rotation.set(Math.PI / 2, 0, Math.PI / 2 - A); led.position.set(0, 0.36 + j * SUB, zc); scene.add(led);
+  }
+  if (n >= 3) {                                                       // torres de refletor atrás da arquibancada (Supercopa e Mundial)
+    const Rt = R0 + T.fil * PASSO + 1.2, alto = 0.35 + T.fil * SUB + 6;
+    for (const a of [-A * 0.95, -A * 0.35, A * 0.35, A * 0.95]) {
+      const x = Math.sin(a) * Rt, z = zc + Math.cos(a) * Rt, tg = new THREE.Group(); tg.position.set(x, 0, z); tg.rotation.y = a + Math.PI; scene.add(tg);
+      bx(0.35, alto, 0.35, trel, 0, alto / 2, 0, tg);
+      bx(2.6, 1.3, 0.3, std(0x222028), 0, alto + 0.5, 0, tg);
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) bx(0.7, 0.45, 0.05, brilha(0xfff6e0), -0.85 + i * 0.85, alto + 0.25 + j * 0.55, 0.18, tg);
+    }
+  }
+  const outras = [0x2b2838, 0xe5e7eb, 0x1f2937, 0x9ca3af, 0x0f766e];
+  for (let j = 0; j < T.fil; j++) {
+    const rr = R0 - 0.6 + (j + 0.5) * PASSO, y = 0.35 + j * SUB, qt = Math.floor(2 * A * rr / 0.62);
+    for (let k = 0; k < qt; k++) {
+      const a = -A + (k + 0.5) * 2 * A / qt + (Math.random() - 0.5) * 0.02;
+      if (Math.random() < 0.06) continue;                              // lugar vazio
+      const lado = a > A * 0.45 ? 1 : 0, u = Math.random();
+      const cam = lado ? (u < 0.6 ? corRiv : u < 0.85 ? corEu : outras[k % 5]) : (u < 0.62 ? corEu : u < 0.75 ? corRiv : outras[k % 5]);
+      r.fas.push({ x: Math.sin(a) * rr, y, z: zc + Math.cos(a) * rr, rot: a + Math.PI, lado, ph: Math.random() * 7, v: 4 + Math.random() * 3, cam, pele: PELES[(k * 7 + j * 3) % PELES.length], bast: Math.random() < 0.18 });
+    }
+  }
+  const NF = r.fas.length, d = new THREE.Object3D();
+  r.iCorpo = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.17, 0.36, 2, 6), std(0xffffff), NF);
+  r.iCab = new THREE.InstancedMesh(new THREE.SphereGeometry(0.13, 8, 6), std(0xffffff), NF);
+  const nb = r.fas.filter(f => f.bast).length;
+  r.iBast = new THREE.InstancedMesh(new THREE.BoxGeometry(0.05, 0.28, 0.05), brilha(0xffffff), Math.max(1, nb));
+  const cc = new THREE.Color();
+  let ib = 0;
+  r.fas.forEach((f, i) => {
+    r.iCorpo.setColorAt(i, cc.setHex(f.cam)); r.iCab.setColorAt(i, cc.setHex(f.pele));
+    if (f.bast) { f.ib = ib; r.iBast.setColorAt(ib++, cc.setHex(f.lado ? corRiv : (ib % 3 ? corEu : 0xb36bff))); }
+  });
+  for (const m of [r.iCorpo, r.iCab, r.iBast]) { m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(m); }
+  r.dummy = d;
+  // confete (só aparece na vitória)
+  const NC = 500, pc = new Float32Array(NC * 3), cc2 = new Float32Array(NC * 3), paleta = [new THREE.Color(corEu), new THREE.Color(0xb36bff), new THREE.Color(0xffffff), new THREE.Color(0xfbbf24)];
+  r.confV = new Float32Array(NC);
+  for (let i = 0; i < NC; i++) { const c = paleta[i % 4]; cc2.set([c.r, c.g, c.b], i * 3); }
+  const gcf = new THREE.BufferGeometry(); gcf.setAttribute('position', new THREE.BufferAttribute(pc, 3)); gcf.setAttribute('color', new THREE.BufferAttribute(cc2, 3));
+  r.conf = new THREE.Points(gcf, new THREE.PointsMaterial({ size: 0.14, vertexColors: true })); r.conf.visible = false; r.conf.frustumCulled = false; scene.add(r.conf);
+
+  // os 10 jogadores de uniforme e o CEO na beira do palco
+  const poe = (pe, v, cor) => {
+    const p = pessoa(r); pinta(p, Object.assign({ c: 'joga' }, pe), { corOrg: cor });
+    tingeTex(p.mats.Camiseta, 'Camiseta', corDe(cor));                 // uniforme do time
+    v.obj.add(p.o); p.digita = true; p.nick = pe.nick; p.lado = cor === op.eu.cor ? 0 : 1; return p;
+  };
+  op.eu.gente.slice(0, 5).forEach((pe, i) => poe(pe, mEu.vagas[i], op.eu.cor));
+  op.riv.gente.slice(0, 5).forEach((pe, i) => poe(pe, mRiv.vagas[i], op.riv.cor));
+  const c = pessoa(r); pinta(c, { ceo: true }, { corCamiseta: op.corCeo }); deita(c, true); c.deitado = false; c.ceoPalco = true;
+  c.o.position.set(-4.6, 0, 5.2); c.o.rotation.y = 0.35; scene.add(c.o);
+
+  const timer = r.timer = new THREE.Timer(); timer.connect(document);
+  let quadro = 0;
+  renderer.setAnimationLoop(() => {
+    timer.update();
+    if (!r.op.ativo || !r.op.ativo()) return;
+    const dt = Math.min(Math.max(timer.getDelta(), 0), 0.1); r.t += dt; const t = r.t;
+    for (const p of r.gente) {
+      desmexe(p); p.mixer.update(dt);
+      if (p.reage) passoReage(p, t); else if (p.o.position.y) p.o.position.y = 0;
+      mexe(p, 'Spine02', Math.sin(t * 1.6 + p.fase) * 0.015, 0, 0);
+      if (p.digita && !p.reage) { mexe(p, 'L_Hand', Math.max(0, Math.sin(t * 14 + p.fase)) * 0.12, 0, 0); mexe(p, 'R_Hand', 0, 0, Math.sin(t * 3.1 + p.fase) * 0.08); }
+    }
+    // torcida: pula mais quando o seu lado faz ponto
+    r.festa[0] *= Math.exp(-dt * 0.45); r.festa[1] *= Math.exp(-dt * 0.45);
+    let ib2 = 0;
+    for (let i = 0; i < r.fas.length; i++) {
+      const f = r.fas[i], amp = 0.03 + (r.festa[f.lado] + (r.vitoria && !f.lado ? 0.8 : 0)) * 0.32, pulo = Math.max(0, Math.sin(t * f.v + f.ph)) * amp;
+      d.position.set(f.x, f.y + 0.4 + pulo, f.z); d.rotation.set(0, f.rot, 0); d.updateMatrix(); r.iCorpo.setMatrixAt(i, d.matrix);
+      d.position.y = f.y + 0.82 + pulo; d.updateMatrix(); r.iCab.setMatrixAt(i, d.matrix);
+      if (f.bast) { d.position.y = f.y + 1.12 + pulo; d.rotation.set(0, f.rot, Math.sin(t * 2.2 + f.ph) * 0.5); d.updateMatrix(); r.iBast.setMatrixAt(ib2++, d.matrix); }
+    }
+    r.iCorpo.instanceMatrix.needsUpdate = r.iCab.instanceMatrix.needsUpdate = r.iBast.instanceMatrix.needsUpdate = true;
+    for (const fc of r.fachos) fc.fx.rotation.set(Math.sin(t * 0.6 + fc.f) * 0.35 + 0.25, 0, Math.cos(t * 0.45 + fc.f) * 0.3);
+    if (r.trofeu) r.trofeu.rotation.y = t * 0.5;
+    if (r.texMapa && (quadro++ % 3 === 0)) r.texMapa.needsUpdate = true;
+    if (r.conf.visible) passoConfete(r, dt);
+    // câmera: aberta na torcida, média no palco, perto do seu time quando ele faz ponto
+    if (t > r.ateModo) { r.modo = r.modo === 'aberto' ? 'medio' : 'aberto'; r.ateModo = t + 9; }
+    const alvo = poseCam(r, r.modo, Math.sin(t * 0.12) * 0.32);
+    const k = Math.min(1, dt * 1.4);
+    (r.camPos ??= _v2.clone()).lerp(_v2, k); (r.camAlvo ??= alvo.clone()).lerp(alvo, k);
+    camera.position.copy(r.camPos); camera.lookAt(r.camAlvo);
+    renderer.render(scene, camera);
+  });
+  r.pronto = true;
+  atualizaPalco(op.placar || [0, 0]);
+}
+const _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3();
+// enquadramento: devolve o alvo em _v1 e a posição em _v2
+function poseCam(r, modo, ang) {
+  const W = r.n, H = 0.7;
+  const alvo = modo === 'nos' ? _v1.set(-2.7, H + 1.0, 0) : modo === 'aberto' ? _v1.set(0, H + 0.2, 0.6) : _v1.set(0, H + 1.2, -0.8);
+  const fil = TAM_PALCO[W].fil;                     // aberto: atrás da última fileira, a torcida fica na frente da câmera
+  const dist = modo === 'nos' ? 8.5 : modo === 'medio' ? 12.5 : 10.5 + fil * 0.95 + 2.9, alt = modo === 'nos' ? 5 : modo === 'medio' ? 6 : 0.35 + fil * 0.5 + 2.8;
+  if (modo === 'nos') ang = 0.6;
+  _v2.set(alvo.x + Math.sin(ang) * dist, alt, alvo.z + Math.cos(ang) * dist);
+  return alvo;
+}
+function redimPalco(r) {
+  const w = r.el.clientWidth || 600, h = r.el.clientHeight || Math.round(w * 0.5);
+  r.renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); r.renderer.setSize(w, h, false);
+  r.renderer.domElement.style.width = '100%'; r.renderer.domElement.style.height = h + 'px';
+  r.camera.aspect = w / h; r.camera.updateProjectionMatrix();
+}
+function desenhaPlacar(r) {
+  const g = r.cvPlacar.getContext('2d'), o = r.op, hex = c => '#' + new THREE.Color(corDe(c)).getHexString();
+  g.fillStyle = '#0d0b14'; g.fillRect(0, 0, 1024, 160);
+  g.fillStyle = hex(o.eu.cor); g.fillRect(0, 0, 330, 160); g.fillStyle = hex(o.riv.cor); g.fillRect(694, 0, 330, 160);
+  const tinta = c => { const k = new THREE.Color(corDe(c)); return 0.299 * k.r + 0.587 * k.g + 0.114 * k.b > 0.62 ? '#14111c' : '#ffffff'; };   // letra escura em cor clara
+  g.font = '900 72px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = tinta(o.eu.cor); g.fillText((o.eu.sigla || '').toUpperCase(), 165, 84, 300);
+  g.fillStyle = tinta(o.riv.cor); g.fillText((o.riv.sigla || '').toUpperCase(), 859, 84, 300);
+  g.fillStyle = '#ffffff'; g.font = '900 104px system-ui, sans-serif'; g.fillText(`${r.placar[0]}  :  ${r.placar[1]}`, 512, 86);
+  r.texPlacar.needsUpdate = true;
+}
+function passoConfete(r, dt) {
+  const p = r.conf.geometry.attributes.position, a = p.array;
+  for (let i = 0; i < r.confV.length; i++) {
+    a[i * 3 + 1] -= r.confV[i] * dt; a[i * 3] += Math.sin(r.t * 2 + i) * dt * 0.4;
+    if (a[i * 3 + 1] < 0.7) a[i * 3 + 1] = 9 + Math.random() * 3;
+  }
+  p.needsUpdate = true;
+}
+// placar novo: quem fez o ponto comemora; 7 = vitória (confete e torcida em festa)
+export function atualizaPalco(placar) {
+  const r = RP; if (!r || !r.pronto || !placar) return;
+  const [a, b] = placar, [a0, b0] = r.placar;
+  if (a === a0 && b === b0) return;
+  r.placar = [a, b]; desenhaPlacar(r);
+  if (a < a0 || b < b0) return;                                       // partida nova
+  const lado = a > a0 ? 0 : 1; r.festa[lado] = 1;
+  for (const p of r.gente) if (p.lado === lado || (lado === 0 && p.ceoPalco)) p.reage = { tipo: 'comemora', t0: r.t };
+  if (lado === 0) { r.modo = 'nos'; r.ateModo = r.t + 4; }
+  if (a >= 7 && !r.vitoria) {
+    r.vitoria = true; r.conf.visible = true;
+    const p = r.conf.geometry.attributes.position.array;
+    for (let i = 0; i < r.confV.length; i++) { p[i * 3] = (Math.random() - 0.5) * 18; p[i * 3 + 1] = 3 + Math.random() * 9; p[i * 3 + 2] = -5 + Math.random() * 16; r.confV[i] = 0.8 + Math.random() * 1.2; }
+  }
+}
+export function desmontaPalco() {
+  if (!RP) return;
+  const r = RP; RP = null; r.vivo = false;
+  if (r.renderer) { r.renderer.setAnimationLoop(null); r.timer?.dispose(); r.ro?.disconnect(); }
+  r.scene?.traverse(o => { o.geometry?.dispose(); for (const m of [].concat(o.material || [])) m.dispose?.(); });
+  for (const t of r.tex) t.dispose();
+  r.renderer?.dispose(); r.renderer?.domElement.remove();
+}
+export function fotoPalco(w = 1280, h = 720, modo = null) {
+  const r = RP; if (!r || !r.pronto) return null;
+  if (modo) { poseCam(r, modo, 0.2); r.camera.position.copy(_v2); r.camera.lookAt(_v1); }
+  const c = r.renderer.domElement, ow = c.width, oh = c.height;
+  r.renderer.setSize(w, h, false); r.camera.aspect = w / h; r.camera.updateProjectionMatrix(); r.renderer.render(r.scene, r.camera);
+  const u = c.toDataURL('image/jpeg', 0.9); redimPalco(r); return u;
+}
