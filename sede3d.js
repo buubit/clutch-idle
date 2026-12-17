@@ -147,7 +147,7 @@ export async function monta(el, opc) {
     if (!r.opc.ativo || !r.opc.ativo()) return;     // só desenha com a Sede na tela
     const dt = Math.min(Math.max(timer.getDelta(), 0), 0.1); r.t += dt; const t = r.t;
     if (r.casa !== 'quarto' && t > (r.proxPasseio ??= t + 8)) { r.proxPasseio = t + 7 + Math.random() * 6; passeia(r); }
-    passoVan(r, t);
+    passoVan(r, t); passoEvento(r, t);
     for (const p of r.gente) {
       if (!p.o.parent) continue;
       if (p.espera) { if (t < p.espera) { p.o.visible = false; continue; } p.espera = 0; p.o.visible = true; }
@@ -155,9 +155,13 @@ export async function monta(el, opc) {
       if (p.anda) passoAnda(p, dt, t);
       if (p.sai && !p.anda) { p.sai = false; p.o.removeFromParent(); continue; }
       if (p.deitado) p.reage = null; else if (p.reage) passoReage(p, t); else if (!p.anda && p.o.position.y) p.o.position.y = 0;
-      const danca = !p.anda && !p.deitado && /festa/.test(p.c || '');
-      if (danca !== !!p.dancando) { p.dancando = danca; if (danca) { p.aSent?.stop(); p.aPar?.play(); p.o.position.z = 0.55; } else { p.aPar?.stop(); p.aSent?.play(); p.o.position.z = 0; } }
-      if (danca) {                                                                                // FESTA: pula no ritmo (125 bpm) e alterna os braços
+      const danca = !p.anda && !p.deitado && /festa|fotos|niver/.test(p.c || '');
+      if (danca !== !!p.dancando) { p.dancando = danca; if (danca) { p.aSent?.stop(); p.aPar?.play(); p.o.position.z = p.mod && p.mod.k === 'cozinha' ? -0.32 : 0.55; } else { p.aPar?.stop(); p.aSent?.play(); p.o.position.z = 0; } }
+      if (danca && !/festa/.test(p.c)) {                                                         // fotos: pose parada; aniversário: bate palma
+        if (/niver/.test(p.c)) { const k = Math.max(0, Math.sin(t * 9 + p.fase)); mexe(p, 'L_Upperarm', 0, -0.5 - k * 0.25, -0.3); mexe(p, 'R_Upperarm', 0, 0.5 + k * 0.25, 0.3); }
+        else if (!/npc/.test(p.c)) { mexe(p, 'L_Upperarm', 0, 0, -0.35); mexe(p, 'R_Upperarm', 0, 0, 1.2); }
+      } else
+      if (danca) {                                                                                 // FESTA: pula no ritmo (125 bpm) e alterna os braços
         const bt = t * 2.083 * Math.PI + p.fase, s = Math.abs(Math.sin(bt));
         p.o.position.y = s * 0.1; p.o.rotation.y = Math.sin(t * 0.9 + p.fase) * 0.6;
         mexe(p, 'L_Upperarm', 0, 0, -0.4 - 0.8 * Math.max(0, Math.sin(bt))); mexe(p, 'R_Upperarm', 0, 0, 0.4 + 0.8 * Math.max(0, -Math.sin(bt)));
@@ -225,6 +229,7 @@ function aplica(r, e) {
   if (e.gente || e.corOrg || e.corCamiseta) poeGente(r, r.ultimo.gente || [], r.ultimo);
   if (e.gente && r.mods.estudio) pintaNeon(r.mods.estudio, e.gente.some(g => g.k === 'estudio' && /live/.test(g.c)));
   if (e.gente) ligaFesta(r, e.gente.some(g => /festa/.test(g.c)));
+  if ('evento' in e) mostraEvento(r, e.evento);
   if (e.divs && r.mods.escritorio) placas(r, e.divs);
   if (e.org) desenhaBanner(r, e.org);
   if (e.foco) focaEm(r, e.foco, 3);
@@ -623,6 +628,7 @@ const CONTEUDO = {
     const mz = 0.45;
     peca(r, 'mesajantar', g, 0, 0, mz);
     for (const x of [-0.35, 0.35]) for (const [z, rot] of [[mz - 0.75, 0], [mz + 0.75, Math.PI]]) peca(r, 'cadeirajantar', assento(m, x, z, rot, 0, { semBanco: true }));
+    m.mesaZ = mz;
     const pz = grupo(m.g, 0, 0); pz.visible = false; m.pizza = pz;                                     // FESTA: 2 pizzas e copos na mesa
     for (const [x, rot] of [[-0.28, 0.3], [0.3, 1.2]]) {
       const cx = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.03, 0.5), std(0xc9a26b)); cx.position.set(x, 0.92, mz); cx.rotation.y = rot; pz.add(cx);
@@ -1013,6 +1019,38 @@ function ligaFesta(r, on) {
   if (r.festaG) r.festaG.visible = on;
   if (r.mods.cozinha && r.mods.cozinha.pizza) r.mods.cozinha.pizza.visible = on;
   musicaFesta(r, on);
+}
+// EVENTOS DA ROTINA: câmera de filmagem (entrevista e fotos), flash (fotos) e bolo com velas (aniversário)
+function mostraEvento(r, tipo) {
+  if (r.eventoTipo === tipo) return; r.eventoTipo = tipo;
+  const lz = r.mods.lazer, cz = r.mods.cozinha;
+  if (!r.evProps && lz) {
+    const P = r.evProps = {};
+    const cam = P.cam = new THREE.Group(); lz.g.add(cam); cam.position.set(1.05, 0, 0.95); cam.rotation.y = Math.PI + 0.75;
+    for (let i = 0; i < 3; i++) { const a = i / 3 * Math.PI * 2, pe = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 1.15, 5), std(0x26232e)); pe.position.set(Math.sin(a) * 0.16, 0.55, Math.cos(a) * 0.16); pe.rotation.set(Math.cos(a) * 0.28, 0, -Math.sin(a) * 0.28); cam.add(pe); }
+    const corpo = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, 0.36), std(0x1b1a22, { roughness: 0.4 })); corpo.position.set(0, 1.18, 0); cam.add(corpo);
+    const lente = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.085, 0.16, 14), std(0x0d0c12, { roughness: 0.2, metalness: 0.4 })); lente.rotation.x = Math.PI / 2; lente.position.set(0, 1.18, 0.25); cam.add(lente);
+    const ponto = new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff2b3b })); ponto.position.set(0.06, 1.3, 0.12); cam.add(ponto);
+    P.flash = new THREE.PointLight(0xffffff, 0, 6, 1.4); P.flash.position.set(0, 1.5, 0.3); cam.add(P.flash);
+    if (cz) {
+      const b = P.bolo = new THREE.Group(); b.position.set(0, 0.905, cz.mesaZ || 0.45); cz.g.add(b);
+      const prato = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.015, 20), std(0xf3f1f7)); prato.position.y = 0.008; b.add(prato);
+      const c1 = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.13, 22), std(0xf4a7c5)); c1.position.y = 0.08; b.add(c1);
+      const c2 = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.1, 22), std(0xfbe7f0)); c2.position.y = 0.19; b.add(c2);
+      P.chamas = [];
+      for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2, v = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.07, 6), std([0x60a5fa, 0xfbbf24, 0x4ade80, 0xa855f7, 0xf472b6][i])); v.position.set(Math.cos(a) * 0.08, 0.275, Math.sin(a) * 0.08); b.add(v);
+        const ch = new THREE.Mesh(new THREE.SphereGeometry(0.014, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffc24a })); ch.scale.y = 1.6; ch.position.set(v.position.x, 0.325, v.position.z); b.add(ch); P.chamas.push(ch); }
+      P.luzBolo = new THREE.PointLight(0xffb347, 0.9, 2.2, 1.5); P.luzBolo.position.set(0, 0.45, 0); b.add(P.luzBolo);
+    }
+  }
+  const P = r.evProps; if (!P) return;
+  P.cam.visible = tipo === 'entrevista' || tipo === 'fotos'; if (P.bolo) P.bolo.visible = tipo === 'niver';
+  P.flash.intensity = 0;
+}
+function passoEvento(r, t) {
+  const P = r.evProps; if (!P || !r.eventoTipo) return;
+  if (r.eventoTipo === 'fotos') { const k = (t * 0.55) % 1; P.flash.intensity = k < 0.05 ? 14 : 0; }     // flash a cada ~2 s
+  if (r.eventoTipo === 'niver' && P.chamas) P.chamas.forEach((c, i) => { c.scale.set(1, 1.4 + Math.sin(t * 13 + i * 2) * 0.35, 1); });
 }
 function musicaFesta(r, on) {
   if (r.musica) { clearInterval(r.musica.iv); try { r.musica.ctx.close(); } catch (e) {} r.musica = null; }
