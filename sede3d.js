@@ -146,7 +146,8 @@ export async function monta(el, opc) {
     }
     // foco: a câmera vai até um cômodo por alguns segundos e volta
     const foco = r.foco && t < r.foco.ate ? r.foco : null;
-    const alvo = foco ? foco.alvo : r.base.alvo, raio = foco ? 6.2 : r.base.raio, alt = foco ? 4.4 : r.base.alt;
+    if (r.giro) passoGiro(r, t);
+    const alvo = foco ? foco.alvo : r.base.alvo, raio = foco ? foco.raio ?? 6.2 : r.base.raio, alt = foco ? foco.alt ?? 4.4 : r.base.alt;
     const k = Math.min(1, dt * 2.2);
     r.cam.alvo.lerp(alvo, k); r.cam.raio += (raio - r.cam.raio) * k; r.cam.alt += (alt - r.cam.alt) * k;
     if (!baixo) r.tempoGiro += dt;
@@ -253,10 +254,36 @@ export function balao(quem, txt, tipo = 'v') {
   return true;
 }
 // a câmera vai até o cômodo de alguém (clique no painel do time)
+// clique no jogador: quem está no PC gira a cadeira pra câmera e ela chega perto do rosto (óculos, fone, chapéu)
 export function focaPessoa(nick) {
-  if (!R) return; const pe = (R.ultimo.gente || []).find(g => g.nick === nick);
-  if (pe) focaEm(R, pe.ceo && /dorme|lesao/.test(pe.c) ? 'dono' : pe.k, 4);
+  if (!R) return; const r = R, pe = (r.ultimo.gente || []).find(g => g.nick === nick);
+  if (!pe) return;
+  const p = r.gente.find(x => x.nick === pe.nick && x.o.parent);
+  if (!p || !p.vaga || p.anda || r.casa === 'quarto' || !r.cam) { focaEm(r, pe.ceo && /dorme|lesao/.test(pe.c) ? 'dono' : pe.k, 4); return; }
+  if (r.giro) fimGiro(r);
+  const SEG = 6, cab = new THREE.Vector3(); r.scene.updateMatrixWorld();
+  const v = p.vaga, ang = r.angBase + Math.sin(r.tempoGiro * 0.12) * 0.3 + r.angManual;
+  if (v.tipo === 'pc' && v.cad) {                    // gira a cadeira em volta do assento até olhar pra câmera
+    const f = new THREE.Vector3(0, 0, 1).transformDirection(v.obj.matrixWorld);
+    let d = (ang + 0.25) - Math.atan2(f.x, f.z); d = Math.atan2(Math.sin(d), Math.cos(d));
+    r.giro = { v, p, d, t0: r.t || 0, ate: (r.t || 0) + SEG, digita: p.digita }; p.digita = false;
+    aplicaGiro(v, d); r.scene.updateMatrixWorld();
+  }
+  (p.ossos.Head || p.o).getWorldPosition(cab); cab.y += 0.12;
+  if (r.giro && r.giro.v === v) aplicaGiro(v, 0);
+  r.foco = { alvo: cab, raio: 2.5, alt: cab.y + 1.0, ate: (r.t || 0) + SEG };
 }
+const ZC = () => EST.cadeiraZ;
+function aplicaGiro(v, th) {                         // cadeira e boneco giram juntos em volta do centro do assento
+  const cz = ZC(); v.cad.rotation.y = th; v.obj.rotation.y = th;
+  v.obj.position.set(-cz * Math.sin(th), 0, cz - cz * Math.cos(th));
+}
+function passoGiro(r, t) {
+  const g = r.giro, e = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+  if (t >= g.ate) { fimGiro(r); return; }
+  aplicaGiro(g.v, g.d * e((t - g.t0) / 0.7) * (1 - e((t - (g.ate - 0.8)) / 0.8)));
+}
+function fimGiro(r) { const g = r.giro; r.giro = null; aplicaGiro(g.v, 0); if (g.p.vaga === g.v) g.p.digita = g.digita; }
 export function foca(k) { if (R) focaEm(R, k, 4); }
 // em qual cômodo/objeto cai um ponto da tela (pra soltar um jogador arrastado do painel)
 export function alvoEm(x, y) { return R && R.acha ? R.acha({ clientX: x, clientY: y }) : null; }
@@ -380,7 +407,7 @@ function estacao(r, m, x, z, rot, op = {}) {
   const cad = clonaGlb(r.glb.cadeira); cad.scale.setScalar(ESC); cad.position.z = EST.cadeiraZ; st.add(cad);
   const mesa = clonaGlb(r.glb.mesa); mesa.scale.setScalar(ESC); mesa.position.z = EST.mesaZ; mesa.rotation.y = Math.PI; st.add(mesa);
   const kit = clonaGlb(r.glb.kit); kit.scale.setScalar(ESC); kit.position.set(0, 0.75 * ESC, EST.mesaZ); kit.rotation.y = Math.PI; st.add(kit);
-  const vaga = { tipo: 'pc', obj: new THREE.Object3D(), soCeo: !!op.soCeo }; st.add(vaga.obj); m.vagas.push(vaga);
+  const vaga = { tipo: 'pc', obj: new THREE.Object3D(), cad, soCeo: !!op.soCeo }; st.add(vaga.obj); m.vagas.push(vaga);
   return st;
 }
 const zContraFundo = () => -MOD / 2 + EST.mesaZ + EST.profMesa / 2 + 0.04;
@@ -746,6 +773,7 @@ const vagaVale = (m, v) => (!v.min || m.nivel >= v.min) && (!v.max || m.nivel <=
 // cada um vai pro lugar do que está fazendo: PC (joga/live), assento (folga) ou cama (dorme/lesão)
 function poeGente(r, gente, e) {
   const chave = JSON.stringify([gente, e.corOrg, e.corCamiseta]); if (chave === r.chaveGente) return; r.chaveGente = chave;
+  if (r.giro) fimGiro(r);                            // cadeira girada volta antes de trocar as pessoas de lugar
   const antes = {};                                   // FASE 4: onde cada um estava, pra andar até o lugar novo
   for (const nick in r.porNick) { const a = r.porNick[nick]; if (a && a.obj && a.obj.parent && a.obj.visible !== false) antes[nick] = a.obj.getWorldPosition(new THREE.Vector3()); }
   for (const m of Object.values(r.mods)) for (const v of m.vagas) { v.ocupada = false; if (v.cob) v.cob.visible = false; }
