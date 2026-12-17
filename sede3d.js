@@ -624,11 +624,68 @@ function pessoa(r) {
 }
 const corDe = s => new THREE.Color(s || '#7c3aed').getHex();
 // look pode ser número (bonecos comuns) ou 'L3'/'S16' (Lendas e estrelas com desenho próprio)
+// estrelas e Lendas com desenho próprio: cores tiradas do desenho (tools3d/cores_estrelas.py) — [cabelo, pele, camiseta, calça, tênis]
+const CORES_LOOK = {
+  L1: [0x342e36, 0xfbdfc1, 0x2b272f, 0x556a8f, 0x2b272f],
+  L2: [0x342e36, 0xfbdfc1, 0xf9f7f6, 0x342e36, 0x2b272f],
+  L3: [0x38343e, 0xfbdfc1, 0xf9f7f6, 0x556a8f, 0x2b272f],
+  L4: [0xf9f7f6, 0xfbdfc1, 0x6a783b, 0x556a8f, 0x2b272f],
+  L5: [0x342e36, 0xfbdfc1, 0xd2cfd3, 0x556a8f, 0x2b272f],
+  L6: [0xf9f7f6, 0xfbdfc1, 0x774380, 0x556a8f, 0x2b272f],
+  L7: [0x38343e, 0xfbdfc1, 0x38343e, 0x556a8f, 0x2b272f],
+  L8: [0x38343e, 0xfbdfc1, 0xf9f7f6, 0x4b5774, 0x2b272f],
+  S16: [0xfc4719, 0xfbcfa3, 0xe42f1c, 0x1b1716, 0xad817a],
+  S18: [0x596639, 0xffc896, 0x4f5330, 0x464731, 0x1e1b19],
+  S19: [0x46bcec, 0xffd8a9, 0xffe551, 0x3975b1, 0x767c8d],
+  S20: [0x2baaa0, 0xffcfa0, 0x838c94, 0x42404c, 0x8b989f],
+  S21: [0x9ed67e, 0xffdebe, 0xf4f7f0, 0x2a2b38, 0x7c937c],
+  S22: [0x29272f, 0xfdd2a2, 0x2b3a5b, 0x2a395a, 0x5a555b],
+  S23: [0x478947, 0xfed2a0, 0x488647, 0x355244, 0x355244],
+  S25: [0x533868, 0xf3dcc8, 0x3b294b, 0x4d345f, 0x6f5c6b],
+  S26: [0xe3e3e7, 0xffcf9e, 0x4e525f, 0x273045, 0x2a262e],
+  S27: [0x2c2b31, 0xfed1a1, 0x845482, 0xfefefe, 0x454044],
+  S28: [0xb87e55, 0xfec795, 0xfd8715, 0xfd8715, 0x7f6654],
+  S29: [0x4e3321, 0xffcd9c, 0x74af63, 0x3e554b, 0x979089],
+  S30: [0x634836, 0xf1caa6, 0x693f28, 0x352925, 0x1c1411],
+  S31: [0x797674, 0xf3dcc8, 0xb4babb, 0x29292d, 0x29292d],
+  S32: [0xffcf33, 0xfcce9f, 0x322e2d, 0x3e4449, 0x978770],
+  S33: [0x6f432b, 0xfcdcbb, 0x885433, 0x9d633c, 0xbc9375],
+  S34: [0x34353a, 0xffd09d, 0xfafaf8, 0x2b2c33, 0x8c6e66],
+  S35: [0xbfbdbb, 0xf9c39b, 0xa46c9b, 0x4a384d, 0x302b3a],
+  S36: [0xd1f0f6, 0xffdeba, 0xf1f8fa, 0x373b49, 0x262532],
+  S37: [0xb1572d, 0xfacca5, 0xfefaef, 0xfdf8ef, 0x592518],
+  S38: [0x3b3642, 0xfecda3, 0x3d5478, 0x3d5478, 0x807f87],
+  S39: [0x39271d, 0xd28051, 0xfbc833, 0x28272e, 0x6d6665],
+  S40: [0x2b3443, 0xffc290, 0x2a2932, 0x34363f, 0x2a2932],
+  S41: [0xda4739, 0xfdc998, 0x877552, 0x877552, 0x4a3427],
+  S42: [0xe1a257, 0xf8ddc0, 0xe2a559, 0xd18d43, 0x6f371a],
+  S43: [0xab744c, 0xffd0a5, 0x558b82, 0xd59b74, 0x5e3624],
+  S44: [0xefb7b5, 0xffe4c9, 0x3f4b7d, 0x312c43, 0xa3929b],
+  S45: [0x333238, 0xfadcbf, 0x323238, 0x25232b, 0x8e8c8e],
+  S46: [0xa7a6a8, 0xffd3a9, 0x9ea2a6, 0x22212c, 0x22212c],
+  S47: [0x473830, 0xfec59a, 0xe2332a, 0xe2332a, 0x73493e],
+  S48: [0x25242a, 0xfce0bf, 0x3d3332, 0x25242a, 0x111016],
+  S49: [0x71442b, 0xf0d5be, 0xb58f77, 0x3a2e2b, 0x978477],
+  S50: [0xc79245, 0xffcb99, 0xb5823b, 0x4a627b, 0x613919],
+  S51: [0xdbb1e4, 0xf3dcc8, 0xdbb1e4, 0x42364d, 0x846991],
+  S52: [0x61412e, 0xffd2a6, 0xdcbd97, 0x473023, 0x37251b],
+  S53: [0xf59d3c, 0xf7cea4, 0xc9834a, 0xc6824a, 0x634636],
+  S54: [0x794429, 0xffca9b, 0xd26354, 0x41444e, 0x41444e],
+  S55: [0xfb5e26, 0xf8cba4, 0x3d2d2b, 0x483b38, 0x371c14],
+  S56: [0x67ab49, 0xfcca99, 0x398e47, 0x3b7a3f, 0x404f3c],
+  S57: [0xfdd036, 0xffbb81, 0xef6e13, 0x6d4b34, 0x4e3122],
+  S58: [0xcb854c, 0xffcf9f, 0xcc864d, 0x9b5e3b, 0x4f2516]
+};
+// a textura do boneco (uma só pro corpo todo) já tem cor; cor média (linear) de cada parte, medida no ceo.glb.
+// Dividir por ela faz a cor final sair igual à do desenho, mantendo o desenho da textura (olhos, dobras).
+const MEDIA_TEX = { Cabelo: [0.087, 0.06, 0.053], Pele: [0.309, 0.116, 0.067], Camiseta: [0.532, 0.51, 0.496], Calca: [0.07, 0.065, 0.069], Meia: [0.033, 0.03, 0.034] };
+function tingeTex(m, k, hex) { if (!m) return; const t = MEDIA_TEX[k]; m.color.setHex(hex); m.color.r /= t[0]; m.color.g /= t[1]; m.color.b /= t[2]; }
 const numLook = v => Math.abs(parseInt(String(v ?? 0).replace(/\D/g, ''), 10) || 0);
 function pinta(p, pe, e) {
   for (const k in p.base) p.mats[k].color.setHex(p.base[k]);
   if (pe.ceo) { if (e.corCamiseta) p.mats.Camiseta?.color.set(e.corCamiseta); return; }
-  const l = numLook(pe.look);
+  const l = numLook(pe.look), d = CORES_LOOK[pe.look];
+  if (d) { ['Cabelo', 'Pele', 'Camiseta', 'Calca', 'Meia'].forEach((k, i) => tingeTex(p.mats[k], k, d[i])); return; }
   p.mats.Camiseta?.color.setHex(corDe(pe.cor || e.corOrg));
   p.mats.Pele?.color.setHex(PELES[l % PELES.length]);
   p.mats.Cabelo?.color.setHex(CABELOS[(l * 3 + 1) % CABELOS.length]);
@@ -657,8 +714,9 @@ function poeGente(r, gente, e) {
     if (v.tipo === 'cama') {
       const l = numLook(pe.look);
       v.mat.color.set(pe.ceo ? (e.corCamiseta || '#7c3aed') : (e.corOrg || '#7c3aed'));
-      v.pele.color.setHex(pe.ceo ? (r.gente[0]?.base.Pele ?? PELES[0]) : PELES[l % PELES.length]);
-      v.cabelo.color.setHex(pe.ceo ? (r.gente[0]?.base.Cabelo ?? CABELOS[0]) : CABELOS[(l * 3 + 1) % CABELOS.length]);
+      const d = !pe.ceo && CORES_LOOK[pe.look];
+      v.pele.color.setHex(pe.ceo ? (r.gente[0]?.base.Pele ?? PELES[0]) : d ? d[1] : PELES[l % PELES.length]);
+      v.cabelo.color.setHex(pe.ceo ? (r.gente[0]?.base.Cabelo ?? CABELOS[0]) : d ? d[0] : CABELOS[(l * 3 + 1) % CABELOS.length]);
       v.cob.visible = true; continue;
     }
     if (usados >= MAX_GENTE) continue;
