@@ -686,10 +686,10 @@ function pinta(p, pe, e) {
   if (pe.ceo) { if (e.corCamiseta) p.mats.Camiseta?.color.set(e.corCamiseta); return; }
   const l = numLook(pe.look), d = CORES_LOOK[pe.look];
   if (d) { ['Cabelo', 'Pele', 'Camiseta', 'Calca', 'Meia'].forEach((k, i) => tingeTex(p.mats[k], k, d[i])); return; }
-  p.mats.Camiseta?.color.setHex(corDe(pe.cor || e.corOrg));
-  p.mats.Pele?.color.setHex(PELES[l % PELES.length]);
-  p.mats.Cabelo?.color.setHex(CABELOS[(l * 3 + 1) % CABELOS.length]);
-  p.mats.Calca?.color.setHex(0x2b2838);
+  tingeTex(p.mats.Camiseta, 'Camiseta', corDe(pe.cor || e.corOrg));
+  tingeTex(p.mats.Pele, 'Pele', PELES[l % PELES.length]);
+  tingeTex(p.mats.Cabelo, 'Cabelo', CABELOS[(l * 3 + 1) % CABELOS.length]);
+  tingeTex(p.mats.Calca, 'Calca', 0x2b2838);
 }
 const vagaVale = (m, v) => (!v.min || m.nivel >= v.min) && (!v.max || m.nivel <= v.max);   // vaga de móvel que só existe em certo nível
 // cada um vai pro lugar do que está fazendo: PC (joga/live), assento (folga) ou cama (dorme/lesão)

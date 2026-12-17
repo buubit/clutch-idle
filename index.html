@@ -2485,7 +2485,7 @@ function encaixa3D(){
   const querEscr=S.casa!=='quarto'&&divsAbertas().length>0;
   if(S3D&&S3D.montado()){if((!S3D.casaMontada||S3D.casaMontada()===S.casa)&&(!S3D.escritorioMontado||S3D.escritorioMontado()===querEscr)){S3D.atualiza(estado3D());return}S3D.desmonta()}
   if(carregando3D)return;carregando3D=true;
-  import('./sede3d.js?v=v17').then(m=>{S3D=m;return m.monta(el3d,{casa:S.casa,escritorio:querEscr,aoClicar:clica3D,ativo:()=>telaAtual==='sede'&&!!el3d&&el3d.isConnected&&!document.hidden})})
+  import('./sede3d.js?v=v18').then(m=>{S3D=m;return m.monta(el3d,{casa:S.casa,escritorio:querEscr,aoClicar:clica3D,ativo:()=>telaAtual==='sede'&&!!el3d&&el3d.isConnected&&!document.hidden})})
     .then(()=>{carregando3D=false;if(S.comodos&&casaTem3D()){if((S3D.casaMontada&&S3D.casaMontada()!==S.casa)||(S3D.escritorioMontado&&S3D.escritorioMontado()!==(S.casa!=='quarto'&&divsAbertas().length>0)))encaixa3D();else S3D.atualiza(estado3D())}})
     .catch(e=>{carregando3D=false;falhou3D=true;console.warn('Sede 3D desligada, usando o 2D:',e);if(telaAtual==='sede')renderSede()});
 }
